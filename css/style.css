@@ -253,7 +253,7 @@ button.pill {
 /* --- cartello del tema, entra da sinistra --- */
 .banner {
   position: fixed;
-  top: 118px;
+  top: 164px;
   left: 0;
   max-width: min(720px, calc(100% - 40px));
   padding: 14px 30px 14px 26px;
