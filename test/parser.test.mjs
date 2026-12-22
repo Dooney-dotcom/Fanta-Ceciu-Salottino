@@ -1,0 +1,42 @@
+// node test/parser.test.mjs
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { parseEpisode } from '../js/parser.js';
+
+const plain = parseEpisode(`# Il Salottino – Giornata 3
+
+## Apertura
+
+PRESENTATORE: Buonasera a tutti!
+DOTTOR NUMERI: 79.0, record.
+Riga qualunque: non è una battuta.
+`);
+assert.equal(plain.title, 'Il Salottino – Giornata 3');
+assert.deepEqual(plain.items.map((i) => i.kind), ['section', 'line', 'line']);
+assert.equal(plain.items[1].speaker, 'marco');
+assert.equal(plain.items[2].speaker, 'numeri');
+assert.equal(plain.items[2].section, 'Apertura');
+
+const bold = parseEpisode(`*Edizione speciale: chat.*
+
+### Le repliche
+
+**GENNARO:** Ma stiamo scherzando?! **Ceciu-gate**!
+**OSPITE MISTERIOSO:** Eccomi.
+`);
+assert.equal(bold.items.length, 3);
+assert.equal(bold.items[1].speaker, 'gennaro');
+assert.equal(bold.items[1].text, 'Ma stiamo scherzando?! Ceciu-gate!');
+assert.equal(bold.items[2].speaker, null);
+assert.equal(bold.items[2].name, 'OSPITE MISTERIOSO');
+
+// La demo: ogni riga parlata diventa una battuta di un personaggio noto.
+const dir = new URL('../demo/', import.meta.url);
+for (const f of readdirSync(dir).filter((f) => f.endsWith('.md'))) {
+  const md = readFileSync(new URL(f, dir), 'utf8');
+  const spoken = md.split('\n').filter((l) => /^(\*\*[^*]+:\*\*|[A-Z][A-Z .]+:)\s/.test(l)).length;
+  const lines = parseEpisode(md).items.filter((i) => i.kind === 'line');
+  assert.equal(lines.length, spoken, f);
+  assert.ok(lines.every((l) => l.speaker), `${f}: speaker sconosciuto`);
+}
+console.log('parser ok');

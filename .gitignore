@@ -1,0 +1,10 @@
+.DS_Store
+.env*
+.claude/settings.local.json
+# questa repo è pubblica: qui niente puntate vere, profili o dati della lega
+/puntate/
+/profili/
+/gazzetta/
+/data/
+*.txt
+*.zip
