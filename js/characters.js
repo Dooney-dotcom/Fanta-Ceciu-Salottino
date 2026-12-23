@@ -47,15 +47,28 @@ function hairCap(head, look) {
   mesh(head, G.sphere(0.5), toon(look.hair), { pos: [0, -0.02, -0.17], scale: [1.12, 1, 0.9] }); // nuca
 }
 
+/** Barba: calotta bassa della testa, appena più larga; sotto la bocca davanti, più alta verso le orecchie. Più i baffi. */
+function beard(head, color) {
+  const cap = new THREE.SphereGeometry(0.595, 40, 12, 0, Math.PI * 2, Math.PI * 0.64, Math.PI * 0.36);
+  mesh(head, cap, toon(color), { rot: [0.12, 0, 0], scale: [1, 0.95, 0.97], shadow: false });
+  for (const s of [-1, 1])
+    mesh(head, G.capsule(0.022, 0.1), toon(color), { pos: [s * 0.065, -0.135, 0.545], rot: [0, s * 0.15, Math.PI / 2 - s * 0.2], shadow: false });
+}
+
+function football(parent, r, pos) {
+  const ball = mesh(parent, G.sphere(r), toon(0xffffff), { pos, outline: 0.012 });
+  for (const d of [[0, 0, 1], [0.8, 0.45, 0.4], [-0.8, 0.45, 0.4], [0.5, -0.75, 0.45], [-0.5, -0.75, 0.45], [0, 0.95, 0.3]]) {
+    const p = new THREE.Vector3(...d).normalize().multiplyScalar(r * 0.8).add(ball.position);
+    mesh(parent, G.sphere(r * 0.3, 12, 8), toon(0x2b2733), { pos: p.toArray(), shadow: false });
+  }
+}
+
 const OUTFITS = {
   host({ torso, head, arms, look }) {
     hairCap(head, look);
     mesh(head, G.sphere(0.24), toon(look.hair), { pos: [0.1, 0.5, 0.3], rot: [0.3, 0, -0.35], scale: [1.5, 0.6, 1.1], outline: 0.015 });
-    // barba: calotta bassa della testa, appena più larga; sotto la bocca davanti, più alta verso le orecchie
-    const beard = new THREE.SphereGeometry(0.595, 40, 12, 0, Math.PI * 2, Math.PI * 0.64, Math.PI * 0.36);
-    mesh(head, beard, toon(look.hair), { rot: [0.12, 0, 0], scale: [1, 0.95, 0.97], shadow: false });
+    beard(head, look.hair);
     for (const s of [-1, 1]) {
-      mesh(head, G.capsule(0.022, 0.1), toon(look.hair), { pos: [s * 0.065, -0.135, 0.545], rot: [0, s * 0.15, Math.PI / 2 - s * 0.2], shadow: false });
       for (const [x, y, w, h] of [[0, 0.115, 0.3, 0.035], [0, -0.115, 0.3, 0.025], [-0.14, 0, 0.025, 0.25], [0.14, 0, 0.025, 0.25]])
         mesh(head, G.rbox(w, h, 0.03, 0.01), flat(0x2b2733), {
           pos: [s * (0.21 + x * Math.cos(0.36)), 0.01 + y, 0.575 - x * Math.sin(0.36)], rot: [0, s * 0.36, 0], shadow: false,
@@ -70,15 +83,55 @@ const OUTFITS = {
     mesh(arms[0], G.sphere(0.1), toon(0x55525f), { pos: [0, -0.5, 0.39], outline: 0.012 });
   },
 
-  footballer({ torso, head, arms, look }) {
-    hairCap(head, look);
-    mesh(head, G.sphere(0.38), toon(look.hair), { pos: [0, -0.28, -0.32], scale: [1.15, 0.95, 0.8], outline: 0.02 });
-    for (const x of [-0.2, 0, 0.2])
-      mesh(head, G.sphere(0.16), toon(look.hair), { pos: [x, 0.5, 0.28], scale: [1, 0.7, 1], outline: 0.012 });
-    mesh(torso, G.torus(0.2, 0.045), toon(0xffffff), { pos: [0, 0.95, 0.02], rot: [Math.PI / 2, 0, 0] });
-    mesh(torso, G.capsule(0.07, 0.36), toon(0xffffff), { pos: [0, 0.5, 0.27], scale: [1, 1, 0.5] });
-    // fascia da capitano
-    mesh(arms[0], G.torus(0.115, 0.035), toon(0xf2c14e), { pos: [0, -0.16, 0], rot: [Math.PI / 2, 0, 0] });
+  dog({ group, torso, heads, arms, look }) {
+    const [lele, anto] = heads;
+    const fur = toon(look.skin);
+    const pale = toon(0xedc88f);
+    const white = toon(0xffffff);
+    const red = toon(0xb3303a);
+    const claw = toon(0x4a3328);
+    const cone = (r, h) => new THREE.ConeGeometry(r, h, 12);
+
+    // Lele: capelli lunghi sulle spalle, barba brizzolata
+    const [longHair, spikyHair] = look.heads;
+    hairCap(lele, longHair);
+    beard(lele, 0x6f645e);
+    mesh(lele, G.sphere(0.17), toon(0xc4beb7), { pos: [0, -0.42, 0.37], scale: [1.1, 0.8, 0.8], shadow: false });
+    mesh(lele, G.sphere(0.45), toon(longHair.hair), { pos: [0, -0.38, -0.25], scale: [1.25, 1.1, 0.7], outline: 0.02 });
+    for (const s of [-1, 1])
+      mesh(lele, G.capsule(0.12, 0.55), toon(longHair.hair), { pos: [s * 0.56, -0.3, 0.05], rot: [0, 0, s * 0.12], outline: 0.018 });
+
+    // Anto: cresta di capelli a punta, orecchini
+    hairCap(anto, spikyHair);
+    for (const [x, y, z] of [[-0.3, 0.5, 0.2], [-0.1, 0.57, 0.26], [0.1, 0.57, 0.26], [0.3, 0.5, 0.2], [-0.2, 0.62, 0], [0, 0.66, 0.05], [0.2, 0.62, 0]])
+      mesh(anto, cone(0.13, 0.3), toon(spikyHair.hair), { pos: [x, y, z], rot: [z * 1.2, 0, -x * 1.1], outline: 0.012 });
+    for (const s of [-1, 1]) mesh(anto, G.sphere(0.035, 12, 8), flat(0xffffff), { pos: [s * 0.61, -0.14, 0.06], shadow: false });
+
+    // due colli pelosi, camicia, cravatta a righe, spilla sul bavero
+    for (const s of [-1, 1]) mesh(torso, G.capsule(0.15, 0.3), fur, { pos: [s * 0.2, 0.92, 0], rot: [0, 0, -s * 0.6], outline: 0.015 });
+    mesh(torso, G.cyl(0.35, 0.43, 0.32), toon(look.shirt), { pos: [0, 0.2, 0.05], scale: [1, 1, 0.9], outline: 0.018 }); // falde della giacca
+    mesh(torso, G.sphere(0.24), white, { pos: [0, 0.68, 0.2], scale: [0.75, 1.1, 0.45] });
+    mesh(torso, G.capsule(0.05, 0.26), red, { pos: [0, 0.6, 0.3], rot: [0.05, 0, 0], scale: [1, 1, 0.6], outline: 0.008 });
+    for (const y of [0.5, 0.6, 0.7]) mesh(torso, G.rbox(0.1, 0.03, 0.03, 0.01), toon(0x35508f), { pos: [0, y, 0.325], rot: [0, 0, 0.5], shadow: false });
+    mesh(torso, G.sphere(0.035, 12, 8), white, { pos: [0.2, 0.72, 0.24], outline: 0.008 });
+    for (const arm of arms) {
+      mesh(arm, G.torus(0.1, 0.03), white, { pos: [0, -0.37, 0], rot: [Math.PI / 2, 0, 0] });
+      for (const x of [-0.06, 0, 0.06]) mesh(arm, cone(0.022, 0.07), claw, { pos: [x, -0.56, 0.05], rot: [Math.PI, 0, 0] });
+    }
+    // zampe chiare con le unghie
+    for (const s of [-1, 1]) for (const x of [-0.08, 0, 0.08]) {
+      mesh(group, G.sphere(0.055, 14, 10), pale, { pos: [s * 0.17 + x, HIP_Y - 0.46, 0.65], outline: 0.008 });
+      mesh(group, cone(0.022, 0.07), claw, { pos: [s * 0.17 + x, HIP_Y - 0.47, 0.72], rot: [Math.PI / 2, 0, 0] });
+    }
+
+    // coda folta che scavalca il bracciolo: sfere fitte, punta chiara; pallone in mano
+    const tail = new THREE.CatmullRomCurve3([[0.3, 0.2, -0.1], [0.68, 0.38, 0.06], [1.0, 0.52, 0.18], [1.08, 0.85, 0.2], [1.0, 1.05, 0.2]].map((p) => new THREE.Vector3(...p)));
+    for (let i = 0; i <= 28; i++) {
+      const u = i / 28;
+      const r = 0.05 + 0.11 * Math.sin(Math.PI * u ** 1.2) * (1 - u * 0.25);
+      mesh(torso, G.sphere(r, 16, 12), u > 0.72 ? pale : fur, { pos: tail.getPoint(u).toArray(), outline: 0.014 });
+    }
+    football(arms[0], 0.2, [-0.02, -0.55, 0.2]);
   },
 
   doctor({ torso, head, arms, look }) {
@@ -141,13 +194,20 @@ export function makeCharacter(look) {
     return pivot;
   });
 
-  const head = new THREE.Group();
-  head.position.y = HEAD_Y;
-  torso.add(head);
-  const { eyes, mouth } = face(head, look);
-  OUTFITS[look.outfit]?.({ torso, head, arms, look });
+  // di solito una testa sola; con look.heads ce ne stanno due, più piccole e affiancate
+  const heads = (look.heads ?? [look]).map((own, i, { length }) => {
+    const head = new THREE.Group();
+    head.position.y = HEAD_Y;
+    if (length > 1) {
+      head.position.x = i ? 0.44 : -0.44;
+      head.scale.setScalar(0.76);
+    }
+    torso.add(head);
+    return { head, lean: -head.position.x * 0.2, ...face(head, { ...look, ...own }) };
+  });
+  OUTFITS[look.outfit]?.({ group, torso, head: heads[0].head, heads: heads.map((h) => h.head), arms, look });
   // ogni parte rigida diventa poche mesh (una per materiale): meno draw call, stesso aspetto
-  [group, torso, head, ...arms].forEach((part) => mergeStatic(part));
+  [group, torso, ...heads.map((h) => h.head), ...arms].forEach((part) => mergeStatic(part));
 
   const phase = Math.random() * 10;
   let blinkAt = 1 + Math.random() * 3;
@@ -161,9 +221,6 @@ export function makeCharacter(look) {
     // respiro + saltello di chi parla
     torso.position.y = HIP_Y + Math.sin(tt * 2.2) * 0.012 + gesture * Math.abs(Math.sin(tt * 5.5)) * 0.05;
     torso.rotation.y += (yaw * 0.35 - torso.rotation.y) * k;
-    head.rotation.y += (yaw * 0.65 - head.rotation.y) * k;
-    head.rotation.x = gesture * Math.sin(tt * 5.5) * 0.07;
-    head.rotation.z = Math.sin(tt * 1.1) * 0.03 + gesture * Math.sin(tt * 3) * 0.05;
 
     // braccia: in grembo a riposo, gesticolano quando parlano
     const swing = (p) => (Math.sin(tt * 4.2 + p) * 0.5 + 0.5) * gesture;
@@ -172,12 +229,17 @@ export function makeCharacter(look) {
     arms[0].rotation.z = -0.12 - swing(1) * 0.35;
     arms[1].rotation.z = 0.12 + swing(3) * 0.35;
 
-    // bocca solo mentre il testo si scrive
-    const open = speaking ? 1 + Math.abs(Math.sin(tt * 15)) * 2.6 : 1;
-    mouth.scale.y += (0.025 * open - mouth.scale.y) * k;
-
     const closed = t > blinkAt && t < blinkAt + 0.12;
-    eyes.forEach((e) => (e.scale.y = closed ? 0.12 : 1));
+    const turn = Math.floor(tt / 1.6) % heads.length; // con due teste si rubano la parola a vicenda
+    heads.forEach(({ head, lean, eyes, mouth }, i) => {
+      head.rotation.y += (yaw * 0.65 - head.rotation.y) * k;
+      head.rotation.x = gesture * Math.sin(tt * 5.5 + i) * 0.07;
+      head.rotation.z = lean + Math.sin(tt * 1.1 + i) * 0.03 + gesture * Math.sin(tt * 3 + i) * 0.05;
+      // bocca solo mentre il testo si scrive
+      const open = speaking && i === turn ? 1 + Math.abs(Math.sin(tt * 15)) * 2.6 : 1;
+      mouth.scale.y += (0.025 * open - mouth.scale.y) * k;
+      eyes.forEach((e) => (e.scale.y = closed ? 0.12 : 1));
+    });
     if (t > blinkAt + 0.12) blinkAt = t + 2 + Math.random() * 3.5;
   }
 

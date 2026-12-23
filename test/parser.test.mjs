@@ -9,12 +9,15 @@ const plain = parseEpisode(`# Il Salottino – Giornata 3
 
 PRESENTATORE: Buonasera a tutti!
 DOTTOR NUMERI: 79.0, record.
+ANTO&LELE: E facciamo calcio!
+LELE: Dalle puntate vecchie.
 Riga qualunque: non è una battuta.
 `);
 assert.equal(plain.title, 'Il Salottino – Giornata 3');
-assert.deepEqual(plain.items.map((i) => i.kind), ['section', 'line', 'line']);
+assert.deepEqual(plain.items.map((i) => i.kind), ['section', 'line', 'line', 'line', 'line']);
 assert.equal(plain.items[1].speaker, 'enrico');
 assert.equal(plain.items[2].speaker, 'numeri');
+assert.deepEqual(plain.items.slice(3).map((i) => i.speaker), ['antolele', 'antolele']);
 assert.equal(plain.items[2].section, 'Apertura');
 
 const bold = parseEpisode(`*Edizione speciale: chat.*
@@ -34,7 +37,7 @@ assert.equal(bold.items[2].name, 'OSPITE MISTERIOSO');
 const dir = new URL('../demo/', import.meta.url);
 for (const f of readdirSync(dir).filter((f) => f.endsWith('.md'))) {
   const md = readFileSync(new URL(f, dir), 'utf8');
-  const spoken = md.split('\n').filter((l) => /^(\*\*[^*]+:\*\*|[A-Z][A-Z .]+:)\s/.test(l)).length;
+  const spoken = md.split('\n').filter((l) => /^(\*\*[^*]+:\*\*|[A-Z][A-Z .&]+:)\s/.test(l)).length;
   const lines = parseEpisode(md).items.filter((i) => i.kind === 'line');
   assert.equal(lines.length, spoken, f);
   assert.ok(lines.every((l) => l.speaker), `${f}: speaker sconosciuto`);

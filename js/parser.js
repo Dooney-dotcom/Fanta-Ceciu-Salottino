@@ -1,7 +1,7 @@
 import { castFor } from './cast.js';
 
 // "**NOME:** testo" oppure "NOME: testo" (nome tutto maiuscolo, per non prendere frasi qualsiasi).
-const LINE = /^(?:\*\*([^*]+?):\*\*|([A-ZÀ-Ý][A-ZÀ-Ý .']*?):)\s+(.+)$/;
+const LINE = /^(?:\*\*([^*]+?):\*\*|([A-ZÀ-Ý][A-ZÀ-Ý .'&]*?):)\s+(.+)$/;
 const HEADING = /^(#{1,3})\s+(.+)$/;
 const stripMd = (s) => s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\*(.+?)\*/g, '$1').trim();
 
