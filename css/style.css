@@ -1,8 +1,15 @@
+/* Barlow, licenza SIL OFL 1.1 */
+@font-face { font-family: "Barlow"; font-weight: 500; src: url("../asset/fonts/barlow-500.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; font-weight: 800; font-style: italic; src: url("../asset/fonts/barlow-condensed-800-italic.woff2") format("woff2"); font-display: swap; }
+
 :root {
-  --font: "Arial Rounded MT Bold", "Nunito", "Trebuchet MS", system-ui, sans-serif;
-  --ink: #3a3548;
-  --line: #4b4560;
-  --paper: #fffdf8;
+  --font: "Barlow", "Trebuchet MS", system-ui, sans-serif;
+  --title: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --ink: #f5f7ff;
+  --night: #0a1230;
+  --navy: #14265c;
+  --gold: #d9ab45;
+  --panel: linear-gradient(180deg, #182e6e, #0a1230);
 }
 
 * { box-sizing: border-box; }
@@ -11,7 +18,7 @@ html, body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: #1d1828;
+  background: #070d26;
   font-family: var(--font);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
@@ -24,7 +31,7 @@ body::before {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(20, 12, 30, .38) 100%);
+  background: radial-gradient(ellipse at 50% 45%, transparent 65%, rgba(4, 8, 26, .3) 100%);
 }
 
 #stage {
@@ -50,26 +57,28 @@ body::before {
   position: fixed;
   top: 14px;
   left: 14px;
+  right: 14px;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  align-items: center;
+  pointer-events: none; /* i click fra un menu e l'altro vanno alla scena */
   gap: 8px;
   z-index: 3;
 }
 
 .pill {
+  pointer-events: auto;
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 6px 8px 6px 14px;
-  background: rgba(255, 253, 248, .94);
-  border: 2px solid var(--line);
-  border-radius: 999px;
-  box-shadow: 0 4px 0 rgba(43, 34, 51, .35);
+  background: rgba(10, 18, 48, .9);
+  border: 1px solid rgba(217, 171, 69, .7);
+  border-radius: 8px;
   font-size: 13px;
   text-transform: uppercase;
   letter-spacing: .06em;
-  color: #8a8499;
+  color: var(--gold);
 }
 
 .pill select {
@@ -78,17 +87,19 @@ body::before {
   text-transform: none;
   letter-spacing: 0;
   color: var(--ink);
-  max-width: min(60vw, 340px);
+  max-width: min(60vw, 210px);
   text-overflow: ellipsis;
   padding: 4px 26px 4px 10px;
   border: none;
-  border-radius: 999px;
-  background: #efeaf6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%234b4560'/%3E%3C/svg%3E") no-repeat right 10px center;
+  border-radius: 5px;
+  background: #21397f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23d9ab45'/%3E%3C/svg%3E") no-repeat right 10px center;
   appearance: none;
   cursor: pointer;
 }
 
 button.pill {
+  margin-left: auto;
+  pointer-events: auto;
   font: inherit;
   font-size: 15px;
   padding: 8px 16px;
@@ -97,9 +108,12 @@ button.pill {
 }
 
 #notice { margin: 0; max-width: min(80vw, 340px); padding: 8px 16px; text-transform: none; letter-spacing: 0; }
-#notice[hidden] { display: none; }
+#notice[hidden], #live[hidden] { display: none; }
 
-/* --- box di dialogo: bianco, angoli tondi, doppio bordo --- */
+#live { margin: 0; padding: 9px 14px; color: #fff; }
+#live::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #ff4b3e; }
+
+/* --- box di dialogo: sottopancia da diretta TV, blu con filo oro --- */
 .dialog {
   position: fixed;
   left: 50%;
@@ -107,15 +121,12 @@ button.pill {
   transform: translateX(-50%);
   width: min(920px, calc(100% - 28px));
   min-height: 136px;
-  padding: 26px 34px 24px;
-  background: var(--paper);
-  border: 3px solid var(--line);
-  border-radius: 22px;
-  box-shadow:
-    inset 0 0 0 4px var(--paper),
-    inset 0 0 0 6px #d9d2e6,
-    0 10px 0 rgba(43, 34, 51, .28),
-    0 18px 40px rgba(0, 0, 0, .35);
+  padding: 30px 34px 24px;
+  background: var(--panel);
+  border: 1px solid rgba(217, 171, 69, .55);
+  border-top: 4px solid var(--gold);
+  border-radius: 4px 4px 12px 12px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
   cursor: pointer;
   z-index: 3;
 }
@@ -124,8 +135,8 @@ button.pill {
 .portrait {
   position: absolute;
   right: clamp(-76px, calc((920px - 100vw) / 2), 0px); /* sporge dal box quando c'è spazio */
-  bottom: calc(100% + 3px);
-  height: min(58vh, 620px);
+  bottom: calc(100% + 4px);
+  height: min(52vh, 560px);
   animation: portrait .35s cubic-bezier(.2, .8, .2, 1);
 }
 .portrait[hidden] { display: none; }
@@ -135,16 +146,15 @@ button.pill {
 .dialog-name {
   --who: #6b6f80;
   position: absolute;
-  top: -22px;
+  top: -26px;
   left: 26px;
-  padding: 6px 18px 5px;
+  padding: 4px 24px 5px 18px;
   color: #fff;
-  font-size: 16px;
-  letter-spacing: .08em;
+  font: italic 800 24px/1.3 var(--title);
+  letter-spacing: .04em;
   background: var(--who);
-  border: 3px solid #fff;
-  border-radius: 999px;
-  box-shadow: 0 0 0 2px var(--line), 0 4px 0 rgba(43, 34, 51, .3);
+  border-left: 8px solid var(--gold);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
 }
 
 .dialog-name:empty { display: none; }
@@ -160,8 +170,8 @@ button.pill {
 
 .dialog.section .dialog-text {
   text-align: center;
-  font-size: clamp(19px, 2.4vw, 25px);
-  color: #6a5f86;
+  font: italic 800 clamp(24px, 3vw, 34px)/1.4 var(--title);
+  color: #ffcf5c;
 }
 
 .dialog-arrow {
@@ -172,7 +182,7 @@ button.pill {
   height: 0;
   border-left: 9px solid transparent;
   border-right: 9px solid transparent;
-  border-top: 12px solid #e0483e;
+  border-top: 12px solid var(--gold);
   opacity: 0;
 }
 
@@ -200,17 +210,17 @@ button.pill {
   font-size: 14px;
   width: 44px;
   height: 38px;
-  color: var(--ink);
-  background: var(--paper);
-  border: 2px solid var(--line);
-  border-radius: 999px;
-  box-shadow: 0 4px 0 rgba(43, 34, 51, .4);
+  color: var(--night);
+  background: var(--gold);
+  border: 0;
+  border-radius: 8px;
   cursor: pointer;
-  transition: transform .08s, box-shadow .08s;
+  transition: transform .08s, background .08s;
 }
 
-.controls button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(43, 34, 51, .4); }
-.controls button:focus-visible, .pill select:focus-visible, button.pill:focus-visible { outline: 3px solid #ffd84a; outline-offset: 2px; }
+.controls button:hover { background: #ffcf5c; }
+.controls button:active { transform: translateY(2px); }
+.controls button:focus-visible, .pill select:focus-visible, button.pill:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
 .dialog-counter {
   min-width: 64px;
@@ -218,45 +228,18 @@ button.pill {
   text-align: center;
   font-size: 14px;
   color: #fff;
-  background: rgba(43, 34, 51, .55);
-  border-radius: 999px;
-}
-
-/* --- cartello del tema, entra da sinistra --- */
-.banner {
-  position: fixed;
-  top: 164px;
-  left: 0;
-  max-width: min(720px, calc(100% - 40px));
-  padding: 14px 30px 14px 26px;
-  font-size: clamp(17px, 2.2vw, 22px);
-  color: var(--ink);
-  background: var(--paper);
-  border: 3px solid var(--line);
-  border-left: 14px solid #ffd84a;
-  border-radius: 0 999px 999px 0;
-  box-shadow: 0 6px 0 rgba(43, 34, 51, .3);
-  opacity: 0;
-  transform: translateX(-105%);
-  pointer-events: none;
-  z-index: 2;
-}
-
-.banner.show { animation: banner 3.2s cubic-bezier(.2, .8, .2, 1) forwards; }
-
-@keyframes banner {
-  0% { opacity: 1; transform: translateX(-105%); }
-  14%, 82% { opacity: 1; transform: translateX(0); }
-  100% { opacity: 0; transform: translateX(-105%); }
+  background: rgba(10, 18, 48, .85);
+  border-radius: 8px;
 }
 
 @media (max-width: 600px) {
   .dialog { padding: 24px 20px 22px; bottom: 64px; }
   .pill span { display: none; }
-  .portrait { right: 0; height: 38vh; }
+  .portrait { right: 0; height: 34vh; }
+  .pill:has(#section) { order: 1; }
+  #live { order: 2; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .banner.show { animation: none; opacity: 1; transform: none; }
   .dialog.done .dialog-arrow, .portrait { animation: none; }
 }

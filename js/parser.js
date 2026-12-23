@@ -5,6 +5,9 @@ const LINE = /^(?:\*\*([^*]+?):\*\*|([A-ZÀ-Ý][A-ZÀ-Ý .'&]*?):)\s+(.+)$/;
 const HEADING = /^(#{1,3})\s+(.+)$/;
 const stripMd = (s) => s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\*(.+?)\*/g, '$1').trim();
 
+/** Le sezioni "Bordo campo ..." sono l'intervista: la camera entra nella TV. */
+export const isPitchside = (section) => /^bordo\s*campo\b/i.test(section ?? '');
+
 /**
  * Markdown di una puntata → { title, items }.
  * items: { kind: 'section', text } | { kind: 'line', speaker, name, text, section }

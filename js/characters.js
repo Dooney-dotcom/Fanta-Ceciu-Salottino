@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { toon, flat, mesh, G, mergeStatic } from './toon.js';
 
-// Personaggi chibi originali: testa grande, corpo a capsula, seduti in poltrona.
-// Coordinate locali: il personaggio guarda verso +z, i fianchi sono a HIP_Y dal pavimento.
+// Personaggi chibi originali: testa grande, corpo a capsula, seduti o in piedi (look.standing).
+// Coordinate locali: il personaggio guarda verso +z, i fianchi sono a HIP_Y dal pavimento (STAND_Y se in piedi).
 const HIP_Y = 0.55;
+const STAND_Y = 0.92;
 const HEAD_Y = 1.39; // centro testa, relativo ai fianchi
 const LINE = 0.022; // spessore contorno
 const EYE = 0x2b2233;
@@ -63,7 +64,25 @@ function football(parent, r, pos) {
   }
 }
 
+function microphone(arm) {
+  mesh(arm, G.capsule(0.045, 0.24), toon(0x2b2733), { pos: [0, -0.5, 0.14], rot: [Math.PI / 2, 0, 0], outline: 0.01 });
+  mesh(arm, G.rbox(0.16, 0.16, 0.1, 0.02), toon(0xffffff), { pos: [0, -0.5, 0.27], outline: 0.01 });
+  mesh(arm, G.sphere(0.1), toon(0x55525f), { pos: [0, -0.5, 0.39], outline: 0.012 });
+}
+
 const OUTFITS = {
+  suit({ torso, head, look }) {
+    // riccioli: calotta più tante palline
+    hairCap(head, look);
+    for (const [x, y, z] of [[-0.42, 0.36, 0.22], [-0.24, 0.48, 0.3], [-0.03, 0.53, 0.32], [0.2, 0.49, 0.3], [0.4, 0.37, 0.22], [-0.3, 0.58, 0.02], [0, 0.64, 0.04], [0.3, 0.58, 0.02], [-0.55, 0.16, 0.02], [0.55, 0.16, 0.02]])
+      mesh(head, G.sphere(0.15), toon(look.hair), { pos: [x, y, z], outline: 0.014 });
+    // pizzetto
+    mesh(head, G.sphere(0.1), toon(0x8a5f3f), { pos: [0, -0.37, 0.405], scale: [1, 0.8, 0.6], shadow: false });
+    // camicia bianca, cravatta nera
+    mesh(torso, G.sphere(0.26), toon(0xffffff), { pos: [0, 0.6, 0.18], scale: [0.7, 1.2, 0.5] });
+    mesh(torso, G.capsule(0.045, 0.3), toon(0x1d1d22), { pos: [0, 0.56, 0.305], scale: [1, 1, 0.6], outline: 0.008 });
+  },
+
   host({ torso, head, arms, look }) {
     hairCap(head, look);
     mesh(head, G.sphere(0.24), toon(look.hair), { pos: [0.1, 0.5, 0.3], rot: [0.3, 0, -0.35], scale: [1.5, 0.6, 1.1], outline: 0.015 });
@@ -77,10 +96,6 @@ const OUTFITS = {
     mesh(head, G.capsule(0.015, 0.06), flat(0x2b2733), { pos: [0, 0.04, 0.62], rot: [0, 0, Math.PI / 2], shadow: false });
     // maglietta bianca sotto la giacca
     mesh(torso, G.sphere(0.24), toon(0xffffff), { pos: [0, 0.62, 0.2], scale: [0.6, 1.2, 0.45] });
-    // microfono da game show
-    mesh(arms[0], G.capsule(0.045, 0.24), toon(0x2b2733), { pos: [0, -0.5, 0.14], rot: [Math.PI / 2, 0, 0], outline: 0.01 });
-    mesh(arms[0], G.rbox(0.16, 0.16, 0.1, 0.02), toon(0xffffff), { pos: [0, -0.5, 0.27], outline: 0.01 });
-    mesh(arms[0], G.sphere(0.1), toon(0x55525f), { pos: [0, -0.5, 0.39], outline: 0.012 });
   },
 
   dog({ group, torso, heads, arms, look }) {
@@ -170,16 +185,22 @@ const OUTFITS = {
   },
 };
 
-/** Personaggio animato. update(t, { talking, speaking, yaw }) a ogni frame. */
+/** Personaggio animato. update(t, dt, { talking, speaking, yaw, offering }) a ogni frame. */
 export function makeCharacter(look) {
   const group = new THREE.Group();
+  const hipY = look.standing ? STAND_Y : HIP_Y;
   const torso = new THREE.Group();
-  torso.position.y = HIP_Y;
+  torso.position.y = hipY;
   group.add(torso);
 
   mesh(torso, G.capsule(0.34, 0.3), toon(look.shirt), { pos: [0, 0.48, 0], scale: [1, 1, 0.85], outline: LINE });
 
   for (const s of [-1, 1]) {
+    if (look.standing) {
+      mesh(group, G.capsule(0.15, 0.58), toon(look.pants), { pos: [s * 0.18, 0.54, 0], outline: LINE });
+      mesh(group, G.rbox(0.27, 0.15, 0.4, 0.07), toon(look.shoes), { pos: [s * 0.18, 0.09, 0.07], outline: 0.015 });
+      continue;
+    }
     mesh(group, G.capsule(0.15, 0.25), toon(look.pants), { pos: [s * 0.17, HIP_Y + 0.02, 0.2], rot: [Math.PI / 2, 0, 0], outline: LINE });
     mesh(group, G.capsule(0.13, 0.2), toon(look.socks ?? look.pants), { pos: [s * 0.17, HIP_Y - 0.2, 0.42], outline: LINE });
     mesh(group, G.rbox(0.27, 0.15, 0.38, 0.07), toon(look.shoes), { pos: [s * 0.17, HIP_Y - 0.44, 0.48], outline: 0.015 });
@@ -205,6 +226,7 @@ export function makeCharacter(look) {
     torso.add(head);
     return { head, lean: -head.position.x * 0.2, ...face(head, { ...look, ...own }) };
   });
+  if (look.mic) microphone(arms[0]);
   OUTFITS[look.outfit]?.({ group, torso, head: heads[0].head, heads: heads.map((h) => h.head), arms, look });
   // ogni parte rigida diventa poche mesh (una per materiale): meno draw call, stesso aspetto
   [group, torso, ...heads.map((h) => h.head), ...arms].forEach((part) => mergeStatic(part));
@@ -212,14 +234,16 @@ export function makeCharacter(look) {
   const phase = Math.random() * 10;
   let blinkAt = 1 + Math.random() * 3;
   let gesture = 0; // 0..1, sale quando il personaggio ha la parola
+  let offer = 0; // 0..1, quanto porge il microfono all'altro
 
-  function update(t, dt, { talking, speaking, yaw }) {
+  function update(t, dt, { talking, speaking, yaw, offering = false }) {
     const tt = t + phase;
     const k = 1 - Math.exp(-dt * 8);
+    offer += ((offering ? 1 : 0) - offer) * (1 - Math.exp(-dt * 4));
     gesture += ((talking ? 1 : 0) - gesture) * (1 - Math.exp(-dt * 4));
 
     // respiro + saltello di chi parla
-    torso.position.y = HIP_Y + Math.sin(tt * 2.2) * 0.012 + gesture * Math.abs(Math.sin(tt * 5.5)) * 0.05;
+    torso.position.y = hipY + Math.sin(tt * 2.2) * 0.012 + gesture * Math.abs(Math.sin(tt * 5.5)) * 0.05;
     torso.rotation.y += (yaw * 0.35 - torso.rotation.y) * k;
 
     // braccia: in grembo a riposo, gesticolano quando parlano
@@ -228,6 +252,12 @@ export function makeCharacter(look) {
     arms[1].rotation.x = -0.55 - swing(2.2) * 0.8;
     arms[0].rotation.z = -0.12 - swing(1) * 0.35;
     arms[1].rotation.z = 0.12 + swing(3) * 0.35;
+    if (look.standing) {
+      // in piedi: le braccia pendono lungo i fianchi e gesticolano; il microfono sale alla bocca, o va verso l'altro
+      arms[0].rotation.x = look.mic ? -0.7 - Math.max(gesture, offer) * 0.7 : -0.1 - gesture * 0.4 - swing(0) * 0.6;
+      if (look.mic) arms[0].rotation.z = 0.1 * gesture - 0.75 * offer;
+      arms[1].rotation.x = -0.1 - gesture * 0.5 - swing(2.2) * 0.7;
+    }
 
     const closed = t > blinkAt && t < blinkAt + 0.12;
     const turn = Math.floor(tt / 1.6) % heads.length; // con due teste si rubano la parola a vicenda

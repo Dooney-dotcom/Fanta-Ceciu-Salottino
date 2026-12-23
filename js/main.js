@@ -1,11 +1,14 @@
 import { createScene } from './scene.js';
 import { createDialog } from './dialog.js';
 import { createPlayer } from './player.js';
-import { parseEpisode } from './parser.js';
+import { parseEpisode, isPitchside } from './parser.js';
 import { listEpisodes, loadEpisode, episodeLabel } from './episodes.js';
 import { signedClient, logout } from './auth.js';
 
 const $ = (s) => document.querySelector(s);
+// le scritte sugli schermi si disegnano su canvas: il font deve essere già pronto
+await document.fonts.load('italic 800 20px "Barlow Condensed"').catch(console.error);
+
 const dialog = createDialog(document.body);
 const stage = createScene($('#stage'), { isSpeaking: () => dialog.typing });
 const episodeSelect = $('#episode');
@@ -18,11 +21,14 @@ let screenTitle = '';
 let screenSection = null;
 
 function onChange(item, index, direction) {
-  stage.setSpeaker(item.kind === 'line' ? item.speaker : null);
   // tornando indietro la battuta si vede subito intera
   dialog.show(item, index, player.total, { instant: direction < 0 });
   const current = player.sections.findLast((s) => s.index <= index);
   if (current) sectionSelect.value = current.index;
+  const onPitch = isPitchside(current?.text);
+  $('#live').hidden = !onPitch;
+  stage.setPitchside(onPitch);
+  stage.setSpeaker(item.kind === 'line' ? item.speaker : null);
   if (current?.text !== screenSection) {
     screenSection = current?.text;
     stage.setScreen(screenTitle, screenSection ?? '');

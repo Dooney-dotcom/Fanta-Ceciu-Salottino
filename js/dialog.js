@@ -2,14 +2,13 @@ import { CAST } from './cast.js';
 
 const CHARS_PER_SEC = 32;
 
-/** Box di dialogo stile RPG: typewriter, targhetta, ▼, cartello di sezione. */
+/** Box di dialogo stile RPG: typewriter, targhetta, ▼. */
 export function createDialog(root) {
   const box = root.querySelector('.dialog');
   const nameTag = root.querySelector('.dialog-name');
   const portrait = root.querySelector('.portrait');
   const textEl = root.querySelector('.dialog-text');
   const counter = root.querySelector('.dialog-counter');
-  const banner = root.querySelector('.banner');
 
   // testo già scritto + resto invisibile: le parole non saltano a capo mentre si scrivono
   const shownEl = document.createElement('span');
@@ -44,13 +43,6 @@ export function createDialog(root) {
     const isSection = item.kind === 'section';
     box.classList.toggle('section', isSection);
     box.classList.remove('done');
-
-    banner.classList.remove('show');
-    if (isSection) {
-      banner.textContent = item.text;
-      void banner.offsetWidth; // riparte l'animazione CSS
-      banner.classList.add('show');
-    }
 
     const who = item.speaker && CAST[item.speaker];
     nameTag.hidden = isSection;

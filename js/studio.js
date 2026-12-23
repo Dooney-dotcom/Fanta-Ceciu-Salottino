@@ -1,285 +1,461 @@
 import * as THREE from 'three';
 import { std, toon, flat, mesh, G, canvasTexture, roundRect, mergeStatic, FONT } from './toon.js';
 
-// Il "salottino": stanza calda con parquet, tappeto, poltrone ad arco, TV e mensole.
-const WALL_Z = -4.6;
+// Il salottino: un salotto moderno dentro uno studio TV. Poltrone attorno al tavolino, tappeto a forma di campo,
+// maxischermo con lo stadio e due librerie illuminate con maglia, lavagna tattica, coppe e palloni.
+const WALL_Z = -5.8;
+export const SCREEN = { w: 10, h: 4.5, y: 3.35, z: WALL_Z + 0.56 };
+const NAVY = 0x14265c;
+const NIGHT = 0x0c1638;
+const GOLD = 0xd9ab45;
+const LED = 0xffd98a;
+const WOOD = 0x7a4e33;
 
-function parquet() {
-  return canvasTexture(1024, 1024, (g, w, h) => {
-    const rows = 16;
-    const rh = h / rows;
-    const tones = ['#c98f5c', '#c08654', '#d29a66', '#b97f4e', '#cc935f'];
-    for (let r = 0; r < rows; r++) {
-      let x = -((r * 173) % 260);
-      while (x < w) {
-        const len = 220 + ((x * 7 + r * 31) % 180);
-        g.fillStyle = tones[Math.abs(r * 3 + Math.floor(x / 97)) % tones.length];
-        g.fillRect(x, r * rh, len, rh);
-        g.fillStyle = 'rgba(70,40,20,.35)';
-        g.fillRect(x, r * rh, 3, rh);
-        x += len;
+const TABLE = { x: 1.4, z: 0.25 };
+// da sinistra a destra: attorno al tavolino, girati verso il centro
+const SEATS = [
+  { x: -1.05, y: 0.08, z: -0.75, rotY: 0.42 },
+  { x: 1.4, y: 0.08, z: -1.95, rotY: 0 },
+  { x: 3.85, y: 0.08, z: -0.75, rotY: -0.42 },
+];
+const SIT_Z = 0.37; // quanto sta avanti chi siede rispetto al centro della poltrona
+const HOST = { x: -4.15, y: 0.12, z: 0.1, rotY: 0.25 };
+
+/** Pallone vero: 12 pentagoni e 20 esagoni, calcolati direzione per direzione. */
+export function ballTexture() {
+  const phi = (1 + Math.sqrt(5)) / 2;
+  const faces = [];
+  const add = (x, y, z, dist, pentagon) => {
+    const l = Math.hypot(x, y, z) * dist;
+    faces.push({ x: x / l, y: y / l, z: z / l, pentagon });
+  };
+  const S = [-1, 1];
+  // 2.327 e 2.267 = distanza dal centro di pentagoni ed esagoni nell'icosaedro troncato
+  for (const a of S) for (const b of S) {
+    for (const [x, y, z] of [[0, a, b * phi], [a, b * phi, 0], [b * phi, 0, a]]) add(x, y, z, 2.327, true);
+    for (const [x, y, z] of [[0, a * phi, b / phi], [a * phi, b / phi, 0], [b / phi, 0, a * phi]]) add(x, y, z, 2.267, false);
+    for (const c of S) add(a, b, c, 2.267, false);
+  }
+  return canvasTexture(512, 256, (g, w, h) => {
+    const img = g.createImageData(w, h);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const th = (j / h) * Math.PI;
+      const ph = (i / w) * Math.PI * 2;
+      const [x, y, z] = [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)];
+      let best = 0, second = 0, pentagon = false;
+      for (const f of faces) {
+        const d = x * f.x + y * f.y + z * f.z;
+        if (d > best) { second = best; best = d; pentagon = f.pentagon; }
+        else if (d > second) second = d;
       }
-      g.fillStyle = 'rgba(70,40,20,.4)';
-      g.fillRect(0, r * rh, w, 3);
+      const c = pentagon ? [20, 34, 78] : best - second < 0.007 ? [120, 128, 155] : [252, 252, 250];
+      img.data.set([...c, 255], (j * w + i) * 4);
     }
-  }, { repeat: [3, 2] });
-}
-
-function rug() {
-  return canvasTexture(1024, 1024, (g, w) => {
-    const c = w / 2;
-    const rings = ['#2f6f73', '#f1e3c6', '#e07a4f', '#f1e3c6', '#2f6f73', '#3d8a8e', '#f1e3c6', '#2f6f73'];
-    rings.forEach((col, i) => {
-      g.fillStyle = col;
-      g.beginPath();
-      g.arc(c, c, c * (1 - i * 0.11), 0, Math.PI * 2);
-      g.fill();
-    });
-    g.fillStyle = '#e07a4f';
-    for (let i = 0; i < 24; i++) {
-      const a = (i / 24) * Math.PI * 2;
-      g.beginPath();
-      g.arc(c + Math.cos(a) * c * 0.835, c + Math.sin(a) * c * 0.835, 14, 0, Math.PI * 2);
-      g.fill();
-    }
+    g.putImageData(img, 0, 0);
   });
 }
 
-function armchair(parent, color, x, z, rotY) {
-  const g = new THREE.Group();
-  g.position.set(x, 0, z);
-  g.rotation.y = rotY;
-  parent.add(g);
-  const body = std(color, 0.85);
-  mesh(g, G.rbox(1.4, 0.3, 1.15, 0.1), body, { pos: [0, 0.22, 0] });
-  mesh(g, G.rbox(1.12, 0.16, 1.0, 0.07), std(0xfdf6ea, 0.9), { pos: [0, 0.43, 0.04] });
-  mesh(g, G.rbox(1.4, 1.05, 0.3, 0.13), body, { pos: [0, 0.82, -0.48] });
-  for (const s of [-1, 1]) mesh(g, G.rbox(0.24, 0.62, 1.15, 0.1), body, { pos: [s * 0.7, 0.5, 0] });
-  for (const [lx, lz] of [[-0.55, -0.45], [0.55, -0.45], [-0.55, 0.45], [0.55, 0.45]])
-    mesh(g, G.cyl(0.05, 0.04, 0.12, 12), std(0x5a3a24), { pos: [lx, 0.06, lz] });
-  return g;
-}
-
-function plant(parent, x, z, size = 1) {
-  const g = new THREE.Group();
-  g.position.set(x, 0, z);
-  g.scale.setScalar(size);
-  parent.add(g);
-  mesh(g, G.cyl(0.5, 0.38, 0.85), std(0xd9774a, 0.8), { pos: [0, 0.425, 0] });
-  mesh(g, G.cyl(0.52, 0.52, 0.1), std(0xc56a40, 0.8), { pos: [0, 0.82, 0] });
-  mesh(g, G.cyl(0.45, 0.45, 0.04), std(0x4a3222, 1), { pos: [0, 0.85, 0] });
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * Math.PI * 2;
-    const tilt = 0.45 + (i % 3) * 0.2;
-    const len = 0.75 + (i % 2) * 0.25;
-    const leaf = new THREE.Group();
-    leaf.position.set(0, 0.85, 0);
-    leaf.rotation.set(0, a, tilt);
-    g.add(leaf);
-    mesh(leaf, G.sphere(1, 16, 10), toon(i % 2 ? 0x3f9b4f : 0x2f8442), { pos: [0, len, 0], scale: [0.2, len, 0.42] });
-  }
-  return g;
-}
-
-function floorLamp(parent, x, z) {
-  const g = new THREE.Group();
-  g.position.set(x, 0, z);
-  parent.add(g);
-  mesh(g, G.cyl(0.32, 0.36, 0.08), std(0x3a3340, 0.5, 0.3), { pos: [0, 0.04, 0] });
-  mesh(g, G.cyl(0.035, 0.035, 2.5, 12), std(0x3a3340, 0.5, 0.3), { pos: [0, 1.3, 0] });
-  const shade = new THREE.MeshStandardMaterial({ color: 0xfff1d6, emissive: 0xffc875, emissiveIntensity: 0.9, side: THREE.DoubleSide });
-  mesh(g, G.cyl(0.32, 0.48, 0.55, 32), shade, { pos: [0, 2.6, 0], shadow: false });
-  const light = new THREE.PointLight(0xffc98a, 6, 7, 2);
-  light.position.set(0, 2.5, 0);
-  g.add(light);
-}
-
-function trophy(parent, x, y, z) {
+function trophy(parent, x, y, z, size) {
   const pts = [[0, 0], [0.18, 0], [0.18, 0.05], [0.06, 0.08], [0.05, 0.22], [0.16, 0.3], [0.2, 0.5], [0.19, 0.52]].map(([a, b]) => new THREE.Vector2(a, b));
-  const gold = std(0xf2c14e, 0.3, 0.8);
+  const gold = std(0xf2c14e, 0.25, 0.8);
   const cup = new THREE.Group();
   cup.position.set(x, y, z);
+  cup.scale.setScalar(size);
   parent.add(cup);
   mesh(cup, new THREE.LatheGeometry(pts, 32), gold);
-  for (const s of [-1, 1]) mesh(cup, G.torus(0.08, 0.018), gold, { pos: [s * 0.2, 0.4, 0], rot: [0, 0, 0] });
+  for (const s of [-1, 1]) mesh(cup, G.torus(0.08, 0.018), gold, { pos: [s * 0.2, 0.4, 0] });
 }
 
-function football(parent, x, y, z, r = 0.2) {
-  const tex = canvasTexture(256, 128, (g, w, h) => {
-    g.fillStyle = '#fafafa';
-    g.fillRect(0, 0, w, h);
-    g.fillStyle = '#2b2233';
-    for (let i = 0; i < 10; i++) {
-      const cx = (i % 5) * (w / 5) + (i > 4 ? w / 10 : 0) + 20;
-      const cy = i > 4 ? h * 0.72 : h * 0.3;
-      g.beginPath();
-      for (let k = 0; k < 5; k++) {
-        const a = (k / 5) * Math.PI * 2 - Math.PI / 2;
-        g.lineTo(cx + Math.cos(a) * 14, cy + Math.sin(a) * 14);
-      }
-      g.fill();
-    }
-  });
-  mesh(parent, G.sphere(r), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 }), { pos: [x, y, z], rot: [0.4, 0.8, 0] });
-}
-
-function shelf(parent, x) {
-  const wood = std(0x9a6440, 0.7);
-  for (const y of [1.7, 2.75, 3.8]) mesh(parent, G.rbox(2.6, 0.1, 0.5, 0.03), wood, { pos: [x, y, WALL_Z + 0.3] });
-  const colors = [0xd8453b, 0x3a6fd8, 0xf2c14e, 0x22a35a, 0x8a63d2, 0xf08a5d];
-  let bx = x - 1.15;
-  for (let i = 0; i < 7; i++) {
-    const w = 0.13 + (i % 3) * 0.04;
-    const h = 0.45 + ((i * 7) % 4) * 0.05;
-    mesh(parent, G.rbox(w, h, 0.36, 0.02), std(colors[i % colors.length], 0.8), { pos: [bx + w / 2, 1.75 + h / 2, WALL_Z + 0.3], rot: [0, 0, i === 6 ? 0.25 : 0] });
-    bx += w + 0.02;
-  }
-  trophy(parent, x + 0.65, 1.75, WALL_Z + 0.3);
-  return wood;
-}
-
-function tvCamera(parent, x, z, rotY) {
+/** Poltrona a pozzetto: schienale curvo in velluto, cuscini, piedini dorati. */
+function armchair(parent, { x, y, z, rotY }) {
   const g = new THREE.Group();
-  g.position.set(x, 0, z);
+  g.position.set(x, y, z);
   g.rotation.y = rotY;
   parent.add(g);
-  const dark = std(0x34303d, 0.5, 0.2);
-  for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * Math.PI * 2;
-    mesh(g, G.cyl(0.03, 0.03, 1.8, 8), dark, { pos: [Math.cos(a) * 0.35, 0.85, Math.sin(a) * 0.35], rot: [Math.sin(a) * 0.38, 0, -Math.cos(a) * 0.38] });
-  }
-  mesh(g, G.rbox(0.7, 0.6, 1.2, 0.1), std(0x4a4656, 0.5, 0.2), { pos: [0, 2, 0] });
-  mesh(g, G.cyl(0.24, 0.28, 0.4), dark, { pos: [0, 2, 0.75], rot: [Math.PI / 2, 0, 0] });
-  mesh(g, G.sphere(0.06), flat(0xff3b3b), { pos: [0.25, 2.34, 0.45] });
+  const velvet = std(0x2c55c4, 0.8);
+  const cushion = std(0x4a74e0, 0.85);
+  const gold = std(GOLD, 0.3, 0.7);
+  // guscio: mezzo anello aperto davanti, con i bordi smussati
+  const s = new THREE.Shape();
+  const open = 0.95; // mezza apertura frontale, in radianti
+  s.absarc(0, 0, 0.84, -Math.PI / 2 + open, Math.PI * 1.5 - open, false);
+  s.absarc(0, 0, 0.7, Math.PI * 1.5 - open, -Math.PI / 2 + open, true);
+  const shell = new THREE.ExtrudeGeometry(s, { depth: 0.6, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 5, curveSegments: 40 });
+  mesh(g, shell, velvet, { pos: [0, 0.2, 0], rot: [-Math.PI / 2, 0, 0] });
+  // la seduta finisce a z = 0.6: gli stinchi di chi siede (SIT_Z) le stanno davanti, non dentro
+  mesh(g, G.rbox(1.15, 0.22, 1.1, 0.08), velvet, { pos: [0, 0.25, 0.03] });
+  mesh(g, G.rbox(1.05, 0.14, 1.0, 0.07), cushion, { pos: [0, 0.39, 0.1] });
+  mesh(g, G.rbox(1.12, 0.95, 0.34, 0.14), cushion, { pos: [0, 0.92, -0.28], rot: [-0.1, 0, 0] });
+  for (const a of [0.8, 2.34, 3.94, 5.48]) mesh(g, G.cyl(0.045, 0.03, 0.16, 12), gold, { pos: [Math.cos(a) * 0.6, 0.08, Math.sin(a) * 0.6] });
 }
 
-/** Schermo della TV: titolo grande e sottotitolo (il tema in corso). */
-function drawScreen(g, w, h, title, subtitle) {
-  const grad = g.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0, '#2f9e55');
-  grad.addColorStop(1, '#1f7a40');
-  g.fillStyle = grad;
-  g.fillRect(0, 0, w, h);
-  g.fillStyle = 'rgba(255,255,255,.06)';
-  for (let i = 0; i < 8; i += 2) g.fillRect((i * w) / 8, 0, w / 8, h);
-  g.strokeStyle = 'rgba(255,255,255,.35)';
-  g.lineWidth = 6;
-  g.strokeRect(24, 24, w - 48, h - 48);
-  g.beginPath();
-  g.moveTo(w / 2, 24);
-  g.lineTo(w / 2, h - 24);
-  g.stroke();
-  g.beginPath();
-  g.arc(w / 2, h / 2, 90, 0, Math.PI * 2);
-  g.stroke();
+function plant(parent, x, z) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  parent.add(g);
+  mesh(g, G.cyl(0.55, 0.42, 1.0, 40), std(0xf1eee6, 0.6), { pos: [0, 0.5, 0] });
+  mesh(g, G.cyl(0.49, 0.49, 0.02, 40), std(0x3b2a20, 1), { pos: [0, 1.005, 0] });
+  for (let i = 0; i < 11; i++) {
+    const leaf = new THREE.Group();
+    leaf.position.set(0, 0.95, 0);
+    leaf.rotation.set(0, i * 2.4, 0.18 + (i % 4) * 0.2);
+    g.add(leaf);
+    const len = 1.35 - (i % 4) * 0.17;
+    mesh(leaf, G.sphere(1, 20, 14), toon(i % 2 ? 0x3f9b5a : 0x2f8049), { pos: [0, len, 0], scale: [0.07, len, 0.3] });
+  }
+}
 
+/** Maglia numero 10 appesa: sagoma estrusa più il numero. */
+function jersey(parent, pos) {
+  const g = new THREE.Group();
+  g.position.set(...pos);
+  parent.add(g);
+  const half = [[0.2, 0.95], [0.5, 0.88], [1.0, 0.45], [0.74, 0.12], [0.52, 0.32], [0.52, -0.95]];
+  const s = new THREE.Shape();
+  half.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)));
+  [...half].reverse().forEach(([x, y]) => s.lineTo(-x, y));
+  s.quadraticCurveTo(0, 0.68, 0.2, 0.95);
+  mesh(g, new THREE.ExtrudeGeometry(s, { depth: 0.06, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3 }), std(0x1d3a8c, 0.8));
+  const ten = canvasTexture(256, 256, (c, w, h) => {
+    c.fillStyle = '#ffcf5c';
+    c.font = heading(240);
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText('10', w / 2 - 8, h / 2 + 12);
+  });
+  mesh(g, new THREE.PlaneGeometry(0.95, 0.95), new THREE.MeshBasicMaterial({ map: ten, transparent: true, depthWrite: false, toneMapped: false }), { pos: [0, -0.18, 0.12], shadow: false });
+}
+
+/** Libreria illuminata: un vano alto e uno basso. fill(gruppo) ci mette dentro gli oggetti. */
+function bookcase(parent, side, fill) {
+  const g = new THREE.Group();
+  g.position.set(side * 7.75, 0, WALL_Z + 0.75);
+  g.rotation.y = -side * 0.2;
+  parent.add(g);
+  const wood = std(WOOD, 0.6);
+  const glow = canvasTexture(256, 512, (c, w, h) => {
+    const grad = c.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#fff0cc');
+    grad.addColorStop(0.5, '#f3cf8c');
+    grad.addColorStop(1, '#d9a659');
+    c.fillStyle = grad;
+    c.fillRect(0, 0, w, h);
+  });
+  mesh(g, new THREE.PlaneGeometry(3.1, 5.2), new THREE.MeshBasicMaterial({ map: glow, toneMapped: false }), { pos: [0, 2.9, -0.3], shadow: false });
+  for (const s of [-1, 1]) mesh(g, G.rbox(0.16, 5.7, 0.8, 0.04), wood, { pos: [s * 1.6, 2.85, 0] });
+  for (const y of [0.25, 2.1, 5.62]) mesh(g, G.rbox(3.2, y < 1 ? 0.5 : 0.16, 0.76, 0.04), wood, { pos: [0, y, 0] });
+  fill(g);
+}
+
+// --- grafica degli schermi -------------------------------------------------
+
+export const heading = (px) => `italic 800 ${px}px ${FONT}`;
+
+/**
+ * Stadio in notturna. È disegnato piccolo e poi ingrandito: resta morbido come uno sfondo fuori fuoco,
+ * quindi le scritte sopra si leggono bene e il pubblico non sfarfalla quando la camera si muove.
+ */
+function drawStadium(g, w, h) {
+  const horizon = h * 0.62;
+  const sky = g.createLinearGradient(0, 0, 0, horizon);
+  sky.addColorStop(0, '#0a1744');
+  sky.addColorStop(1, '#2b5cc4');
+  g.fillStyle = sky;
+  g.fillRect(0, 0, w, h);
+
+  g.fillStyle = '#13265f';
+  g.beginPath();
+  g.moveTo(0, h * 0.22);
+  g.quadraticCurveTo(w / 2, h * 0.44, w, h * 0.22);
+  g.lineTo(w, horizon);
+  g.lineTo(0, horizon);
+  g.fill();
+  const crowd = ['#4668b8', '#2f4d9c', '#8a7a55', '#3a5aab', '#243f88'];
+  for (let row = 0; row < 20; row++) for (let i = 0; i < 100; i++) {
+    const x = (i + (row % 2) / 2) * (w / 100);
+    const y = h * (0.245 + 0.44 * (x / w) * (1 - x / w)) + row * 5;
+    if (y > horizon - 4) continue;
+    g.fillStyle = crowd[(i * 13 + row * 29 + ((i * row) % 7)) % crowd.length];
+    g.fillRect(x, y, 3.4, 3.4);
+  }
+
+  for (const x of [w * 0.07, w * 0.93]) {
+    const glow = g.createRadialGradient(x, h * 0.13, 0, x, h * 0.13, h * 0.5);
+    glow.addColorStop(0, 'rgba(255,250,230,1)');
+    glow.addColorStop(0.1, 'rgba(255,240,190,.6)');
+    glow.addColorStop(1, 'rgba(255,236,170,0)');
+    g.fillStyle = glow;
+    g.fillRect(0, 0, w, h);
+  }
+
+  g.save();
+  g.beginPath();
+  g.rect(0, horizon, w, h - horizon);
+  g.clip();
+  for (let i = -9; i < 9; i++) {
+    g.fillStyle = i % 2 ? '#38ad5c' : '#2d9a50';
+    g.beginPath();
+    g.moveTo(w / 2 + i * w * 0.06, horizon);
+    g.lineTo(w / 2 + (i + 1) * w * 0.06, horizon);
+    g.lineTo(w / 2 + (i + 1) * w * 0.15, h);
+    g.lineTo(w / 2 + i * w * 0.15, h);
+    g.fill();
+  }
+  g.restore();
+  g.strokeStyle = 'rgba(255,255,255,.85)';
+  g.lineWidth = 2;
+  const top = horizon + 4;
+  const box = (a, b, bottom) => {
+    g.beginPath();
+    g.moveTo(w / 2 - a * w, top);
+    g.lineTo(w / 2 - b * w, bottom);
+    g.lineTo(w / 2 + b * w, bottom);
+    g.lineTo(w / 2 + a * w, top);
+    g.stroke();
+  };
+  g.beginPath();
+  g.moveTo(0, top);
+  g.lineTo(w, top);
+  g.stroke();
+  box(0.26, 0.34, h * 0.85);
+  box(0.13, 0.16, h * 0.72);
+}
+
+/** Schermo: giornata e tema in corso sopra lo stadio. */
+function drawScreen(g, w, h, backdrop, title, subtitle) {
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(backdrop, 0, 0, w, h);
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillStyle = 'rgba(0,0,0,.35)';
-  roundRect(g, 70, h / 2 - 150, w - 140, 300, 36);
+
+  // il tema va a capo su due righe se serve, poi si rimpicciolisce
+  let size = 104;
+  let lines;
+  do {
+    size -= 4;
+    g.font = heading(size);
+    lines = [''];
+    for (const word of subtitle.split(' ')) {
+      const longer = `${lines.at(-1)} ${word}`.trim();
+      if (lines.at(-1) && g.measureText(longer).width > w - 560) lines.push(word);
+      else lines[lines.length - 1] = longer;
+    }
+  } while (lines.length > 2 && size > 48);
+
+  const lineH = size * 1.12;
+  const boxH = lines.length * lineH + 48;
+  const top = h * 0.345;
+  g.fillStyle = '#0c1638';
+  roundRect(g, 220, top, w - 440, boxH, 20);
   g.fill();
+  g.fillStyle = '#d9ab45';
+  g.fillRect(260, top + boxH - 9, w - 520, 9);
   g.fillStyle = '#ffffff';
-  g.font = `bold 110px ${FONT}`;
-  g.fillText(title, w / 2, h / 2 - 50, w - 180);
-  g.fillStyle = '#ffd84a';
-  let size = 54;
-  g.font = `bold ${size}px ${FONT}`;
-  while (g.measureText(subtitle).width > w - 200 && size > 26) g.font = `bold ${(size -= 2)}px ${FONT}`;
-  g.fillText(subtitle, w / 2, h / 2 + 65, w - 200);
+  lines.forEach((l, i) => g.fillText(l, w / 2, top + 22 + lineH * (i + 0.5), w - 520));
+
+  const y = h * 0.2;
+  g.font = heading(210);
+  g.lineJoin = 'round';
+  g.lineWidth = 30;
+  g.strokeStyle = '#0c1638';
+  g.strokeText(title, w / 2, y, w - 500);
+  const gold = g.createLinearGradient(0, y - 80, 0, y + 80);
+  gold.addColorStop(0.5, '#ffffff');
+  gold.addColorStop(0.52, '#e6b64c'); // stacco netto bianco/oro come nel logo
+  g.fillStyle = gold;
+  g.fillText(title, w / 2, y, w - 500);
 }
 
-/** Costruisce lo studio. Restituisce le posizioni delle poltrone e setScreen(title, subtitle). */
-export function buildStudio(scene, chairColors) {
-  const room = new THREE.Group();
-  const floor = mesh(room, new THREE.PlaneGeometry(30, 22), new THREE.MeshStandardMaterial({ map: parquet(), roughness: 0.6 }), { rot: [-Math.PI / 2, 0, 0], pos: [0, 0, 4] });
-  floor.castShadow = false;
-  mesh(room, G.cyl(5.4, 5.4, 0.04, 64), new THREE.MeshStandardMaterial({ map: rug(), roughness: 1 }), { pos: [0, 0.02, 0.2] }).castShadow = false;
-
-  // pareti: carta da parati calda + boiserie in legno
-  const wallTex = canvasTexture(256, 256, (g, w, h) => {
-    g.fillStyle = '#f4e4c8';
-    g.fillRect(0, 0, w, h);
-    g.fillStyle = '#ecd7b4';
-    for (let x = 0; x < w; x += 64) g.fillRect(x, 0, 28, h);
-  }, { repeat: [12, 3] });
-  mesh(room, new THREE.BoxGeometry(30, 9, 0.3), new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.95 }), { pos: [0, 4.5, WALL_Z - 0.15] });
-  for (const s of [-1, 1]) mesh(room, new THREE.BoxGeometry(0.3, 9, 16), std(0xe9d4b0, 0.95), { pos: [s * 11, 4.5, 3.2] });
-  const wood = std(0x8a5636, 0.7);
-  mesh(room, new THREE.BoxGeometry(30, 1.3, 0.14), wood, { pos: [0, 0.65, WALL_Z + 0.07] });
-  mesh(room, new THREE.BoxGeometry(30, 0.12, 0.22), std(0x6e4128, 0.6), { pos: [0, 1.36, WALL_Z + 0.1] });
-  for (const s of [-1, 1]) {
-    mesh(room, new THREE.BoxGeometry(0.14, 1.3, 16), wood, { pos: [s * 10.78, 0.65, 3.2] });
+/** Lavagna tattica: campo dall'alto, 4-3-3 e frecce. Nessun nome né dato: è solo scenografia. */
+function drawTactics(g, w, h) {
+  const [x, y, pw, ph] = [24, 24, w - 48, h - 48];
+  g.fillStyle = '#26904a';
+  g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 8; i++) {
+    g.fillStyle = i % 2 ? '#2fa251' : '#26904a';
+    g.fillRect(x, y + (i * ph) / 8, pw, ph / 8 + 1);
   }
+  g.strokeStyle = '#ffffff';
+  g.lineWidth = 6;
+  g.strokeRect(x, y, pw, ph);
+  g.strokeRect(x + pw * 0.22, y, pw * 0.56, ph * 0.16);
+  g.strokeRect(x + pw * 0.22, y + ph * 0.84, pw * 0.56, ph * 0.16);
+  g.beginPath();
+  g.moveTo(x, y + ph / 2);
+  g.lineTo(x + pw, y + ph / 2);
+  g.moveTo(x + pw / 2 + 70, y + ph / 2);
+  g.arc(x + pw / 2, y + ph / 2, 70, 0, Math.PI * 2);
+  g.stroke();
+  const at = (u, v) => [x + u * pw, y + v * ph];
+  g.strokeStyle = '#ffd84a';
+  g.lineWidth = 9;
+  for (const [a, b] of [[at(0.18, 0.27), at(0.36, 0.1)], [at(0.82, 0.27), at(0.64, 0.1)], [at(0.5, 0.52), at(0.5, 0.33)]]) {
+    const dir = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    g.beginPath();
+    g.moveTo(...a);
+    g.lineTo(...b);
+    for (const s of [-1, 1]) {
+      g.moveTo(...b);
+      g.lineTo(b[0] - Math.cos(dir + s * 0.5) * 30, b[1] - Math.sin(dir + s * 0.5) * 30);
+    }
+    g.stroke();
+  }
+  for (const [u, v] of [[0.5, 0.93], [0.14, 0.72], [0.38, 0.76], [0.62, 0.76], [0.86, 0.72], [0.24, 0.52], [0.5, 0.57], [0.76, 0.52], [0.18, 0.29], [0.5, 0.25], [0.82, 0.29]]) {
+    g.beginPath();
+    g.arc(...at(u, v), 22, 0, Math.PI * 2);
+    g.fillStyle = '#14265c';
+    g.fill();
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = 5;
+    g.stroke();
+  }
+}
 
-  // TV con cornice
-  mesh(room, G.rbox(6.5, 3.8, 0.24, 0.14), std(0x24222b, 0.4, 0.3), { pos: [0, 3.35, WALL_Z + 0.14] });
+/** Tappeto: un campo da calcio rotondo, con il cerchio di centrocampo attorno al tavolino. */
+const rug = () => canvasTexture(1024, 1024, (g, w) => {
+  const c = w / 2;
+  for (let i = 0; i < 10; i++) {
+    g.fillStyle = i % 2 ? '#3aa75d' : '#329a54';
+    g.fillRect((i * w) / 10, 0, w / 10 + 1, w);
+  }
+  g.strokeStyle = '#f6fff8';
+  g.lineWidth = 10;
+  g.beginPath();
+  g.moveTo(0, c);
+  g.lineTo(w, c);
+  g.moveTo(c * 1.44, c);
+  g.arc(c, c, c * 0.44, 0, Math.PI * 2);
+  g.stroke();
+  g.beginPath();
+  g.arc(c, c, c * 0.93, 0, Math.PI * 2);
+  g.stroke();
+});
+
+/** Parquet a doghe larghe, poco contrastato: da lontano resta calmo. */
+const parquet = () => canvasTexture(1024, 1024, (g, w, h) => {
+  const tones = ['#a87650', '#a27049', '#ad7b54', '#9e6d47'];
+  const rows = 8;
+  const rh = h / rows;
+  for (let r = 0; r < rows; r++) for (let k = -1; k < 2; k++) {
+    const x = k * 512 + ((r * 197) % 512);
+    g.fillStyle = tones[(r * 3 + (k + 1) * 2 + (r >> 1)) % tones.length];
+    g.fillRect(x, r * rh, 512, rh);
+    g.fillStyle = 'rgba(60,34,18,.28)';
+    g.fillRect(x, r * rh, 3, rh);
+    g.fillRect(x, r * rh, 512, 3);
+  }
+}, { repeat: [4, 3] });
+
+/** Parete blu a pannelli verticali, più chiara dietro lo schermo come se fosse illuminata. */
+const wallTexture = () => canvasTexture(2048, 1024, (g, w, h) => {
+  g.fillStyle = '#122459';
+  g.fillRect(0, 0, w, h);
+  const glow = g.createRadialGradient(w / 2, h * 0.78, 0, w / 2, h * 0.78, w * 0.42);
+  glow.addColorStop(0, '#2b54b4');
+  glow.addColorStop(1, 'rgba(18,36,89,0)');
+  g.fillStyle = glow;
+  g.fillRect(0, 0, w, h);
+  for (let x = 0; x < w; x += 64) {
+    g.fillStyle = 'rgba(6,12,40,.35)';
+    g.fillRect(x, 0, 5, h);
+    g.fillStyle = 'rgba(255,255,255,.05)';
+    g.fillRect(x + 5, 0, 5, h);
+  }
+});
+
+/** Costruisce lo studio: posti degli ospiti, posto del presentatore, setScreen(title, subtitle), setLive(texture). */
+export function buildStudio(scene) {
+  const room = new THREE.Group();
+  const gold = std(GOLD, 0.3, 0.7);
+  const wood = std(WOOD, 0.6);
+  const navy = std(NAVY, 0.5);
+
+  mesh(room, new THREE.PlaneGeometry(44, 30), new THREE.MeshStandardMaterial({ map: parquet(), roughness: 0.85 }), { rot: [-Math.PI / 2, 0, 0], pos: [0, 0, 8] }).castShadow = false;
+  mesh(room, new THREE.PlaneGeometry(44, 22), new THREE.MeshStandardMaterial({ map: wallTexture(), roughness: 0.9 }), { pos: [0, 11, WALL_Z] }).castShadow = false;
+  mesh(room, G.rbox(44, 0.3, 0.12, 0.03), wood, { pos: [0, 0.15, WALL_Z + 0.06] });
+
+  // tappeto-campo con bordo dorato
+  mesh(room, G.cyl(4.3, 4.3, 0.04, 96), gold, { pos: [TABLE.x, 0.02, TABLE.z] }).castShadow = false;
+  mesh(room, G.cyl(4.2, 4.2, 0.08, 96), new THREE.MeshStandardMaterial({ map: rug(), roughness: 1 }), { pos: [TABLE.x, 0.04, TABLE.z] }).castShadow = false;
+
+  // maxischermo
   const screenCanvas = document.createElement('canvas');
-  screenCanvas.width = 1280;
-  screenCanvas.height = 704;
+  screenCanvas.width = 2048;
+  screenCanvas.height = 922;
+  const backdrop = document.createElement('canvas');
+  backdrop.width = 512;
+  backdrop.height = 230;
+  drawStadium(backdrop.getContext('2d'), backdrop.width, backdrop.height);
   const screenTex = new THREE.CanvasTexture(screenCanvas);
   screenTex.colorSpace = THREE.SRGBColorSpace;
   screenTex.anisotropy = 8;
-  const screenMat = new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false });
-  mesh(room, new THREE.PlaneGeometry(6.1, 3.4), screenMat, { pos: [0, 3.35, WALL_Z + 0.27], shadow: false });
   function setScreen(title, subtitle) {
-    drawScreen(screenCanvas.getContext('2d'), screenCanvas.width, screenCanvas.height, title, subtitle);
+    drawScreen(screenCanvas.getContext('2d'), screenCanvas.width, screenCanvas.height, backdrop, title, subtitle);
     screenTex.needsUpdate = true;
   }
-
-  // insegna
-  const sign = canvasTexture(1024, 220, (g, w, h) => {
-    g.fillStyle = '#2b2233';
-    roundRect(g, 0, 0, w, h, 70);
-    g.fill();
-    g.fillStyle = '#ffd84a';
-    roundRect(g, 10, 10, w - 20, h - 20, 62);
-    g.fill();
-    g.fillStyle = '#2b2233';
-    g.font = `bold 128px ${FONT}`;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillText('IL SALOTTINO', w / 2, h / 2 + 8, w - 120);
-  });
-  mesh(room, new THREE.PlaneGeometry(5, 1.07), new THREE.MeshBasicMaterial({ map: sign, alphaTest: 0.5, toneMapped: false }), { pos: [0, 5.9, WALL_Z + 0.02], shadow: false });
-
-  shelf(room, -6.4);
-  shelf(room, 6.4);
-  football(room, 6.0, 3.05, WALL_Z + 0.3, 0.2);
-  plant(room, -6.9, WALL_Z + 0.3, 0.38).position.y = 3.85;
-  plant(room, -9.3, -3.3, 1.15);
-  plant(room, 9.3, -3.3, 1.15);
-  floorLamp(room, -8.3, -1.2);
-  floorLamp(room, 8.3, -1.2);
-  tvCamera(room, -9, 6.5, 0.7);
-  tvCamera(room, 9, 6.5, -0.7);
-
-  // tavolino con tazze, fogli e pallone
-  const table = new THREE.Group();
-  table.position.set(0, 0, 1.6);
-  room.add(table);
-  mesh(table, G.cyl(1.15, 1.15, 0.12, 48), std(0x9a6440, 0.55), { pos: [0, 0.6, 0] });
-  mesh(table, G.cyl(0.14, 0.2, 0.55, 16), std(0x6e4128, 0.6), { pos: [0, 0.3, 0] });
-  mesh(table, G.cyl(0.55, 0.6, 0.06, 32), std(0x6e4128, 0.6), { pos: [0, 0.03, 0] });
-  for (const [mx, mz, col] of [[-0.5, -0.2, 0xffffff], [0.45, 0.25, 0xd8453b]]) {
-    mesh(table, G.cyl(0.11, 0.1, 0.22, 20), std(col, 0.4), { pos: [mx, 0.77, mz] });
-    mesh(table, G.torus(0.06, 0.018), std(col, 0.4), { pos: [mx + 0.12, 0.78, mz] });
+  mesh(room, G.rbox(10.9, 5.4, 0.3, 0.12), wood, { pos: [0, 3.3, WALL_Z + 0.2] });
+  mesh(room, G.rbox(10.3, 4.8, 0.2, 0.08), gold, { pos: [0, 3.35, WALL_Z + 0.35] });
+  mesh(room, G.rbox(10.18, 4.68, 0.2, 0.08), std(NIGHT, 0.5), { pos: [0, 3.35, WALL_Z + 0.42] });
+  const screenMat = new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false });
+  mesh(room, new THREE.PlaneGeometry(SCREEN.w, SCREEN.h), screenMat, { pos: [0, SCREEN.y, SCREEN.z], shadow: false });
+  /** Collegamento in diretta: al posto della grafica, l'immagine di un'altra scena (null = torna la grafica). */
+  function setLive(texture) {
+    const map = texture ?? screenTex;
+    if (screenMat.map === map) return;
+    screenMat.map = map;
+    screenMat.toneMapped = !!texture; // la diretta arriva in luce lineare, come il resto della scena
+    screenMat.needsUpdate = true;
   }
-  mesh(table, G.rbox(0.5, 0.04, 0.65, 0.01), std(0xffffff, 0.9), { pos: [0.1, 0.68, -0.35], rot: [0, 0.3, 0] });
-  football(table, -0.1, 0.86, 0.45, 0.2);
 
-  // poltrone ad arco, rivolte verso la camera
-  const seats = chairColors.map((color, i) => {
-    const xs = [-4.3, -1.5, 1.5, 4.3];
-    const zs = [-0.5, -1.25, -1.25, -0.5];
-    const x = xs[i];
-    const z = zs[i];
-    const rotY = Math.atan2(-x, 7 - z) * 0.8;
-    armchair(room, color, x, z, rotY);
-    return { x, z, rotY };
+  const logo = new THREE.TextureLoader().load('asset/brand/logo.webp');
+  logo.colorSpace = THREE.SRGBColorSpace;
+  logo.anisotropy = 8;
+  mesh(room, new THREE.PlaneGeometry(4.1, 2.08), new THREE.MeshBasicMaterial({ map: logo, transparent: true, depthWrite: false, toneMapped: false }), { pos: [0, 7.1, WALL_Z + 0.5], shadow: false });
+
+  // librerie: maglia, lavagna tattica, coppe e palloni
+  const ballMat = new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 });
+  bookcase(room, -1, (g) => {
+    jersey(g, [0, 3.8, -0.1]);
+    trophy(g, -0.75, 0.5, 0, 2.2);
+    trophy(g, 0.8, 0.5, 0, 1.6);
+    mesh(g, G.sphere(0.32), ballMat, { pos: [0.05, 0.82, 0.08], rot: [0.5, 0.3, 0] });
   });
+  bookcase(room, 1, (g) => {
+    mesh(g, G.rbox(2.25, 2.95, 0.1, 0.04), std(NIGHT, 0.5), { pos: [0, 3.85, -0.12] });
+    mesh(g, new THREE.PlaneGeometry(2.1, 2.8), new THREE.MeshBasicMaterial({ map: canvasTexture(576, 768, drawTactics), toneMapped: false }), { pos: [0, 3.85, -0.055], shadow: false });
+    mesh(g, G.sphere(0.42), ballMat, { pos: [-0.8, 0.92, 0], rot: [0.4, 1, 0] });
+    trophy(g, 0.1, 0.5, 0, 2.2);
+    mesh(g, G.sphere(0.32), ballMat, { pos: [0.95, 0.82, 0.05], rot: [1, 0.2, 0.4] });
+  });
+  plant(room, -10.6, WALL_Z + 1.3);
+  plant(room, 10.6, WALL_Z + 1.3);
+  // pallone gigante, a terra come un pouf
+  mesh(room, G.sphere(0.62, 48, 32), ballMat, { pos: [6.5, 0.62, -0.5], rot: [0.35, 0.5, 0.2] });
+
+  // tavolino con pallone, tazze e giornale rosa
+  const table = new THREE.Group();
+  table.position.set(TABLE.x, 0.08, TABLE.z);
+  room.add(table);
+  mesh(table, G.cyl(0.62, 0.72, 0.42, 48), navy, { pos: [0, 0.21, 0] });
+  mesh(table, G.cyl(1.17, 1.17, 0.05, 72), gold, { pos: [0, 0.445, 0] });
+  mesh(table, G.cyl(1.14, 1.14, 0.09, 72), std(0xf7f6f2, 0.3), { pos: [0, 0.475, 0] });
+  mesh(table, G.torus(0.13, 0.03), gold, { pos: [0, 0.55, -0.1], rot: [Math.PI / 2, 0, 0] });
+  mesh(table, G.sphere(0.25), ballMat, { pos: [0, 0.77, -0.1], rot: [0.5, 0.4, 0] });
+  for (const [x, z, color] of [[-0.75, -0.25, 0x2c55c4], [0.4, -0.7, 0xffffff], [0.8, 0, GOLD]]) {
+    mesh(table, G.cyl(0.1, 0.085, 0.2, 24), std(color, 0.4), { pos: [x, 0.62, z] });
+    mesh(table, G.torus(0.055, 0.016), std(color, 0.4), { pos: [x + 0.12, 0.63, z] });
+  }
+  mesh(table, G.rbox(0.5, 0.03, 0.66, 0.01), std(0xf6c4b2, 0.9), { pos: [-0.45, 0.537, 0.45], rot: [0, 0.35, 0] });
+
+  for (const seat of SEATS) armchair(room, seat);
+
+  // il presentatore sta in piedi sulla sua pedana
+  mesh(room, G.cyl(1.02, 1.02, 0.06, 72), flat(LED), { pos: [HOST.x, 0.03, HOST.z], shadow: false });
+  mesh(room, G.cyl(0.98, 0.98, 0.12, 72), navy, { pos: [HOST.x, 0.06, HOST.z] });
 
   // tutto l'arredo è fermo: una mesh per materiale
   mergeStatic(room, { deep: true });
   scene.add(room);
-  return { seats, setScreen };
+  const seats = SEATS.map((s) => ({ ...s, x: s.x + Math.sin(s.rotY) * SIT_Z, z: s.z + Math.cos(s.rotY) * SIT_Z }));
+  return { seats, host: HOST, setScreen, setLive };
 }

@@ -1,6 +1,7 @@
 # Il Salottino 3D
 
-Le puntate di commento al fantacalcio messe in scena in un salotto 3D in stile cartone con three.js.
+Le puntate di commento al fantacalcio messe in scena in un salotto-studio TV 3D in stile cartone con three.js:
+il presentatore in piedi, gli ospiti in poltrona attorno al tavolino, lo stadio sul maxischermo.
 
 **Guardalo:** <https://dooney-dotcom.github.io/Fanta-Ceciu-Salottino/>
 
@@ -21,9 +22,11 @@ Comandi: Spazio / Invio / → / click = avanti (completa la frase se sta ancora 
 ## Moduli in `js/`
 
 `parser` (md → battute), `cast` (personaggi, alias, colori), `toon` (materiali, contorni, texture),
-`characters` (personaggi chibi), `studio` (il salotto), `scene` (luci, camera, tilt-shift), `dialog` (box testo),
+`characters` (personaggi chibi), `studio` (scenografia: maxischermo, poltrone, arredo), `pitchside` (bordo campo, dentro la TV), `scene` (luci, camera), `dialog` (box testo),
 `player` (avanti/indietro), `episodes` (elenco e caricamento puntate), `auth` (login Supabase), `login` (pagina iniziale), `main` (collega tutto il salotto).
 
 ## Formato di una puntata
 
 Titolo `# ...`, sezioni `## ...`, battute `NOME: testo` o `**NOME:** testo`. Esempio in `demo/`.
+Una sezione che inizia con `## Bordo campo` è l'intervista: la camera entra nella TV e in campo ci sono i due di `PITCHSIDE`
+(in `js/cast.js`). Finita la sezione si torna in studio.

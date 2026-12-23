@@ -26,6 +26,17 @@ ANTO&LELE: Spaesati è scarso, te lo dico io che ho giocato. Se io sarei il mist
 ANTO&LELE: Se io FOSSI, Anto! Però Spaesati ci ha messo il cuore! E Bombardoni in panchina col pranzo al sacco, madre de Dios!
 PIETRO: Bombardoni in panchina fa 13.5... BADA HOME LA FUMAAAA! Ora vi leggo una poesia: se n'immondo esistesse un po' di bene, un tu lasciavi in panca chi conviene.
 
+## Bordo campo – L'intervista di Pietro
+
+PIETRO: Eccomi in diretta da i' campo! Accanto a me c'è Massimo, vestito come a un matrimonio. Massimo, icché l'è successo all'Atletico Ciabatta?
+MASSIMO: Guardi, noi pensiamo partita per partita.
+PIETRO: Ma la partita l'è finita! Avete perso di mezzo punto, con Bombardoni in panchina!
+MASSIMO: Il gruppo è unito. Bombardoni si è allenato bene. In panchina, infatti, è stato il migliore.
+PIETRO: 13.5 da seduto! E allora chi l'ha fatta la formazione? L'è tutto scritto qui, sul foglietto!
+MASSIMO: Lì c'è scritto "uova, latte, pan grattato".
+PIETRO: ...Codesta l'è la difesa! Un'ultima domanda: la fila, chi la spiega, la FILA?!
+MASSIMO: La fila va affrontata con umiltà, un cliente alla volta. A voi studio.
+
 ## Tema 3 – Lo 0-0 tra Dinamo Lasagna e Sporting Pennichella
 
 PRESENTATORE: Dinamo Lasagna 64, Sporting Pennichella 61. Fermi, la riconosco con UNA nota! ...È uno 0-0. Dottore, da notaio: c'è qualcosa da convalidare?

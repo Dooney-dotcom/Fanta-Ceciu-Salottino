@@ -1,7 +1,7 @@
 // node test/parser.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { parseEpisode } from '../js/parser.js';
+import { parseEpisode, isPitchside } from '../js/parser.js';
 
 const plain = parseEpisode(`# Il Salottino – Giornata 3
 
@@ -32,6 +32,9 @@ assert.equal(bold.items[1].speaker, 'pietro');
 assert.equal(bold.items[1].text, 'Ma stiamo scherzando?! Ceciu-gate!');
 assert.equal(bold.items[2].speaker, null);
 assert.equal(bold.items[2].name, 'OSPITE MISTERIOSO');
+
+assert.ok(isPitchside('Bordo campo – L\'intervista') && isPitchside('BORDOCAMPO'));
+assert.ok(!isPitchside('Tema 2 – Il bomber a bordo campo') && !isPitchside(undefined));
 
 // La demo: ogni riga parlata diventa una battuta di un personaggio noto.
 const dir = new URL('../demo/', import.meta.url);

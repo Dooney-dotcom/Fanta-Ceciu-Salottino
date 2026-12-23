@@ -1,123 +1,95 @@
 import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { CAST, SEATS } from './cast.js';
+import { CAST, HOST, SEATS } from './cast.js';
 import { makeCharacter } from './characters.js';
-import { buildStudio } from './studio.js';
+import { buildStudio, SCREEN } from './studio.js';
+import { buildPitchside } from './pitchside.js';
 
-const WIDE = { pos: new THREE.Vector3(0, 7.8, 15.5), look: new THREE.Vector3(0, 1.25, -1.5) };
-const TILT_SHIFT = 3.2; // raggio massimo della sfocatura in alto e in basso, in pixel CSS (effetto diorama)
-const FOCUS_LINE = 0.6; // altezza (0 = fondo, 1 = cima) della fascia a fuoco
-const FOCUS_BAND = 0.16; // mezza altezza della fascia perfettamente nitida
-const MAX_DPR = 1.5; // oltre non si vede differenza (tilt-shift + MSAA) e i pixel costano il 78% in più
-const SHADOW_EVERY = 2; // la shadow map si ridisegna un frame sì e uno no: i personaggi si muovono poco
+const WIDE = { pos: new THREE.Vector3(0, 5.6, 19), look: new THREE.Vector3(0, 2.3, -1.5) };
+const FOV = 32;
+const CLOSE = 13.2; // distanza della camera da chi parla: vicina, ma lo schermo resta leggibile
+const TV_FOV = 60; // entrando nella TV il campo si allarga: la camera arriva vicina e scavalca gli ospiti
+const TV_SECONDS = 1.7;
+const MAX_DPR = 2;
 const MIN_FRAME_MS = 1000 / 62; // tetto a 60 fps: sugli schermi a 120 Hz la GPU lavora la metà
 const SLOW_FRAME_MS = 30; // sotto ~33 fps di media si abbassa la risoluzione (solo se arranca davvero)
 
-/**
- * Tilt-shift in una passata sola: la fascia centrale esce subito senza campionare,
- * sopra e sotto 8 campioni su un cerchio il cui raggio cresce con la distanza dalla fascia.
- */
-const TiltShiftShader = {
-  uniforms: {
-    tDiffuse: { value: null },
-    radius: { value: new THREE.Vector2() },
-    focus: { value: FOCUS_LINE },
-    band: { value: FOCUS_BAND },
-  },
-  vertexShader: /* glsl */ `
-    varying vec2 vUv;
-    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-  fragmentShader: /* glsl */ `
-    uniform sampler2D tDiffuse;
-    uniform vec2 radius;
-    uniform float focus, band;
-    varying vec2 vUv;
-    void main() {
-      vec4 c = texture2D(tDiffuse, vUv);
-      float d = clamp((abs(vUv.y - focus) - band) / (1.0 - focus - band), 0.0, 1.0);
-      if (d <= 0.0) { gl_FragColor = c; return; }
-      vec2 r = radius * d;
-      vec4 sum = c * 2.0;
-      sum += texture2D(tDiffuse, vUv + r * vec2( 1.0,  0.0));
-      sum += texture2D(tDiffuse, vUv + r * vec2(-1.0,  0.0));
-      sum += texture2D(tDiffuse, vUv + r * vec2( 0.0,  1.0));
-      sum += texture2D(tDiffuse, vUv + r * vec2( 0.0, -1.0));
-      sum += texture2D(tDiffuse, vUv + r * vec2( 0.7,  0.7) * 0.5);
-      sum += texture2D(tDiffuse, vUv + r * vec2(-0.7,  0.7) * 0.5);
-      sum += texture2D(tDiffuse, vUv + r * vec2( 0.7, -0.7) * 0.5);
-      sum += texture2D(tDiffuse, vUv + r * vec2(-0.7, -0.7) * 0.5);
-      gl_FragColor = sum / 10.0;
-    }`,
-};
-
-/**
- * Scena 3D dello studio.
- * setSpeaker(id|null): sposta camera e faro su chi parla. isSpeaking(): la bocca si muove solo se true.
- */
-export function createScene(canvas, { isSpeaking = () => false } = {}) {
-  // antialias del canvas inutile: l'MSAA lo fa già il render target del composer
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-  let dpr = Math.min(devicePixelRatio, MAX_DPR);
-  renderer.setPixelRatio(dpr);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.shadowMap.autoUpdate = false;
-
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x1d1828);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.35;
-
-  scene.add(new THREE.HemisphereLight(0xfff4e2, 0x9a7a62, 1.1));
-  const sun = new THREE.DirectionalLight(0xfff0dc, 2.2);
+/** Le stesse luci per studio e campo, così passando da uno all'altro i personaggi non cambiano. */
+function addLights(scene, environment) {
+  scene.environment = environment;
+  scene.environmentIntensity = 0.5;
+  scene.add(new THREE.HemisphereLight(0xfff8ee, 0x8a7a80, 1.3));
+  const sun = new THREE.DirectionalLight(0xfff6e8, 2.1);
   sun.position.set(-5, 13, 9);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.03;
-  Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 11, bottom: -9, near: 1, far: 40 });
+  Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 10, bottom: -8, near: 1, far: 34 });
   scene.add(sun);
+
+  // controluce blu: stacca le sagome dallo sfondo
+  const rim = new THREE.DirectionalLight(0x8fb0ff, 0.8);
+  rim.position.set(4, 6, -8);
+  scene.add(rim);
+}
+
+/**
+ * Scena 3D: lo studio e, dentro la sua TV, il bordo campo.
+ * setSpeaker(id|null): sposta camera e faro su chi parla. setPitchside(bool): entra nella TV o ne esce.
+ * isSpeaking(): la bocca si muove solo se true.
+ */
+export function createScene(canvas, { isSpeaking = () => false } = {}) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  let dpr = Math.min(devicePixelRatio, MAX_DPR);
+  renderer.setPixelRatio(dpr);
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070d26);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  addLights(scene, environment);
 
   // faro che segue chi ha la parola
   const spot = new THREE.SpotLight(0xfff2d6, 0, 16, 0.3, 0.8, 1.6);
   spot.position.set(0, 8, 4);
   scene.add(spot, spot.target);
 
-  const camera = new THREE.PerspectiveCamera(32, 16 / 9, 0.1, 100);
-  camera.position.copy(WIDE.pos);
+  const camera = new THREE.PerspectiveCamera(FOV, 16 / 9, 1, 60);
+  const eye = WIDE.pos.clone(); // posizione in studio, prima dell'eventuale volo verso la TV
   const look = WIDE.look.clone();
 
-  const { seats, setScreen } = buildStudio(scene, SEATS.map((id) => CAST[id].look.chair));
+  // bordo campo: finché si è in studio lo si vede sulla TV (live), poi direttamente
+  const field = buildPitchside();
+  addLights(field.scene, environment);
+  const live = new THREE.WebGLRenderTarget(1536, Math.round((1536 * SCREEN.h) / SCREEN.w), { type: THREE.HalfFloatType, samples: 4 });
+
+  const { seats, host, setScreen, setLive } = buildStudio(scene);
   const chars = Object.fromEntries(
-    SEATS.map((id, i) => {
+    [[HOST, host], ...SEATS.map((id, i) => [id, seats[i]])].map(([id, place]) => {
       const c = makeCharacter(CAST[id].look);
-      c.group.position.set(seats[i].x, 0, seats[i].z + 0.05);
-      c.group.rotation.y = seats[i].rotY;
+      c.group.position.set(place.x, place.y, place.z);
+      c.group.rotation.y = place.rotY;
       scene.add(c.group);
       return [id, c];
     }),
   );
 
-  // post-processing: tilt-shift, poi tone mapping (la vignetta è in CSS: gratis)
-  const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
-  const composer = new EffectComposer(renderer, target);
-  composer.addPass(new RenderPass(scene, camera));
-  const tiltShift = new ShaderPass(TiltShiftShader);
-  composer.addPass(tiltShift);
-  composer.addPass(new OutputPass());
-
-  let speaker = null;
+  let speaker = null; // chi parla in studio
+  let current = null; // chi parla, ovunque sia
+  let pitchside = false;
+  // viaggio: 0 = studio, 1 = lo schermo riempie l'inquadratura (qui si cambia scena), 2 = bordo campo
+  let trip = 0;
+  let studioFov = FOV;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const goal = { pos: WIDE.pos.clone(), look: WIDE.look.clone(), spot: 0 };
 
-  function setSpeaker(id) {
-    speaker = chars[id] ? id : null;
+  /** Inquadratura: tutto lo studio, oppure chi parla spostato dal centro senza mai uscire dai bordi. */
+  function frameShot() {
     if (!speaker) {
       goal.pos.copy(WIDE.pos);
       goal.look.copy(WIDE.look);
@@ -125,10 +97,27 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
       return;
     }
     const p = chars[speaker].group.position;
-    goal.look.set(p.x * 0.8, 1.15, p.z + 0.3);
-    goal.pos.set(p.x * 0.55, 5.6, p.z + 9.5);
-    goal.spot = 90;
+    const reach = Math.tan(THREE.MathUtils.degToRad(studioFov / 2)) * camera.aspect * CLOSE * 0.45;
+    // il ritratto sta a destra: chi ce l'ha viene inquadrato più a sinistra, così non resta coperto
+    // (sul telefono il ritratto occupa mezzo schermo: tutto a sinistra)
+    const shift = !CAST[speaker].portrait ? 0 : camera.aspect < 1 ? Infinity : 1.7;
+    const x = THREE.MathUtils.clamp(p.x * 0.5 + shift, p.x - reach, p.x + reach);
+    goal.look.set(x, 1.95, p.z);
+    goal.pos.set(x * 0.8, 4.2, p.z + CLOSE);
+    goal.spot = 60;
     spot.target.position.set(p.x, 1, p.z);
+  }
+
+  function setSpeaker(id) {
+    current = id;
+    speaker = !pitchside && chars[id] ? id : null;
+    frameShot();
+  }
+
+  function setPitchside(on) {
+    pitchside = on;
+    if (reducedMotion) trip = on ? 2 : 0;
+    setSpeaker(current);
   }
 
   function resize() {
@@ -136,13 +125,10 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
     const h = canvas.clientHeight;
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
-    composer.setPixelRatio(dpr);
-    composer.setSize(w, h);
-    tiltShift.uniforms.radius.value.set(TILT_SHIFT / w, TILT_SHIFT / h);
     camera.aspect = w / h;
-    // su schermi stretti allarga l'inquadratura per non tagliare le poltrone laterali
-    camera.fov = w / h < 1.3 ? 32 * Math.min(1.8, 1.3 / (w / h)) : 32;
-    camera.updateProjectionMatrix();
+    // su schermi stretti allarga l'inquadratura per non tagliare presentatore e poltrone
+    studioFov = w / h < 1.3 ? FOV * Math.min(2.2, 1.3 / (w / h)) : FOV;
+    frameShot();
   }
   new ResizeObserver(resize).observe(canvas);
   resize();
@@ -150,7 +136,6 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
   const tmp = new THREE.Vector3();
   const clock = new THREE.Clock();
   let lastFrame = 0;
-  let frame = 0;
   const perf = { since: 0, frames: 0, total: 0 };
 
   // ponytail: la risoluzione scende soltanto (mai su), per non oscillare; basta ricaricare per ripartire dal massimo
@@ -174,15 +159,33 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
     const dt = Math.min(clock.getDelta(), 0.1);
     const t = clock.elapsedTime;
     const k = 1 - Math.exp(-dt * 2.5);
-    camera.position.lerp(goal.pos, k);
-    camera.position.x += Math.sin(t * 0.25) * 0.004; // leggero respiro di camera
+    const step = dt / TV_SECONDS;
+    trip = pitchside ? Math.min(2, trip + step) : Math.max(0, trip - step * 1.3);
+    // parte di schermo che riempie la finestra, senza bordi: tutta l'altezza o, se la finestra è larga, meno
+    const seen = Math.min(SCREEN.h, SCREEN.w / camera.aspect);
+    const speaking = isSpeaking();
+
+    if (trip > 0) field.update(t, dt, { speaker: pitchside ? current : null, speaking });
+    if (trip >= 1) {
+      // al cambio di scena l'inquadratura è identica a quella vista nella TV, poi si sposta su chi parla
+      field.frame(camera.aspect, seen / SCREEN.h, THREE.MathUtils.smoothstep(trip, 1, 2));
+      renderer.render(field.scene, field.camera);
+      return;
+    }
+
+    eye.lerp(goal.pos, k);
+    eye.x += Math.sin(t * 0.25) * 0.004; // leggero respiro di camera
     look.lerp(goal.look, k);
-    camera.lookAt(look);
+    const zoom = THREE.MathUtils.smootherstep(trip, 0, 1);
+    camera.fov = THREE.MathUtils.lerp(studioFov, TV_FOV, zoom);
+    const dist = seen / 2 / Math.tan(THREE.MathUtils.degToRad(TV_FOV / 2));
+    camera.position.lerpVectors(eye, tmp.set(0, SCREEN.y, SCREEN.z + dist), zoom);
+    camera.lookAt(tmp.set(0, SCREEN.y, SCREEN.z).lerp(look, 1 - zoom));
+    camera.updateProjectionMatrix();
 
     spot.intensity += (goal.spot - spot.intensity) * k;
     spot.position.lerp(tmp.set(spot.target.position.x, 8, spot.target.position.z + 4), k);
 
-    const speaking = isSpeaking();
     for (const [id, c] of Object.entries(chars)) {
       const talking = id === speaker;
       // chi parla guarda la camera, gli altri guardano chi parla
@@ -191,9 +194,15 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
       const yaw = THREE.MathUtils.clamp(Math.atan2(tmp.x, tmp.z), -0.9, 0.9);
       c.update(t, dt, { talking, speaking: talking && speaking, yaw });
     }
-    renderer.shadowMap.needsUpdate = ++frame % SHADOW_EVERY === 0;
-    composer.render(dt);
+    setLive(trip > 0 ? live.texture : null);
+    if (trip > 0) {
+      field.frame(SCREEN.w / SCREEN.h, 1, 0);
+      renderer.setRenderTarget(live);
+      renderer.render(field.scene, field.camera);
+      renderer.setRenderTarget(null);
+    }
+    renderer.render(scene, camera);
   });
 
-  return { setSpeaker, setScreen };
+  return { setSpeaker, setScreen, setPitchside };
 }
