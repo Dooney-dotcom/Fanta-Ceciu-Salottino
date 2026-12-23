@@ -13,7 +13,7 @@ Riga qualunque: non è una battuta.
 `);
 assert.equal(plain.title, 'Il Salottino – Giornata 3');
 assert.deepEqual(plain.items.map((i) => i.kind), ['section', 'line', 'line']);
-assert.equal(plain.items[1].speaker, 'marco');
+assert.equal(plain.items[1].speaker, 'enrico');
 assert.equal(plain.items[2].speaker, 'numeri');
 assert.equal(plain.items[2].section, 'Apertura');
 
@@ -21,11 +21,11 @@ const bold = parseEpisode(`*Edizione speciale: chat.*
 
 ### Le repliche
 
-**GENNARO:** Ma stiamo scherzando?! **Ceciu-gate**!
+**PIETRO:** Ma stiamo scherzando?! **Ceciu-gate**!
 **OSPITE MISTERIOSO:** Eccomi.
 `);
 assert.equal(bold.items.length, 3);
-assert.equal(bold.items[1].speaker, 'gennaro');
+assert.equal(bold.items[1].speaker, 'pietro');
 assert.equal(bold.items[1].text, 'Ma stiamo scherzando?! Ceciu-gate!');
 assert.equal(bold.items[2].speaker, null);
 assert.equal(bold.items[2].name, 'OSPITE MISTERIOSO');

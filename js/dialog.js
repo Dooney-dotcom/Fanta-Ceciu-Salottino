@@ -6,6 +6,7 @@ const CHARS_PER_SEC = 32;
 export function createDialog(root) {
   const box = root.querySelector('.dialog');
   const nameTag = root.querySelector('.dialog-name');
+  const portrait = root.querySelector('.portrait');
   const textEl = root.querySelector('.dialog-text');
   const counter = root.querySelector('.dialog-counter');
   const banner = root.querySelector('.banner');
@@ -55,6 +56,9 @@ export function createDialog(root) {
     nameTag.hidden = isSection;
     nameTag.textContent = who ? who.name : item.name ?? '';
     nameTag.style.setProperty('--who', who ? who.color : '#6b6f80');
+
+    portrait.hidden = !who?.portrait;
+    if (who?.portrait) portrait.src = who.portrait;
 
     full = item.text;
     srEl.textContent = `${nameTag.textContent ? nameTag.textContent + ': ' : ''}${full}`;

@@ -48,12 +48,26 @@ function hairCap(head, look) {
 }
 
 const OUTFITS = {
-  host({ torso, head, look }) {
+  host({ torso, head, arms, look }) {
     hairCap(head, look);
     mesh(head, G.sphere(0.24), toon(look.hair), { pos: [0.1, 0.5, 0.3], rot: [0.3, 0, -0.35], scale: [1.5, 0.6, 1.1], outline: 0.015 });
-    mesh(torso, G.sphere(0.2), toon(0xffffff), { pos: [0, 0.74, 0.22], scale: [0.65, 1, 0.45] });
-    mesh(torso, G.capsule(0.05, 0.2), toon(0xd8453b), { pos: [0, 0.62, 0.285], rot: [0.25, 0, 0], outline: 0.01 });
-    mesh(torso, G.rbox(0.12, 0.05, 0.04, 0.015), toon(0xffffff), { pos: [0.18, 0.67, 0.27], rot: [0.2, 0, 0] });
+    // barba: calotta bassa della testa, appena più larga; sotto la bocca davanti, più alta verso le orecchie
+    const beard = new THREE.SphereGeometry(0.595, 40, 12, 0, Math.PI * 2, Math.PI * 0.64, Math.PI * 0.36);
+    mesh(head, beard, toon(look.hair), { rot: [0.12, 0, 0], scale: [1, 0.95, 0.97], shadow: false });
+    for (const s of [-1, 1]) {
+      mesh(head, G.capsule(0.022, 0.1), toon(look.hair), { pos: [s * 0.065, -0.135, 0.545], rot: [0, s * 0.15, Math.PI / 2 - s * 0.2], shadow: false });
+      for (const [x, y, w, h] of [[0, 0.115, 0.3, 0.035], [0, -0.115, 0.3, 0.025], [-0.14, 0, 0.025, 0.25], [0.14, 0, 0.025, 0.25]])
+        mesh(head, G.rbox(w, h, 0.03, 0.01), flat(0x2b2733), {
+          pos: [s * (0.21 + x * Math.cos(0.36)), 0.01 + y, 0.575 - x * Math.sin(0.36)], rot: [0, s * 0.36, 0], shadow: false,
+        });
+    }
+    mesh(head, G.capsule(0.015, 0.06), flat(0x2b2733), { pos: [0, 0.04, 0.62], rot: [0, 0, Math.PI / 2], shadow: false });
+    // maglietta bianca sotto la giacca
+    mesh(torso, G.sphere(0.24), toon(0xffffff), { pos: [0, 0.62, 0.2], scale: [0.6, 1.2, 0.45] });
+    // microfono da game show
+    mesh(arms[0], G.capsule(0.045, 0.24), toon(0x2b2733), { pos: [0, -0.5, 0.14], rot: [Math.PI / 2, 0, 0], outline: 0.01 });
+    mesh(arms[0], G.rbox(0.16, 0.16, 0.1, 0.02), toon(0xffffff), { pos: [0, -0.5, 0.27], outline: 0.01 });
+    mesh(arms[0], G.sphere(0.1), toon(0x55525f), { pos: [0, -0.5, 0.39], outline: 0.012 });
   },
 
   footballer({ torso, head, arms, look }) {
@@ -81,15 +95,25 @@ const OUTFITS = {
     mesh(arms[1], G.rbox(0.36, 0.46, 0.05, 0.04), toon(0x34303d), { pos: [0, -0.5, 0.16], rot: [-1.1, 0, 0], outline: 0.012 });
   },
 
-  polemic({ torso, head, look }) {
+  polemic({ torso, head, arms, look }) {
+    const black = toon(0x2b2733);
     hairCap(head, look);
-    mesh(head, G.sphere(0.3), toon(look.hair), { pos: [0, 0.6, 0.24], rot: [0.45, 0, 0], scale: [1.45, 0.75, 1.15], outline: 0.016 });
-    for (const s of [-1, 1]) {
-      mesh(head, G.rbox(0.08, 0.22, 0.1, 0.03), toon(look.hair), { pos: [s * 0.53, -0.05, 0.12] });
-      mesh(head, G.capsule(0.045, 0.13), toon(look.hair), { pos: [s * 0.1, -0.11, 0.53], rot: [0, s * 0.2, Math.PI / 2 - s * 0.35], outline: 0.008 });
-    }
-    mesh(torso, G.sphere(0.2), toon(look.skin), { pos: [0, 0.8, 0.2], scale: [0.6, 0.75, 0.45] });
-    mesh(torso, G.torus(0.17, 0.02), toon(0xf2c14e), { pos: [0, 0.78, 0.2], rot: [1.25, 0, 0] });
+    mesh(head, G.sphere(0.3), toon(look.hair), { pos: [0, 0.5, 0.18], rot: [0.3, 0, 0], scale: [1.4, 0.5, 1.1], outline: 0.014 });
+    // cuffie da telecronista con microfono
+    mesh(head, G.torus(0.67, 0.04, Math.PI), black, { pos: [0, 0.03, 0.02] });
+    for (const s of [-1, 1])
+      mesh(head, G.sphere(0.2), black, { pos: [s * 0.63, -0.02, 0.02], scale: [0.55, 1, 0.9], outline: 0.012 });
+    const from = new THREE.Vector3(0.64, -0.12, 0.15);
+    const to = new THREE.Vector3(0.24, -0.3, 0.6);
+    const boom = mesh(head, G.capsule(0.016, from.distanceTo(to)), black, { pos: from.clone().lerp(to, 0.5).toArray(), shadow: false });
+    boom.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize());
+    mesh(head, G.sphere(0.055), black, { pos: to.toArray(), shadow: false });
+    // gilet scuro, colletto bianco, tesserino
+    mesh(torso, G.sphere(0.26), black, { pos: [0, 0.52, 0.17], scale: [0.65, 1.3, 0.55] });
+    mesh(torso, G.sphere(0.2), toon(0xffffff), { pos: [0, 0.79, 0.21], scale: [0.7, 0.6, 0.5] });
+    mesh(torso, G.rbox(0.13, 0.1, 0.03, 0.015), toon(0xffffff), { pos: [0.21, 0.62, 0.26], rot: [0.1, 0.4, 0], outline: 0.008 });
+    // il foglietto con le prove
+    mesh(arms[1], G.rbox(0.32, 0.42, 0.03, 0.01), toon(0xffffff), { pos: [0, -0.5, 0.16], rot: [-1.1, 0, 0], outline: 0.012 });
   },
 };
 

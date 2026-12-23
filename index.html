@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="css/style.css">
   <!-- three.js è il file più pesante: lo scarichiamo subito, in parallelo ai nostri moduli -->
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
+  <link rel="preload" as="image" href="asset/enrico.webp">
+  <link rel="preload" as="image" href="asset/pietro.webp">
   <script type="importmap">
     {
       "imports": {
@@ -28,6 +30,7 @@
   <div class="banner" aria-hidden="true"></div>
 
   <section class="dialog" aria-live="polite">
+    <img class="portrait" alt="" hidden>
     <div class="dialog-name"></div>
     <p class="dialog-text"></p>
     <span class="dialog-arrow" aria-hidden="true"></span>

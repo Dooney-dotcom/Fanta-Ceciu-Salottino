@@ -1,9 +1,11 @@
 // Anagrafica dei personaggi: alias usati nelle puntate, colore della targhetta, aspetto.
+// portrait (facoltativo) = ritratto in primo piano mentre parla.
 // outfit sceglie il costume in characters.js; brows = inclinazione sopracciglia (+ arrabbiato, - allegro).
 export const CAST = {
-  marco: {
-    name: 'MARCO', color: '#3a6fd8', aliases: ['PRESENTATORE', 'CONDUTTORE', 'MARCO', 'MARCO FERRETTI'],
-    look: { outfit: 'host', skin: 0xf6cfa8, hair: 0x5a3a24, shirt: 0x2b4a8f, pants: 0x223055, shoes: 0x2a2228, chair: 0x4f7fd6, brows: -0.1 },
+  enrico: {
+    name: 'ENRICO', color: '#3a6fd8', aliases: ['PRESENTATORE', 'CONDUTTORE', 'ENRICO'],
+    portrait: 'asset/enrico.webp',
+    look: { outfit: 'host', skin: 0xf6cfa8, hair: 0x4a3020, shirt: 0x2b4a8f, pants: 0x223055, shoes: 0x2a2228, chair: 0x4f7fd6, brows: -0.3 },
   },
   lele: {
     name: 'LELE', color: '#22a35a', aliases: ['LELE', 'EX CALCIATORE'],
@@ -13,14 +15,15 @@ export const CAST = {
     name: 'DOTTOR NUMERI', color: '#8a63d2', aliases: ['DOTTOR NUMERI', 'DOTTORE', 'STATISTICO'],
     look: { outfit: 'doctor', skin: 0xf8d9bd, hair: 0xb9b6bf, shirt: 0xf7f7f7, pants: 0x575a6e, shoes: 0x4a3326, chair: 0x9a78de, brows: 0 },
   },
-  gennaro: {
-    name: 'GENNARO', color: '#e0483e', aliases: ['GENNARO', 'POLEMICO'],
-    look: { outfit: 'polemic', skin: 0xdda07a, hair: 0x231c24, shirt: 0xd8453b, pants: 0x2b2a33, shoes: 0x6b4128, chair: 0xe8675c, brows: 0.4 },
+  pietro: {
+    name: 'PIETRO', color: '#7d6d24', aliases: ['PIETRO', 'POLEMICO', 'GENNARO'], // GENNARO: puntate vecchie
+    portrait: 'asset/pietro.webp',
+    look: { outfit: 'polemic', skin: 0xf0bd96, hair: 0xd2cfca, shirt: 0x857638, pants: 0x4d3c32, shoes: 0x3a2a22, chair: 0xd9a441, brows: 0.4 },
   },
 };
 
 // Ordine da sinistra a destra in studio.
-export const SEATS = ['marco', 'lele', 'numeri', 'gennaro'];
+export const SEATS = ['enrico', 'lele', 'numeri', 'pietro'];
 
 const BY_ALIAS = Object.fromEntries(
   Object.entries(CAST).flatMap(([id, c]) => c.aliases.map((a) => [a, id])),

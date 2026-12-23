@@ -160,6 +160,18 @@ button.pill {
   z-index: 3;
 }
 
+/* ritratto di chi parla: poggia sul bordo del box, a destra per non coprire il personaggio 3D */
+.portrait {
+  position: absolute;
+  right: clamp(-76px, calc((920px - 100vw) / 2), 0px); /* sporge dal box quando c'è spazio */
+  bottom: calc(100% + 3px);
+  height: min(58vh, 620px);
+  animation: portrait .35s cubic-bezier(.2, .8, .2, 1);
+}
+.portrait[hidden] { display: none; }
+
+@keyframes portrait { from { opacity: 0; transform: translateX(40px); } }
+
 .dialog-name {
   --who: #6b6f80;
   position: absolute;
@@ -281,9 +293,10 @@ button.pill {
 @media (max-width: 600px) {
   .dialog { padding: 24px 20px 22px; bottom: 64px; }
   .pill span { display: none; }
+  .portrait { right: 0; height: 38vh; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .banner.show { animation: none; opacity: 1; transform: none; }
-  .dialog.done .dialog-arrow { animation: none; }
+  .dialog.done .dialog-arrow, .portrait { animation: none; }
 }
