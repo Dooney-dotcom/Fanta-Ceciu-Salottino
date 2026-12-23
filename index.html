@@ -3,59 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Il Salottino</title>
-  <link rel="stylesheet" href="css/style.css">
-  <!-- three.js è il file più pesante: lo scarichiamo subito, in parallelo ai nostri moduli -->
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
-  <link rel="preload" as="image" href="asset/enrico.webp">
-  <link rel="preload" as="image" href="asset/pietro.webp">
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-      }
-    }
-  </script>
+  <meta name="theme-color" content="#0a0d1a">
+  <title>Il Salottino · Accedi</title>
+  <link rel="stylesheet" href="css/login.css">
 </head>
 <body>
-  <header class="toolbar">
-    <label class="pill"><span>Puntata</span><select id="episode"></select></label>
-    <label class="pill"><span>Tema</span><select id="section"></select></label>
-    <button id="auth" class="pill" type="button">Accedi</button>
-    <p id="notice" class="pill" role="status" hidden></p>
-  </header>
+  <main>
+    <h1><img src="asset/brand/logo.webp" width="1100" height="559" alt="Il Salottino del Fanta Ceciu"></h1>
 
-  <canvas id="stage" aria-label="Studio del salottino"></canvas>
-  <div class="banner" aria-hidden="true"></div>
-
-  <section class="dialog" aria-live="polite">
-    <img class="portrait" alt="" hidden>
-    <div class="dialog-name"></div>
-    <p class="dialog-text"></p>
-    <span class="dialog-arrow" aria-hidden="true"></span>
-  </section>
-
-  <nav class="controls">
-    <button id="prev" aria-label="Battuta precedente">◀</button>
-    <span class="dialog-counter"></span>
-    <button id="next" aria-label="Battuta successiva">▶</button>
-  </nav>
-
-  <dialog id="login" aria-labelledby="login-title">
-    <form>
-      <h2 id="login-title">Entra nel Salottino</h2>
-      <p>Le puntate vere sono solo per la lega.</p>
+    <!-- resta nascosto finché js/login.js non ha controllato se c'è già una sessione -->
+    <form id="login" hidden>
       <label>Email <input name="email" type="email" autocomplete="username" required></label>
       <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
       <p id="login-error" role="alert"></p>
-      <div class="login-actions">
-        <button id="login-cancel" type="button">Annulla</button>
-        <button type="submit">Accedi</button>
-      </div>
+      <button type="submit">Accedi</button>
+      <p class="demo">Non hai un account? <a id="demo" href="salottino.html">Guarda la demo</a></p>
     </form>
-  </dialog>
+  </main>
 
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/login.js"></script>
 </body>
 </html>

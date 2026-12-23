@@ -99,46 +99,6 @@ button.pill {
 #notice { margin: 0; max-width: min(80vw, 340px); padding: 8px 16px; text-transform: none; letter-spacing: 0; }
 #notice[hidden] { display: none; }
 
-/* --- login --- */
-#login {
-  width: min(380px, calc(100% - 28px));
-  padding: 24px 28px;
-  color: var(--ink);
-  background: var(--paper);
-  border: 3px solid var(--line);
-  border-radius: 22px;
-}
-#login::backdrop { background: rgba(29, 24, 40, .6); }
-#login h2 { margin: 0 0 4px; font-size: 22px; }
-#login p { margin: 0 0 14px; }
-#login label { display: block; margin-bottom: 12px; font-size: 14px; }
-#login input {
-  display: block;
-  width: 100%;
-  margin-top: 4px;
-  padding: 9px 12px;
-  font: inherit;
-  font-size: 16px;
-  color: var(--ink);
-  background: #fff;
-  border: 2px solid var(--line);
-  border-radius: 12px;
-}
-#login-error { min-height: 1.3em; color: #b3261e; font-size: 14px; }
-.login-actions { display: flex; justify-content: flex-end; gap: 10px; }
-.login-actions button {
-  font: inherit;
-  font-size: 15px;
-  padding: 9px 18px;
-  color: var(--ink);
-  background: #efeaf6;
-  border: 2px solid var(--line);
-  border-radius: 999px;
-  cursor: pointer;
-}
-.login-actions button[type=submit] { background: #ffd84a; }
-.login-actions button:disabled { opacity: .6; cursor: wait; }
-
 /* --- box di dialogo: bianco, angoli tondi, doppio bordo --- */
 .dialog {
   position: fixed;
@@ -250,7 +210,7 @@ button.pill {
 }
 
 .controls button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(43, 34, 51, .4); }
-.controls button:focus-visible, .pill select:focus-visible, button.pill:focus-visible, .login-actions button:focus-visible, #login input:focus-visible { outline: 3px solid #ffd84a; outline-offset: 2px; }
+.controls button:focus-visible, .pill select:focus-visible, button.pill:focus-visible { outline: 3px solid #ffd84a; outline-offset: 2px; }
 
 .dialog-counter {
   min-width: 64px;

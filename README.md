@@ -4,7 +4,8 @@ Le puntate di commento al fantacalcio messe in scena in un salotto 3D in stile c
 
 **Guardalo:** <https://dooney-dotcom.github.io/Fanta-Ceciu-Salottino/>
 
-Senza login si vede una puntata demo inventata. Le puntate vere sono riservate alla lega: stanno su
+La pagina iniziale (`index.html`) è il login; chi ha già una sessione aperta passa dritto al salotto
+(`salottino.html`). Senza login si vede una puntata demo inventata. Le puntate vere sono riservate alla lega: stanno su
 Supabase e servono un account, creato da chi gestisce il sito.
 
 ## In locale
@@ -21,7 +22,7 @@ Comandi: Spazio / Invio / → / click = avanti (completa la frase se sta ancora 
 
 `parser` (md → battute), `cast` (personaggi, alias, colori), `toon` (materiali, contorni, texture),
 `characters` (personaggi chibi), `studio` (il salotto), `scene` (luci, camera, tilt-shift), `dialog` (box testo),
-`player` (avanti/indietro), `episodes` (elenco e caricamento puntate), `auth` (login Supabase), `main` (collega tutto).
+`player` (avanti/indietro), `episodes` (elenco e caricamento puntate), `auth` (login Supabase), `login` (pagina iniziale), `main` (collega tutto il salotto).
 
 ## Formato di una puntata
 

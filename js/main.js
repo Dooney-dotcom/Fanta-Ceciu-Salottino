@@ -3,7 +3,7 @@ import { createDialog } from './dialog.js';
 import { createPlayer } from './player.js';
 import { parseEpisode } from './parser.js';
 import { listEpisodes, loadEpisode, episodeLabel } from './episodes.js';
-import { signedClient, login, logout } from './auth.js';
+import { signedClient, logout } from './auth.js';
 
 const $ = (s) => document.querySelector(s);
 const dialog = createDialog(document.body);
@@ -12,9 +12,6 @@ const episodeSelect = $('#episode');
 const sectionSelect = $('#section');
 const authButton = $('#auth');
 const notice = $('#notice');
-const loginDialog = $('#login');
-const loginForm = $('#login form');
-const loginError = $('#login-error');
 let db = null; // client Supabase se si guardano le puntate vere, null per la demo
 let player = null;
 let screenTitle = '';
@@ -58,7 +55,7 @@ function showError(err) {
 }
 
 document.addEventListener('keydown', (e) => {
-  if (loginDialog.open || e.target.closest?.('select, button')) return;
+  if (e.target.closest?.('select, button')) return;
   if ([' ', 'Enter', 'ArrowRight'].includes(e.key)) advance();
   else if (['ArrowLeft', 'Backspace'].includes(e.key)) player?.prev();
   else return;
@@ -96,32 +93,11 @@ async function start() {
   await open(episodeSelect.value);
 }
 
+// l'accesso si fa nella pagina iniziale; chi esce ci torna
 authButton.addEventListener('click', async () => {
-  if (authButton.textContent === 'Accedi') {
-    loginError.textContent = '';
-    loginDialog.showModal();
-    return;
-  }
-  await logout().catch(console.error);
-  start().catch(showError);
-});
-$('#login-cancel').addEventListener('click', () => loginDialog.close());
-loginForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const submit = loginForm.querySelector('[type=submit]');
-  submit.disabled = true;
-  loginError.textContent = '';
-  try {
-    await login(loginForm.email.value.trim(), loginForm.password.value);
-  } catch (err) {
-    loginError.textContent = err.message;
-    return;
-  } finally {
-    submit.disabled = false;
-  }
-  loginForm.reset();
-  loginDialog.close();
-  start().catch(showError);
+  const signedIn = authButton.textContent === 'Esci';
+  if (signedIn) await logout().catch(console.error);
+  location.href = signedIn ? './' : `./${location.hash}`;
 });
 
 start().catch(showError);

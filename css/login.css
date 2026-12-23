@@ -1,0 +1,89 @@
+:root {
+  --font: "Arial Rounded MT Bold", "Nunito", "Trebuchet MS", system-ui, sans-serif;
+  --ink: #3a3548;
+  --line: #4b4560;
+  --paper: #fffdf8;
+  --night: #0a0d1a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  font-family: var(--font);
+  color: var(--ink);
+  /* neutro apposta: non deve dipendere dall'ambientazione del salotto */
+  background: var(--night) radial-gradient(ellipse at 50% 35%, #151b33, transparent 70%) no-repeat fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: clamp(16px, 3vh, 32px);
+}
+
+h1 { width: 100%; margin: 0; line-height: 0; text-align: center; }
+h1 img { width: min(640px, 100%, 78vh); height: auto; }
+
+form {
+  width: min(380px, 100%);
+  padding: 26px 28px 22px;
+  background: var(--paper);
+  border: 3px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 10px 0 rgba(4, 8, 20, .5);
+}
+/* occupa già il suo posto, così il logo non salta quando compare */
+form[hidden] { display: block; visibility: hidden; }
+
+label { display: block; margin-bottom: 14px; font-size: 15px; }
+input {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}
+
+#login-error { min-height: 1.3em; margin: 0 0 10px; color: #b3261e; font-size: 14px; }
+
+button {
+  width: 100%;
+  padding: 12px 18px;
+  font: inherit;
+  font-size: 17px;
+  color: var(--ink);
+  background: #ffd84a;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  box-shadow: 0 4px 0 var(--line);
+  cursor: pointer;
+  transition: transform .08s, box-shadow .08s;
+}
+button:hover { background: #ffe06e; }
+button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+button:disabled { opacity: .6; cursor: wait; }
+
+.demo { margin: 18px 0 0; text-align: center; font-size: 14px; }
+a { color: #1f3f86; text-underline-offset: 3px; }
+
+:focus-visible { outline: 3px solid #1f3f86; outline-offset: 2px; }
+
+/* telefono in orizzontale: logo e modulo affiancati */
+@media (max-height: 560px) and (min-width: 640px) {
+  main { grid-template-columns: 1fr auto; align-items: center; max-width: 960px; }
+  form { width: 320px; padding: 18px 24px 16px; }
+  .demo { margin-top: 14px; }
+}
