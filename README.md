@@ -22,7 +22,7 @@ Comandi: Spazio / Invio / → / click = avanti (completa la frase se sta ancora 
 ## Moduli in `js/`
 
 `parser` (md → battute), `cast` (personaggi, alias, colori), `toon` (materiali, contorni, texture),
-`characters` (personaggi chibi), `studio` (scenografia: maxischermo, poltrone, arredo), `pitchside` (bordo campo, dentro la TV), `scene` (luci, camera), `dialog` (box testo),
+`characters` (personaggi chibi), `studio` (scenografia: maxischermo, poltrone, arredo), `pitchside` (bordo campo, dentro la TV), `scene` (luci, camera), `dialog` (box testo), `board` (grafiche),
 `player` (avanti/indietro), `episodes` (elenco e caricamento puntate), `auth` (login Supabase), `login` (pagina iniziale), `main` (collega tutto il salotto).
 
 ## Formato di una puntata
@@ -30,3 +30,6 @@ Comandi: Spazio / Invio / → / click = avanti (completa la frase se sta ancora 
 Titolo `# ...`, sezioni `## ...`, battute `NOME: testo` o `**NOME:** testo`. Esempio in `demo/`.
 Una sezione che inizia con `## Bordo campo` è l'intervista: la camera entra nella TV e in campo ci sono i due di `PITCHSIDE`
 (in `js/cast.js`). Finita la sezione si torna in studio.
+
+Le righe `> ` in una sezione sono una grafica, visibile dalla battuta dopo fino a fine sezione: `> S: Nome (dettaglio) | Nome` è una riga
+con etichetta (1–4 lettere maiuscole), senza etichetta è la didascalia. Con l'etichetta `POR` diventa un campo (`ATT`, `CEN`, `DIF`, `POR`).

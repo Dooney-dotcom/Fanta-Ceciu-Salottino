@@ -36,6 +36,25 @@ assert.equal(bold.items[2].name, 'OSPITE MISTERIOSO');
 assert.ok(isPitchside('Bordo campo – L\'intervista') && isPitchside('BORDOCAMPO'));
 assert.ok(!isPitchside('Tema 2 – Il bomber a bordo campo') && !isPitchside(undefined));
 
+const games = parseEpisode(`## Gioco
+ENRICO: Via!
+> S: Alfa FC (22, veri 15)
+> B: Beta | Gamma (16)
+> Punti medi.
+PIETRO: Macché.
+## Dopo
+PIETRO: Ciao.
+`).items;
+assert.equal(games[1].graphic, null);
+assert.deepEqual(games[2].graphic, {
+  rows: [
+    { label: 'S', chips: [{ name: 'Alfa FC', detail: '22, veri 15' }] },
+    { label: 'B', chips: [{ name: 'Beta', detail: '' }, { name: 'Gamma', detail: '16' }] },
+  ],
+  caption: 'Punti medi.',
+});
+assert.equal(games.at(-1).graphic, null);
+
 // La demo: ogni riga parlata diventa una battuta di un personaggio noto.
 const dir = new URL('../demo/', import.meta.url);
 for (const f of readdirSync(dir).filter((f) => f.endsWith('.md'))) {

@@ -1,5 +1,6 @@
 import { createScene } from './scene.js';
 import { createDialog } from './dialog.js';
+import { createBoard } from './board.js';
 import { createPlayer } from './player.js';
 import { parseEpisode, isPitchside } from './parser.js';
 import { listEpisodes, loadEpisode, episodeLabel } from './episodes.js';
@@ -10,6 +11,7 @@ const $ = (s) => document.querySelector(s);
 await document.fonts.load('italic 800 20px "Barlow Condensed"').catch(console.error);
 
 const dialog = createDialog(document.body);
+const board = createBoard($('#board'), $('.dialog'));
 const stage = createScene($('#stage'), { isSpeaking: () => dialog.typing });
 const episodeSelect = $('#episode');
 const sectionSelect = $('#section');
@@ -25,6 +27,7 @@ function onChange(item, index, direction) {
   dialog.show(item, index, player.total, { instant: direction < 0 });
   const current = player.sections.findLast((s) => s.index <= index);
   if (current) sectionSelect.value = current.index;
+  board.show(item.graphic ?? null, current?.text);
   const onPitch = isPitchside(current?.text);
   $('#live').hidden = !onPitch;
   stage.setPitchside(onPitch);
