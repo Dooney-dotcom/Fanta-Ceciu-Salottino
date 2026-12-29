@@ -1,5 +1,7 @@
 // Con il login le puntate vere arrivano da Supabase; senza, c'è la puntata demo inventata.
 const DEMO = 'giornata_1_demo.md';
+// puntate con un nome proprio al posto di "Giornata N"
+const SPECIALS = { 'giornata_11_speciale_fine_anno.md': 'Speciale di Capodanno' };
 
 const giornata = (f) => Number(f.match(/giornata_(\d+)/)?.[1] ?? 0);
 
@@ -24,6 +26,7 @@ export async function loadEpisode(db, file) {
 
 /** Etichetta leggibile per il menu: "Giornata 11 · chat". */
 export function episodeLabel(file) {
+  if (SPECIALS[file]) return SPECIALS[file];
   const extra = file.replace(/\.md$/, '').replace(/^giornata_\d+_?/, '').replace(/_/g, ' ');
   return `Giornata ${giornata(file)}${extra ? ` · ${extra}` : ''}`;
 }
