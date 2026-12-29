@@ -149,18 +149,46 @@ const OUTFITS = {
     football(arms[0], 0.2, [-0.02, -0.55, 0.2]);
   },
 
-  doctor({ torso, head, arms, look }) {
-    for (const s of [-1, 1])
-      mesh(head, G.sphere(0.22), toon(look.hair), { pos: [s * 0.5, 0.06, -0.12], scale: [0.75, 1, 1.4], outline: 0.015 });
-    mesh(head, G.sphere(0.42), toon(look.hair), { pos: [0, -0.05, -0.3], scale: [1.1, 0.6, 0.6], outline: 0.015 });
-    for (const s of [-1, 1])
-      mesh(head, G.torus(0.125, 0.022), flat(0x3b3346), { pos: [s * 0.21, 0.01, 0.56], rot: [0, s * 0.36, 0], shadow: false });
-    mesh(head, G.capsule(0.015, 0.08), flat(0x3b3346), { pos: [0, 0.03, 0.585], rot: [0, 0, Math.PI / 2], shadow: false });
-    mesh(torso, G.sphere(0.2), toon(0xa9c8f0), { pos: [0, 0.74, 0.22], scale: [0.6, 1, 0.45] });
-    mesh(torso, G.capsule(0.045, 0.18), toon(0x2b3b6e), { pos: [0, 0.63, 0.285], rot: [0.25, 0, 0], outline: 0.01 });
-    mesh(torso, G.rbox(0.03, 0.18, 0.03, 0.01), toon(0x3a6fd8), { pos: [-0.2, 0.6, 0.275] }); // penna
-    // tablet in mano destra
-    mesh(arms[1], G.rbox(0.36, 0.46, 0.05, 0.04), toon(0x34303d), { pos: [0, -0.5, 0.16], rot: [-1.1, 0, 0], outline: 0.012 });
+  villain({ torso, head, arms, look }) {
+    const steel = toon(0x9aa0a6);
+    const leather = toon(0x6b4630);
+    const wood = toon(0x8a5a34);
+    const black = flat(0x1f1d22);
+    const cape = toon(0x2f7d46).clone();
+    cape.side = THREE.DoubleSide;
+    // capelli arruffati
+    hairCap(head, look);
+    for (const [x, y, z] of [[-0.42, 0.38, 0.26], [-0.2, 0.5, 0.34], [0.05, 0.53, 0.35], [0.28, 0.46, 0.32], [0.48, 0.3, 0.2], [-0.34, 0.58, 0], [0, 0.66, 0.02], [0.34, 0.58, 0], [-0.58, 0.16, -0.08], [0.58, 0.16, -0.08]])
+      mesh(head, new THREE.ConeGeometry(0.13, 0.3, 12), toon(look.hair), { pos: [x, y, z], rot: [z * 1.6, 0, -x * 1.7], outline: 0.012 });
+    // occhialoni neri
+    for (const s of [-1, 1]) mesh(head, G.torus(0.14, 0.028), black, { pos: [s * 0.21, 0.01, 0.56], rot: [0, s * 0.36, 0], shadow: false });
+    mesh(head, G.capsule(0.02, 0.08), black, { pos: [0, 0.03, 0.59], rot: [0, 0, Math.PI / 2], shadow: false });
+    // mantello con il colletto alto: due gusci aperti davanti
+    const shell = (top, bottom, h, open) => new THREE.CylinderGeometry(top, bottom, h, 40, 1, true, open, Math.PI * 2 - open * 2);
+    mesh(torso, shell(0.4, 0.5, 0.8, 1.25), cape, { pos: [0, 0.45, 0], outline: 0.012 });
+    mesh(torso, shell(0.66, 0.36, 0.36, 0.85), cape, { pos: [0, 0.98, -0.02], outline: 0.012 });
+    // corazza, spallacci, borchie, cintura
+    mesh(torso, G.sphere(0.36), steel, { pos: [0, 0.58, 0.05], scale: [0.98, 0.85, 0.92], outline: 0.014 });
+    mesh(torso, G.capsule(0.012, 0.3), toon(0x6d737a), { pos: [0, 0.56, 0.375], shadow: false });
+    mesh(torso, G.cyl(0.355, 0.355, 0.09), leather, { pos: [0, 0.25, 0], scale: [1, 1, 0.9], outline: 0.01 });
+    mesh(torso, G.rbox(0.14, 0.12, 0.04, 0.02), steel, { pos: [0, 0.25, 0.32], outline: 0.008 });
+    for (const s of [-1, 1]) mesh(torso, G.sphere(0.045, 14, 10), toon(0xc9ced3), { pos: [s * 0.23, 0.8, 0.24], outline: 0.008 });
+    for (const arm of arms) {
+      mesh(arm, G.sphere(0.17), steel, { pos: [0, -0.04, 0], scale: [1, 0.8, 1], outline: 0.012 });
+      mesh(arm, G.cyl(0.135, 0.125, 0.16), steel, { pos: [0, -0.33, 0], outline: 0.01 });
+      mesh(arm, G.sphere(0.13), leather, { pos: [0, -0.46, 0], outline: 0.012 });
+    }
+    // pallottoliere in mano
+    const abacus = new THREE.Group();
+    abacus.position.set(0, -0.52, 0.2);
+    abacus.rotation.x = 0.55;
+    arms[1].add(abacus);
+    for (const y of [-0.19, 0.19]) mesh(abacus, G.rbox(0.56, 0.05, 0.06, 0.015), wood, { pos: [0, y, 0], outline: 0.01 });
+    for (const x of [-0.26, 0.26]) mesh(abacus, G.rbox(0.05, 0.42, 0.06, 0.015), wood, { pos: [x, 0, 0], outline: 0.01 });
+    [-0.16, -0.05, 0.06, 0.17].forEach((x, i) => {
+      mesh(abacus, G.capsule(0.008, 0.34), toon(0x3b2a20), { pos: [x, 0, 0], shadow: false });
+      for (let b = 0; b < 4; b++) mesh(abacus, G.sphere(0.042, 14, 10), toon(0xd9983f), { pos: [x, -0.13 + b * 0.065 + (b >= i ? 0.06 : 0), 0], shadow: false });
+    });
   },
 
   polemic({ torso, head, arms, look }) {

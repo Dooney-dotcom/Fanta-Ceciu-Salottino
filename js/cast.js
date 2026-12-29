@@ -17,8 +17,9 @@ export const CAST = {
     },
   },
   numeri: {
-    name: 'DOTTOR NUMERI', color: '#8a63d2', aliases: ['DOTTOR NUMERI', 'DOTTORE', 'STATISTICO'],
-    look: { outfit: 'doctor', skin: 0xf8d9bd, hair: 0xb9b6bf, shirt: 0xf7f7f7, pants: 0x575a6e, shoes: 0x4a3326, brows: 0 },
+    name: 'DOTTOR NOOMERI', color: '#566472', aliases: ['DOTTOR NOOMERI', 'DOTTOR NUMERI', 'DOTTORE', 'STATISTICO'], // DOTTOR NUMERI: puntate vecchie
+    portrait: 'asset/noomeri.webp',
+    look: { outfit: 'villain', skin: 0xf3c7a2, hair: 0x2b2826, shirt: 0x6a6b3c, pants: 0x45463a, shoes: 0x9aa0a6, brows: 0.35 },
   },
   pietro: {
     name: 'PIETRO', color: '#7d6d24', aliases: ['PIETRO', 'POLEMICO', 'GENNARO'], // GENNARO: puntate vecchie

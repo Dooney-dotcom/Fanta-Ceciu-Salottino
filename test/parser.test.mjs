@@ -8,16 +8,17 @@ const plain = parseEpisode(`# Il Salottino – Giornata 3
 ## Apertura
 
 PRESENTATORE: Buonasera a tutti!
-DOTTOR NUMERI: 79.0, record.
+DOTTOR NOOMERI: 79.0, record.
 ANTO&LELE: E facciamo calcio!
 LELE: Dalle puntate vecchie.
+DOTTOR NUMERI: Pure io.
 Riga qualunque: non è una battuta.
 `);
 assert.equal(plain.title, 'Il Salottino – Giornata 3');
-assert.deepEqual(plain.items.map((i) => i.kind), ['section', 'line', 'line', 'line', 'line']);
+assert.deepEqual(plain.items.map((i) => i.kind), ['section', 'line', 'line', 'line', 'line', 'line']);
 assert.equal(plain.items[1].speaker, 'enrico');
 assert.equal(plain.items[2].speaker, 'numeri');
-assert.deepEqual(plain.items.slice(3).map((i) => i.speaker), ['antolele', 'antolele']);
+assert.deepEqual(plain.items.slice(3).map((i) => i.speaker), ['antolele', 'antolele', 'numeri']);
 assert.equal(plain.items[2].section, 'Apertura');
 
 const bold = parseEpisode(`*Edizione speciale: chat.*
