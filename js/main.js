@@ -2,6 +2,7 @@ import { createScene } from './scene.js';
 import { createDialog } from './dialog.js';
 import { createBoard } from './board.js';
 import { createPlayer } from './player.js';
+import { createIntro } from './intro.js';
 import { parseEpisode, isPitchside } from './parser.js';
 import { listEpisodes, loadEpisode, episodeLabel } from './episodes.js';
 import { signedClient, logout } from './auth.js';
@@ -13,6 +14,8 @@ await document.fonts.load('italic 800 20px "Barlow Condensed"').catch(console.er
 const dialog = createDialog(document.body);
 const board = createBoard($('#board'), $('.dialog'));
 const stage = createScene($('#stage'), { isSpeaking: () => dialog.typing });
+const intro = createIntro($('#intro'), stage);
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const episodeSelect = $('#episode');
 const sectionSelect = $('#section');
 const authButton = $('#auth');
@@ -38,7 +41,7 @@ function onChange(item, index, direction) {
   }
 }
 
-async function open(file) {
+async function open(file, { fromMenu = false } = {}) {
   const { title, items } = parseEpisode(await loadEpisode(db, file));
   if (!items.length) throw new Error(`Nessuna battuta in ${file}`);
   document.title = title || 'Il Salottino';
@@ -49,13 +52,26 @@ async function open(file) {
     ...player.sections.map((s) => new Option(s.text, s.index)),
   );
   history.replaceState(null, '', `#${encodeURIComponent(file)}`);
+  // la sigla: dopo un tocco può suonare subito, al primo caricamento serve il pulsante
+  board.show(null);
+  $('#live').hidden = true;
+  stage.setPitchside(false);
+  stage.setSpeaker(null);
+  stage.setScreen(screenTitle, 'Si comincia!');
+  if (!reducedMotion) {
+    const opening = player;
+    await (fromMenu ? intro.play : intro.wait)(episodeLabel(file));
+    if (player !== opening) return; // intanto si è scelta un'altra puntata
+  }
   player.start();
 }
 
 function advance() {
+  if (intro.active) return intro.tap();
   if (!player) return;
   if (dialog.typing) dialog.finish();
-  else player.next();
+  else if (player.index < player.total - 1) player.next();
+  else if (!reducedMotion) intro.outro('Alla prossima!').catch(showError); // poi si resta sull'ultima battuta
 }
 
 function showError(err) {
@@ -66,7 +82,7 @@ function showError(err) {
 document.addEventListener('keydown', (e) => {
   if (e.target.closest?.('select, button')) return;
   if ([' ', 'Enter', 'ArrowRight'].includes(e.key)) advance();
-  else if (['ArrowLeft', 'Backspace'].includes(e.key)) player?.prev();
+  else if (['ArrowLeft', 'Backspace'].includes(e.key)) { if (!intro.active) player?.prev(); }
   else return;
   e.preventDefault();
 });
@@ -75,7 +91,7 @@ $('.dialog').addEventListener('click', advance);
 $('#next').addEventListener('click', advance);
 $('#prev').addEventListener('click', () => player?.prev());
 sectionSelect.addEventListener('change', () => player?.go(Number(sectionSelect.value)));
-episodeSelect.addEventListener('change', () => open(episodeSelect.value).catch(showError));
+episodeSelect.addEventListener('change', () => open(episodeSelect.value, { fromMenu: true }).catch(showError));
 
 /** Riempie il menu e apre la puntata: quelle vere con il login, altrimenti la demo. */
 async function start() {

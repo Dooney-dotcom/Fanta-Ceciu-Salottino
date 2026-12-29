@@ -163,6 +163,7 @@ function sheet(arm, { pos, rot, w = 0.3, h = 0.4, board }) {
   const g = new THREE.Group();
   g.position.set(...pos);
   g.rotation.set(...rot);
+  g.name = 'held';
   arm.add(g);
   if (board) mesh(g, G.rbox(w + 0.05, h + 0.06, 0.025, 0.01), soft(board), { pos: [0, 0, -0.018] });
   mesh(g, G.rbox(w, h, 0.012, 0.005), soft(0xfbfaf5));
@@ -288,21 +289,24 @@ const OUTFITS = {
     }
 
     // coda folta che scavalca il bracciolo e gira in fuori, con la punta chiara
+    const tail = new THREE.Group();
+    torso.add(tail);
     const path = [[0.25, 0.1, -0.15], [0.7, 0.26, 0], [1.1, 0.34, 0.12], [1.4, 0.58, 0.16], [1.42, 0.9, 0.14], [1.58, 1.08, 0.12]];
     const thick = [0.08, 0.13, 0.19, 0.2, 0.14, 0.012];
-    mesh(torso, limb(path, thick, { rings: 36, sides: 20 }), fur);
+    mesh(tail, limb(path, thick, { rings: 36, sides: 20 }), fur);
     const curve = new THREE.CatmullRomCurve3(path.map((q) => new THREE.Vector3(...q)), false, 'centripetal');
     const width = smooth(thick.map((r, k) => [k / (thick.length - 1), r]));
     const ends = [0.68, 0.76, 0.84, 0.92, 1];
-    mesh(torso, limb(ends.map((u) => curve.getPoint(u).toArray()), ends.map((u) => width(u) + 0.012), { rings: 20, sides: 20 }), pale);
+    mesh(tail, limb(ends.map((u) => curve.getPoint(u).toArray()), ends.map((u) => width(u) + 0.012), { rings: 20, sides: 20 }), pale);
     // pochi ciuffi grandi lungo il bordo esterno, tutti nel verso del pelo
     for (const [u, turn, size] of [[0.36, -1, 0.1], [0.5, -1, 0.12], [0.62, -1, 0.12], [0.5, 1, 0.09], [0.66, 1, 0.1], [0.76, -1, 0.1], [0.82, 1, 0.085]]) {
       const q = curve.getPoint(u);
       const along = curve.getTangent(u);
       const out = new THREE.Vector3(-along.y, along.x, 0).normalize().multiplyScalar(turn * width(u));
-      tuft(torso, q.clone().addScaledVector(out, 0.45).toArray(), q.clone().addScaledVector(out, 1.35).addScaledVector(along, 0.3).toArray(), size, u > 0.72 ? pale : fur);
+      tuft(tail, q.clone().addScaledVector(out, 0.45).toArray(), q.clone().addScaledVector(out, 1.35).addScaledVector(along, 0.3).toArray(), size, u > 0.72 ? pale : fur);
     }
     football(arms[0], 0.2, [-0.03, -0.56, 0.22]);
+    return { tail };
   },
 
   // Noomeri: nerd travestito da tiranno, corazza e mantello
@@ -413,6 +417,7 @@ function abacus(arm) {
   const g = new THREE.Group();
   g.position.set(0, -0.54, 0.2);
   g.rotation.x = 0.55;
+  g.name = 'held';
   arm.add(g);
   const wood = soft(0x8a5a34);
   const brass = soft(0xc9a24a);
@@ -428,7 +433,7 @@ function abacus(arm) {
   });
 }
 
-/** Personaggio animato. update(t, dt, { talking, speaking, yaw, offering }) a ogni frame. */
+/** Personaggio animato. update(t, dt, { talking, speaking, yaw, offering, act }) a ogni frame. act (0–1) = in posa per la sigla. */
 export function makeCharacter(look) {
   const group = new THREE.Group();
   const hipY = look.standing ? STAND_Y : HIP_Y;
@@ -479,12 +484,15 @@ export function makeCharacter(look) {
     return { head, rest: own.grin ? 1 : 0, lean: -head.position.x * 0.2, ...face(head, { ...look, ...own }) };
   });
   if (look.mic) microphone(arms[0]);
-  OUTFITS[look.outfit]?.({ group, torso: bust, chest, head: heads[0].head, heads: heads.map((h) => h.head), arms, look });
+  const { tail } = OUTFITS[look.outfit]?.({ group, torso: bust, chest, head: heads[0].head, heads: heads.map((h) => h.head), arms, look }) ?? {};
+  const held = arms[1].children.find((o) => o.name === 'held'); // pallottoliere, foglietto, cartellina
+  const heldTilt = held?.rotation.x;
   // ogni parte rigida diventa poche mesh (una per materiale): meno draw call, stesso aspetto
   for (const part of [...arms, ...heads.map((h) => h.head)]) {
     part.children.filter((c) => c.isGroup).forEach((c) => mergeStatic(c)); // occhi, lenti, oggetti in mano
     mergeStatic(part);
   }
+  if (tail) mergeStatic(tail);
   mergeStatic(bust);
   mergeStatic(group);
 
@@ -493,7 +501,7 @@ export function makeCharacter(look) {
   let gesture = 0; // 0..1, sale quando il personaggio ha la parola
   let offer = 0; // 0..1, quanto porge il microfono all'altro
 
-  function update(t, dt, { talking, speaking, yaw, offering = false }) {
+  function update(t, dt, { talking = false, speaking = false, yaw, offering = false, act = 0 }) {
     const tt = t + phase;
     const k = 1 - Math.exp(-dt * 8);
     offer += ((offering ? 1 : 0) - offer) * (1 - Math.exp(-dt * 4));
@@ -516,6 +524,18 @@ export function makeCharacter(look) {
       arms[1].rotation.x = -0.1 - gesture * 0.5 - swing(2.2) * 0.7;
     }
 
+    // la coda scodinzola piano, di più quando parla o è in posa
+    if (tail) tail.rotation.y = Math.sin(tt * (3 + 9 * act)) * (0.04 + 0.08 * gesture + 0.16 * act);
+    // posa della sigla: saltello, braccio sinistro aperto, il destro alza quello che ha in mano e lo agita
+    torso.position.y += act * Math.abs(Math.sin(t * Math.PI * 2.2)) * 0.09;
+    const pose = (part, axis, to) => (part.rotation[axis] += (to - part.rotation[axis]) * act);
+    const shake = Math.sin(t * 14) * 0.14;
+    pose(arms[0], 'x', look.mic ? -1.45 : -0.9);
+    pose(arms[0], 'z', look.mic ? 0.12 : -0.75);
+    pose(arms[1], 'x', -1.75 + shake);
+    pose(arms[1], 'z', 0.5);
+    if (held) held.rotation.x = heldTilt + act * 1.35;
+
     const closed = t > blinkAt && t < blinkAt + 0.12;
     const turn = Math.floor(tt / 1.6) % heads.length; // con due teste si rubano la parola a vicenda
     heads.forEach(({ head, rest, lean, eyes, mouths }, i) => {
@@ -523,7 +543,7 @@ export function makeCharacter(look) {
       head.rotation.x = gesture * Math.sin(tt * 5.5 + i) * 0.07;
       head.rotation.z = lean + Math.sin(tt * 1.1 + i) * 0.03 + gesture * Math.sin(tt * 3 + i) * 0.05;
       // bocca solo mentre il testo si scrive
-      const open = speaking && i === turn ? [1, 2, 1, 0][Math.floor(tt * 11) % 4] : rest;
+      const open = speaking && i === turn ? [1, 2, 1, 0][Math.floor(tt * 11) % 4] : act > 0.5 ? 2 : rest;
       mouths.forEach((m, n) => (m.visible = n === open));
       eyes.forEach(([opened, shut]) => {
         opened.visible = !closed;

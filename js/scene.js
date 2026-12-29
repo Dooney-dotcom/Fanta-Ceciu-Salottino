@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CAST, HOST, SEATS } from './cast.js';
 import { makeCharacter } from './characters.js';
-import { buildStudio, SCREEN } from './studio.js';
+import { ballTexture, buildStudio, SCREEN } from './studio.js';
 import { buildPitchside } from './pitchside.js';
 
 const WIDE = { pos: new THREE.Vector3(0, 5.6, 19), look: new THREE.Vector3(0, 2.3, -1.5) };
@@ -14,12 +14,12 @@ const MAX_DPR = 2;
 const MIN_FRAME_MS = 1000 / 62; // tetto a 60 fps: sugli schermi a 120 Hz la GPU lavora la metà
 const SLOW_FRAME_MS = 30; // sotto ~33 fps di media si abbassa la risoluzione (solo se arranca davvero)
 
-/** Le stesse luci per studio e campo, così passando da uno all'altro i personaggi non cambiano. */
+/** Luci; ritorna dim(k): 1 = piene, 0 = spente. Le stesse per studio e campo, così passando da uno all'altro i personaggi non cambiano. */
 function addLights(scene, environment) {
   scene.environment = environment;
-  scene.environmentIntensity = 0.5;
-  scene.add(new THREE.HemisphereLight(0xfff8ee, 0x8a7a80, 1.3));
-  const sun = new THREE.DirectionalLight(0xfff6e8, 2.1);
+  const sky = new THREE.HemisphereLight(0xfff8ee, 0x8a7a80);
+  scene.add(sky);
+  const sun = new THREE.DirectionalLight(0xfff6e8);
   sun.position.set(-5, 13, 9);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -29,14 +29,23 @@ function addLights(scene, environment) {
   scene.add(sun);
 
   // controluce blu: stacca le sagome dallo sfondo
-  const rim = new THREE.DirectionalLight(0x8fb0ff, 0.8);
+  const rim = new THREE.DirectionalLight(0x8fb0ff);
   rim.position.set(4, 6, -8);
   scene.add(rim);
+  const dim = (k) => {
+    scene.environmentIntensity = 0.5 * k;
+    sky.intensity = 1.3 * k;
+    sun.intensity = 2.1 * k;
+    rim.intensity = 0.8 * k;
+  };
+  dim(1);
+  return dim;
 }
 
 /**
  * Scena 3D: lo studio e, dentro la sua TV, il bordo campo.
  * setSpeaker(id|null): sposta camera e faro su chi parla. setPitchside(bool): entra nella TV o ne esce.
+ * setIntro(shot|null): la sigla prende camera, luci e gesti; shot() dice cosa inquadrare (vedi intro.js).
  * isSpeaking(): la bocca si muove solo se true.
  */
 export function createScene(canvas, { isSpeaking = () => false } = {}) {
@@ -52,7 +61,7 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
   scene.background = new THREE.Color(0x070d26);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  addLights(scene, environment);
+  const dim = addLights(scene, environment);
 
   // faro che segue chi ha la parola
   const spot = new THREE.SpotLight(0xfff2d6, 0, 16, 0.3, 0.8, 1.6);
@@ -78,6 +87,13 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
       return [id, c];
     }),
   );
+
+  // il pallone che apre la sigla
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.45, 40, 28), new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 }));
+  ball.castShadow = true;
+  ball.visible = false;
+  scene.add(ball);
+  let intro = null;
 
   let speaker = null; // chi parla in studio
   let current = null; // chi parla, ovunque sia
@@ -120,6 +136,54 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
     setSpeaker(current);
   }
 
+  function setIntro(shot) {
+    if (intro && !shot) { // da qui la camera torna da sola all'inquadratura normale
+      eye.copy(camera.position);
+      dim(1);
+      ball.visible = false;
+    }
+    intro = shot;
+    if (shot) trip = 0;
+  }
+
+  /** Un fotogramma della sigla. */
+  function renderIntro(t, dt) {
+    const { part, id, side, k, light, act } = intro();
+    const ease = 1 - (1 - k) ** 3;
+    dim(light);
+    spot.intensity = part === 'guest' ? 70 : 0;
+    ball.visible = part === 'open';
+    if (part === 'open') {
+      const x = THREE.MathUtils.lerp(6.5, -2.5, k);
+      ball.position.set(x, 0.53, 3.4);
+      ball.rotation.set(0.3, 0, -x / 0.45);
+      camera.position.set(x * 0.15 + 0.5, 1.5 + k * 1.2, 11.5 - k * 1.5);
+      look.set(x * 0.2 + 0.4, 1.4, 0);
+    } else if (part === 'guest') {
+      const p = chars[id].group.position;
+      const angle = chars[id].group.rotation.y + side * (0.42 - 0.34 * ease);
+      const dist = 6.6 - 1.5 * ease;
+      camera.position.set(p.x + Math.sin(angle) * dist, 2.35, p.z + Math.cos(angle) * dist);
+      look.set(p.x, 1.55, p.z);
+      spot.position.set(p.x, 8, p.z + 4);
+      spot.target.position.set(p.x, 1, p.z);
+    } else {
+      camera.position.lerpVectors(tmp.set(0, 3.4, 11), WIDE.pos, ease);
+      look.copy(WIDE.look);
+    }
+    camera.fov = studioFov;
+    camera.lookAt(look);
+    camera.updateProjectionMatrix();
+    for (const [who, c] of Object.entries(chars)) {
+      tmp.copy(camera.position);
+      c.group.worldToLocal(tmp);
+      const yaw = THREE.MathUtils.clamp(Math.atan2(tmp.x, tmp.z), -0.9, 0.9);
+      c.update(t, dt, { yaw, act: part === 'final' || who === id ? act : 0 });
+    }
+    setLive(null);
+    renderer.render(scene, camera);
+  }
+
   function resize() {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
@@ -158,6 +222,7 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
     lastFrame = now;
     const dt = Math.min(clock.getDelta(), 0.1);
     const t = clock.elapsedTime;
+    if (intro) return renderIntro(t, dt);
     const k = 1 - Math.exp(-dt * 2.5);
     const step = dt / TV_SECONDS;
     trip = pitchside ? Math.min(2, trip + step) : Math.max(0, trip - step * 1.3);
@@ -204,5 +269,5 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
     renderer.render(scene, camera);
   });
 
-  return { setSpeaker, setScreen, setPitchside };
+  return { setSpeaker, setScreen, setPitchside, setIntro };
 }
