@@ -43,6 +43,11 @@ Il menu "Tema" salta a una sezione, "Salottino" torna al salotto.
 `characters` (personaggi chibi), `studio` (scenografia: maxischermo, poltrone, arredo), `pitchside` (bordo campo, dentro la TV), `scene` (luci, camera), `dialog` (box testo), `board` (grafiche), `panels` (schermate che si aprono dagli oggetti), `banter` (battibecchi), `decor` (Natale, cornetti, freccia), `garden` (l'orto a bordo campo),
 `intro` (sigla), `logo` (il logo che si compone), `jingle` (la musica, generata dal codice), `player` (avanti/indietro), `episodes` (elenco e caricamento puntate), `auth` (login Supabase), `login` (pagina iniziale), `main` (collega tutto il salotto).
 
+## Grafica
+
+`css/style.css` ha colori e componenti comuni (variabili in `:root`); `gazzetta.css`, `sede.css` e `cantiere.css` cambiano solo quello che è diverso. Il carattere è Archivo
+(`asset/fonts`), variabile in peso e larghezza; "Archivo Scena" è lo stesso file, stretto, per le scritte dentro le scene 3D. Le icone stanno in `asset/icons.svg`.
+
 ## Dati di lavagna, coppe e personaggi
 
 Con il login dalla tabella `gioco`, altrimenti da `demo/`:

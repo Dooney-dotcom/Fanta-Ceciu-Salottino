@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122459">
   <title>Il Salottino</title>
   <link rel="stylesheet" href="css/style.css">
   <!-- three.js è il file più pesante: lo scarichiamo subito, in parallelo ai nostri moduli -->
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="asset/fonts/barlow-condensed-800-italic.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="asset/fonts/archivo.woff2" crossorigin>
   <link rel="prefetch" as="image" href="asset/enrico.webp">
   <link rel="prefetch" as="image" href="asset/antolele.webp">
   <link rel="prefetch" as="image" href="asset/noomeri.webp">
@@ -25,7 +26,7 @@
 </head>
 <body class="lounge">
   <header class="toolbar">
-    <button id="back" class="pill" type="button">◀ Salottino</button>
+    <button id="back" class="pill" type="button"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#back"/></svg>Salottino</button>
     <label class="pill"><span>Tema</span><select id="section"></select></label>
     <p id="live" class="pill" hidden>In diretta da bordo campo</p>
     <button id="auth" class="pill" type="button">Accedi</button>
@@ -48,33 +49,33 @@
   </section>
 
   <nav class="controls">
-    <button id="prev" aria-label="Battuta precedente">◀</button>
+    <button id="prev" aria-label="Battuta precedente"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#back"/></svg></button>
     <span class="dialog-counter"></span>
-    <button id="next" aria-label="Battuta successiva">▶</button>
+    <button id="next" aria-label="Battuta successiva"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#next"/></svg></button>
   </nav>
 
   <!-- le stesse cose che si cliccano in scena, per la tastiera e per gli schermi stretti; main.js aggiunge i personaggi -->
   <nav class="lounge-nav home-nav" aria-label="Salottino">
-    <button type="button" data-spot="play" hidden>▶ Puntate</button>
-    <button type="button" data-spot="tactics" hidden>Top e flop</button>
-    <button type="button" data-spot="trophy" hidden>Classifica</button>
-    <button type="button" data-spot="fanta" hidden>Pronostici</button>
-    <button type="button" data-spot="jersey" hidden>Squadre</button>
-    <button type="button" data-spot="pitch" hidden>Bordo campo</button>
-    <button type="button" data-spot="sede" hidden>La Sede</button>
-    <button type="button" data-spot="gazzetta" hidden>La Gazzetta</button>
-    <button type="button" data-spot="cone" class="on-focus">Il Cantiere</button>
+    <button type="button" data-spot="play" hidden class="main"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#play"/></svg>Puntate</button>
+    <button type="button" data-spot="tactics" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#lineup"/></svg>Top e flop</button>
+    <button type="button" data-spot="trophy" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#table"/></svg>Classifica</button>
+    <button type="button" data-spot="fanta" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#ticket"/></svg>Pronostici</button>
+    <button type="button" data-spot="jersey" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#shirt"/></svg>Squadre</button>
+    <button type="button" data-spot="pitch" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#flag"/></svg>Bordo campo</button>
+    <button type="button" data-spot="sede" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#shield"/></svg>La Sede</button>
+    <button type="button" data-spot="gazzetta" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#news"/></svg>La Gazzetta</button>
+    <button type="button" data-spot="cone" class="on-focus"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#cone"/></svg>Il Cantiere</button>
   </nav>
 
   <nav class="lounge-nav pitch-nav" aria-label="Bordo campo">
-    <button type="button" data-spot="ball">Tira in porta</button>
-    <button type="button" data-spot="board" hidden>Risultati</button>
+    <button type="button" data-spot="ball" class="main"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#ball"/></svg>Tira in porta</button>
+    <button type="button" data-spot="board" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#score"/></svg>Risultati</button>
   </nav>
   <p id="shout" role="status"></p>
 
   <dialog id="panel" aria-labelledby="panel-title">
     <div class="panel-box">
-      <header class="panel-head"><h2 id="panel-title"></h2><button type="button" class="panel-close" aria-label="Chiudi">✕</button></header>
+      <header class="panel-head"><h2 id="panel-title"></h2><button type="button" class="panel-close" aria-label="Chiudi"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#close"/></svg></button></header>
       <div class="panel-body"></div>
     </div>
   </dialog>

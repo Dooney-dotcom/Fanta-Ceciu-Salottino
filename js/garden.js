@@ -109,7 +109,7 @@ export function buildGarden() {
   const board = new THREE.Vector3(6.6, 5.2, -17.6);
   for (const s of [-1, 1]) mesh(still, G.cyl(0.14, 0.14, 5, 12), std(0x1b2a5c, 0.6), { pos: [board.x + s * 2.4, 2.4, board.z - 0.1] });
   mesh(still, G.rbox(7.2, 2.9, 0.3, 0.1), std(0x0c1638, 0.5), { pos: board.toArray() });
-  plate(still, label(1024, 390, 'RISULTATI', { bg: '#0a1230', fg: '#ffcf5c', size: 230 }), 6.8, 2.55, [board.x, board.y, board.z + 0.17]);
+  plate(still, label(1024, 390, 'RISULTATI', { bg: '#0f1b3d', fg: '#ffffff', size: 230 }), 6.8, 2.55, [board.x, board.y, board.z + 0.17]);
   mergeStatic(still, { deep: true });
 
   const onions = RIPE.map((at, i) => ({ g: onion(group, at, i), at, pulled: null }));

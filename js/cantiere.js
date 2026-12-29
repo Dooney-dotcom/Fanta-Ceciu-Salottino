@@ -45,7 +45,7 @@ async function loadContent() {
 const flags = new Set(); // cosa è già successo; non si salva: a ogni visita si ricomincia
 
 async function main() {
-  const [content] = await Promise.all([loadContent(), document.fonts.load('italic 800 20px "Barlow Condensed"').catch(console.error)]);
+  const [content] = await Promise.all([loadContent(), document.fonts.load('800 20px "Archivo Scena"').catch(console.error)]);
   document.title = content.title;
 
   // --- scena -------------------------------------------------------------------
@@ -146,7 +146,7 @@ async function main() {
     box.hidden = false;
     for (const line of lines) {
       const [name, text] = Array.isArray(line) ? line : [null, line];
-      const speaker = name === null ? who : name === 'TU' ? PLAYER : name ? { name, color: '#6b6f80' } : null;
+      const speaker = name === null ? who : name === 'TU' ? PLAYER : name ? { name, color: '#56607a' } : null;
       speaking = speaker === PLAYER ? 'player' : name === null ? partner : null;
       dialog.show({ kind: 'line', text, who: speaker ?? { name: '' } }, 0, 1);
       await new Promise((next) => { onTap = () => (dialog.typing ? dialog.finish() : next()); });

@@ -8,11 +8,13 @@ const WALL_Z = -5.8;
 export const SCREEN = { w: 10, h: 4.5, y: 3.35, z: WALL_Z + 0.56 };
 export const CORNER = { x: -10.6, z: WALL_Z + 1.3 };
 const PLAY_Y = 0.36; // centro del tasto play, in quota di altezza dello schermo
-const NAVY = 0x14265c;
-const NIGHT = 0x0c1638;
+const NIGHT = 0x0f1b3d;
 const GOLD = 0xd9ab45;
 const LED = 0xffd98a;
-const WOOD = 0x7a4e33;
+const LACQUER = 0xf3f1ec; // mobili e cornici laccati di bianco
+// colori delle scritte sugli schermi, gli stessi di css/style.css
+const INK = '#0f1b3d';
+const SUN = '#ffc933';
 
 const TABLE = { x: 1.4, z: 0.25 };
 // da sinistra a destra: attorno al tavolino, girati verso il centro
@@ -75,8 +77,8 @@ function armchair(parent, { x, y, z, rotY }) {
   g.position.set(x, y, z);
   g.rotation.y = rotY;
   parent.add(g);
-  const velvet = std(0x2c55c4, 0.8);
-  const cushion = std(0x4a74e0, 0.85);
+  const velvet = std(0xc93a20, 0.8);
+  const cushion = std(0xe85a3c, 0.85);
   const gold = std(GOLD, 0.3, 0.7);
   // guscio: mezzo anello aperto davanti, con i bordi smussati
   const s = new THREE.Shape();
@@ -156,13 +158,13 @@ function jersey(parent, pos) {
   half.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)));
   [...half].reverse().forEach(([x, y]) => s.lineTo(-x, y));
   s.quadraticCurveTo(0, 0.68, 0.2, 0.95);
-  mesh(g, new THREE.ExtrudeGeometry(s, { depth: 0.06, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3 }), std(0x1d3a8c, 0.8));
+  mesh(g, new THREE.ExtrudeGeometry(s, { depth: 0.06, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3 }), std(0x17305f, 0.8));
   const ten = canvasTexture(256, 256, (c, w, h) => {
-    c.fillStyle = '#ffcf5c';
-    c.font = heading(240);
+    c.fillStyle = '#ffffff';
+    c.font = heading(200);
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText('10', w / 2 - 8, h / 2 + 12);
+    c.fillText('10', w / 2, h / 2 + 8);
   });
   mesh(g, new THREE.PlaneGeometry(0.95, 0.95), new THREE.MeshBasicMaterial({ map: ten, transparent: true, depthWrite: false, toneMapped: false }), { pos: [0, -0.18, 0.12], shadow: false });
 }
@@ -173,12 +175,11 @@ function bookcase(parent, side, fill) {
   g.position.set(side * 7.75, 0, WALL_Z + 0.75);
   g.rotation.y = -side * 0.2;
   parent.add(g);
-  const wood = std(WOOD, 0.6);
+  const wood = std(LACQUER, 0.5);
   const glow = canvasTexture(256, 512, (c, w, h) => {
     const grad = c.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, '#fff0cc');
-    grad.addColorStop(0.5, '#f3cf8c');
-    grad.addColorStop(1, '#d9a659');
+    grad.addColorStop(0, '#ffd75e');
+    grad.addColorStop(1, '#f7b51f');
     c.fillStyle = grad;
     c.fillRect(0, 0, w, h);
   });
@@ -190,43 +191,37 @@ function bookcase(parent, side, fill) {
 
 // --- grafica degli schermi -------------------------------------------------
 
-export const heading = (px) => `italic 800 ${px}px ${FONT}`;
+export const heading = (px) => `800 ${px}px ${FONT}`;
 
-/**
- * Stadio in notturna. È disegnato piccolo e poi ingrandito: resta morbido come uno sfondo fuori fuoco,
- * quindi le scritte sopra si leggono bene e il pubblico non sfarfalla quando la camera si muove.
- */
+/** Stadio in notturna, a campiture piatte: fa da sfondo alle scritte, quindi niente dettagli piccoli che sfarfallano. */
 function drawStadium(g, w, h) {
   const horizon = h * 0.62;
-  const sky = g.createLinearGradient(0, 0, 0, horizon);
-  sky.addColorStop(0, '#0a1744');
-  sky.addColorStop(1, '#2b5cc4');
-  g.fillStyle = sky;
+  g.fillStyle = '#16305f';
   g.fillRect(0, 0, w, h);
-
-  g.fillStyle = '#13265f';
-  g.beginPath();
-  g.moveTo(0, h * 0.22);
-  g.quadraticCurveTo(w / 2, h * 0.44, w, h * 0.22);
-  g.lineTo(w, horizon);
-  g.lineTo(0, horizon);
-  g.fill();
-  const crowd = ['#4668b8', '#2f4d9c', '#8a7a55', '#3a5aab', '#243f88'];
-  for (let row = 0; row < 20; row++) for (let i = 0; i < 100; i++) {
-    const x = (i + (row % 2) / 2) * (w / 100);
-    const y = h * (0.245 + 0.44 * (x / w) * (1 - x / w)) + row * 5;
-    if (y > horizon - 4) continue;
-    g.fillStyle = crowd[(i * 13 + row * 29 + ((i * row) % 7)) % crowd.length];
-    g.fillRect(x, y, 3.4, 3.4);
+  // spalti: tre anelli che scendono verso il campo
+  for (const [y, dip, color] of [[0.12, 0.3, '#1f4585'], [0.27, 0.22, '#2a5ba8'], [0.42, 0.14, '#3873c8']]) {
+    g.fillStyle = color;
+    g.beginPath();
+    g.moveTo(0, h * y);
+    g.quadraticCurveTo(w / 2, h * (y + dip), w, h * y);
+    g.lineTo(w, horizon);
+    g.lineTo(0, horizon);
+    g.fill();
   }
-
-  for (const x of [w * 0.07, w * 0.93]) {
-    const glow = g.createRadialGradient(x, h * 0.13, 0, x, h * 0.13, h * 0.5);
-    glow.addColorStop(0, 'rgba(255,250,230,1)');
-    glow.addColorStop(0.1, 'rgba(255,240,190,.6)');
-    glow.addColorStop(1, 'rgba(255,236,170,0)');
-    g.fillStyle = glow;
-    g.fillRect(0, 0, w, h);
+  // fasci dei riflettori
+  g.fillStyle = 'rgba(255,255,255,.09)';
+  for (const [x, a, b] of [[0.06, 0.2, 0.5], [0.94, 0.8, 0.5], [0.06, 0.42, 0.78], [0.94, 0.58, 0.22]]) {
+    g.beginPath();
+    g.moveTo(w * x, h * 0.08);
+    g.lineTo(w * a, horizon);
+    g.lineTo(w * b, horizon);
+    g.fill();
+  }
+  g.fillStyle = '#ffffff';
+  for (const x of [0.06, 0.94]) for (let i = 0; i < 6; i++) {
+    g.beginPath();
+    g.arc(w * x + ((i % 3) - 1) * w * 0.017, h * (0.065 + Math.floor(i / 3) * 0.038), w * 0.0062, 0, Math.PI * 2);
+    g.fill();
   }
 
   g.save();
@@ -234,7 +229,7 @@ function drawStadium(g, w, h) {
   g.rect(0, horizon, w, h - horizon);
   g.clip();
   for (let i = -9; i < 9; i++) {
-    g.fillStyle = i % 2 ? '#38ad5c' : '#2d9a50';
+    g.fillStyle = i % 2 ? '#249a5b' : '#1f8a50';
     g.beginPath();
     g.moveTo(w / 2 + i * w * 0.06, horizon);
     g.lineTo(w / 2 + (i + 1) * w * 0.06, horizon);
@@ -243,9 +238,9 @@ function drawStadium(g, w, h) {
     g.fill();
   }
   g.restore();
-  g.strokeStyle = 'rgba(255,255,255,.85)';
-  g.lineWidth = 2;
-  const top = horizon + 4;
+  g.strokeStyle = 'rgba(255,255,255,.9)';
+  g.lineWidth = w / 340;
+  const top = horizon + 6;
   const box = (a, b, bottom) => {
     g.beginPath();
     g.moveTo(w / 2 - a * w, top);
@@ -258,19 +253,18 @@ function drawStadium(g, w, h) {
   g.moveTo(0, top);
   g.lineTo(w, top);
   g.stroke();
-  box(0.26, 0.34, h * 0.85);
-  box(0.13, 0.16, h * 0.72);
+  box(0.26, 0.36, h * 0.93);
+  box(0.13, 0.16, h * 0.74);
 }
 
-/** Schermo: giornata e tema in corso sopra lo stadio. */
+/** Schermo: giornata e tema in corso sopra lo stadio, impilati come un sottopancia. */
 function drawScreen(g, w, h, backdrop, title, subtitle) {
-  g.imageSmoothingQuality = 'high';
-  g.drawImage(backdrop, 0, 0, w, h);
+  g.drawImage(backdrop, 0, 0);
   g.textAlign = 'center';
   g.textBaseline = 'middle';
 
   // il tema va a capo su due righe se serve, poi si rimpicciolisce
-  let size = 104;
+  let size = 108;
   let lines;
   do {
     size -= 4;
@@ -283,70 +277,59 @@ function drawScreen(g, w, h, backdrop, title, subtitle) {
     }
   } while (lines.length > 2 && size > 48);
 
-  const lineH = size * 1.12;
-  const boxH = lines.length * lineH + 48;
+  const lineH = size * 1.14;
   const top = h * 0.345;
-  g.fillStyle = '#0c1638';
-  roundRect(g, 220, top, w - 440, boxH, 20);
-  g.fill();
-  g.fillStyle = '#d9ab45';
-  g.fillRect(260, top + boxH - 9, w - 520, 9);
   g.fillStyle = '#ffffff';
-  lines.forEach((l, i) => g.fillText(l, w / 2, top + 22 + lineH * (i + 0.5), w - 520));
+  roundRect(g, 220, top, w - 440, lines.length * lineH + 56, 28);
+  g.fill();
+  g.fillStyle = INK;
+  lines.forEach((l, i) => g.fillText(l, w / 2, top + 32 + lineH * (i + 0.5), w - 520));
 
-  const y = h * 0.2;
-  g.font = heading(210);
-  g.lineJoin = 'round';
-  g.lineWidth = 30;
-  g.strokeStyle = '#0c1638';
-  g.strokeText(title, w / 2, y, w - 500);
-  const gold = g.createLinearGradient(0, y - 80, 0, y + 80);
-  gold.addColorStop(0.5, '#ffffff');
-  gold.addColorStop(0.52, '#e6b64c'); // stacco netto bianco/oro come nel logo
-  g.fillStyle = gold;
-  g.fillText(title, w / 2, y, w - 500);
+  g.font = heading(150);
+  const wide = Math.min(w - 440, g.measureText(title).width + 120);
+  g.fillStyle = SUN;
+  roundRect(g, (w - wide) / 2, top - 214, wide, 190, 28);
+  g.fill();
+  g.fillStyle = INK;
+  g.fillText(title, w / 2, top - 112, wide - 80);
 }
 
 /** Schermo a riposo: il tasto play da cui si sceglie la puntata. */
 function drawPlay(g, w, h, backdrop) {
-  g.imageSmoothingQuality = 'high';
-  g.drawImage(backdrop, 0, 0, w, h);
+  g.drawImage(backdrop, 0, 0);
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  const [x, y, r] = [w / 2, h * PLAY_Y, 165];
+  const [x, y] = [w / 2, h * PLAY_Y];
   g.beginPath();
-  g.arc(x, y, r, 0, Math.PI * 2);
-  g.fillStyle = '#ffcf5c';
+  g.arc(x, y, 165, 0, Math.PI * 2);
+  g.fillStyle = SUN;
   g.fill();
-  g.lineWidth = 16;
-  g.strokeStyle = '#0c1638';
-  g.stroke();
   g.beginPath(); // il triangolo è spostato a destra: così sembra centrato
-  g.moveTo(x - 50, y - 85);
-  g.lineTo(x + 95, y);
-  g.lineTo(x - 50, y + 85);
+  g.moveTo(x - 46, y - 78);
+  g.lineTo(x + 88, y);
+  g.lineTo(x - 46, y + 78);
   g.closePath();
-  g.fillStyle = '#0c1638';
-  g.fill();
-  g.font = heading(96);
   g.lineJoin = 'round';
-  g.lineWidth = 22;
-  g.strokeText('Scegli la puntata', x, h * 0.67);
+  g.lineWidth = 18;
+  g.fillStyle = g.strokeStyle = INK;
+  g.fill();
+  g.stroke();
+  g.font = heading(84);
+  const wide = g.measureText('Scegli la puntata').width + 110;
   g.fillStyle = '#ffffff';
-  g.fillText('Scegli la puntata', x, h * 0.67);
+  roundRect(g, x - wide / 2, h * 0.67 - 66, wide, 132, 32);
+  g.fill();
+  g.fillStyle = INK;
+  g.fillText('Scegli la puntata', x, h * 0.67 + 4);
 }
 
-/** Lavagna tattica: campo dall'alto, 4-3-3 e frecce. Nessun nome né dato: è solo scenografia. */
+/** Lavagna tattica bianca: campo dall'alto, 4-3-3 e frecce. Nessun nome né dato: è solo scenografia. */
 function drawTactics(g, w, h) {
   const [x, y, pw, ph] = [24, 24, w - 48, h - 48];
-  g.fillStyle = '#26904a';
+  g.fillStyle = '#ffffff';
   g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 8; i++) {
-    g.fillStyle = i % 2 ? '#2fa251' : '#26904a';
-    g.fillRect(x, y + (i * ph) / 8, pw, ph / 8 + 1);
-  }
-  g.strokeStyle = '#ffffff';
-  g.lineWidth = 6;
+  g.strokeStyle = '#8fbdea';
+  g.lineWidth = 7;
   g.strokeRect(x, y, pw, ph);
   g.strokeRect(x + pw * 0.22, y, pw * 0.56, ph * 0.16);
   g.strokeRect(x + pw * 0.22, y + ph * 0.84, pw * 0.56, ph * 0.16);
@@ -357,8 +340,9 @@ function drawTactics(g, w, h) {
   g.arc(x + pw / 2, y + ph / 2, 70, 0, Math.PI * 2);
   g.stroke();
   const at = (u, v) => [x + u * pw, y + v * ph];
-  g.strokeStyle = '#ffd84a';
-  g.lineWidth = 9;
+  g.strokeStyle = '#cf341a';
+  g.lineWidth = 11;
+  g.lineCap = 'round';
   for (const [a, b] of [[at(0.18, 0.27), at(0.36, 0.1)], [at(0.82, 0.27), at(0.64, 0.1)], [at(0.5, 0.52), at(0.5, 0.33)]]) {
     const dir = Math.atan2(b[1] - a[1], b[0] - a[0]);
     g.beginPath();
@@ -372,12 +356,9 @@ function drawTactics(g, w, h) {
   }
   for (const [u, v] of [[0.5, 0.93], [0.14, 0.72], [0.38, 0.76], [0.62, 0.76], [0.86, 0.72], [0.24, 0.52], [0.5, 0.57], [0.76, 0.52], [0.18, 0.29], [0.5, 0.25], [0.82, 0.29]]) {
     g.beginPath();
-    g.arc(...at(u, v), 22, 0, Math.PI * 2);
-    g.fillStyle = '#14265c';
+    g.arc(...at(u, v), 25, 0, Math.PI * 2);
+    g.fillStyle = INK;
     g.fill();
-    g.strokeStyle = '#ffffff';
-    g.lineWidth = 5;
-    g.stroke();
   }
 }
 
@@ -385,7 +366,7 @@ function drawTactics(g, w, h) {
 const rug = () => canvasTexture(1024, 1024, (g, w) => {
   const c = w / 2;
   for (let i = 0; i < 10; i++) {
-    g.fillStyle = i % 2 ? '#3aa75d' : '#329a54';
+    g.fillStyle = i % 2 ? '#2a9d5f' : '#239155';
     g.fillRect((i * w) / 10, 0, w / 10 + 1, w);
   }
   g.strokeStyle = '#f6fff8';
@@ -436,16 +417,15 @@ const wallTexture = () => canvasTexture(2048, 1024, (g, w, h) => {
 /** Costruisce lo studio: posti degli ospiti, posto del presentatore, setScreen(title, subtitle) o setScreen() per il tasto play, setLive(texture), spots = centri degli oggetti cliccabili. */
 export function buildStudio(scene, { christmas = false } = {}) {
   const room = new THREE.Group();
-  const gold = std(GOLD, 0.3, 0.7);
-  const wood = std(WOOD, 0.6);
-  const navy = std(NAVY, 0.5);
+  const white = std(LACQUER, 0.5);
+  const ink = std(NIGHT, 0.5);
 
   mesh(room, new THREE.PlaneGeometry(44, 30), new THREE.MeshStandardMaterial({ map: parquet(), roughness: 0.85 }), { rot: [-Math.PI / 2, 0, 0], pos: [0, 0, 8] }).castShadow = false;
   mesh(room, new THREE.PlaneGeometry(44, 22), new THREE.MeshStandardMaterial({ map: wallTexture(), roughness: 0.9 }), { pos: [0, 11, WALL_Z] }).castShadow = false;
-  mesh(room, G.rbox(44, 0.3, 0.12, 0.03), wood, { pos: [0, 0.15, WALL_Z + 0.06] });
+  mesh(room, G.rbox(44, 0.3, 0.12, 0.03), white, { pos: [0, 0.15, WALL_Z + 0.06] });
 
-  // tappeto-campo con bordo dorato
-  mesh(room, G.cyl(4.3, 4.3, 0.04, 96), gold, { pos: [TABLE.x, 0.02, TABLE.z] }).castShadow = false;
+  // tappeto-campo con bordo bianco
+  mesh(room, G.cyl(4.3, 4.3, 0.04, 96), white, { pos: [TABLE.x, 0.02, TABLE.z] }).castShadow = false;
   mesh(room, G.cyl(4.2, 4.2, 0.08, 96), new THREE.MeshStandardMaterial({ map: rug(), roughness: 1 }), { pos: [TABLE.x, 0.04, TABLE.z] }).castShadow = false;
 
   // maxischermo
@@ -453,8 +433,8 @@ export function buildStudio(scene, { christmas = false } = {}) {
   screenCanvas.width = 2048;
   screenCanvas.height = 922;
   const backdrop = document.createElement('canvas');
-  backdrop.width = 512;
-  backdrop.height = 230;
+  backdrop.width = screenCanvas.width;
+  backdrop.height = screenCanvas.height;
   drawStadium(backdrop.getContext('2d'), backdrop.width, backdrop.height);
   const screenTex = new THREE.CanvasTexture(screenCanvas);
   screenTex.colorSpace = THREE.SRGBColorSpace;
@@ -465,9 +445,8 @@ export function buildStudio(scene, { christmas = false } = {}) {
     else drawPlay(...target);
     screenTex.needsUpdate = true;
   }
-  mesh(room, G.rbox(10.9, 5.4, 0.3, 0.12), wood, { pos: [0, 3.3, WALL_Z + 0.2] });
-  mesh(room, G.rbox(10.3, 4.8, 0.2, 0.08), gold, { pos: [0, 3.35, WALL_Z + 0.35] });
-  mesh(room, G.rbox(10.18, 4.68, 0.2, 0.08), std(NIGHT, 0.5), { pos: [0, 3.35, WALL_Z + 0.42] });
+  mesh(room, G.rbox(10.9, 5.4, 0.3, 0.12), white, { pos: [0, 3.3, WALL_Z + 0.2] });
+  mesh(room, G.rbox(10.3, 4.8, 0.2, 0.08), ink, { pos: [0, 3.35, WALL_Z + 0.42] });
   const screenMat = new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false });
   mesh(room, new THREE.PlaneGeometry(SCREEN.w, SCREEN.h), screenMat, { pos: [0, SCREEN.y, SCREEN.z], shadow: false });
   /** Collegamento in diretta: al posto della grafica, l'immagine di un'altra scena (null = torna la grafica). */
@@ -521,12 +500,12 @@ export function buildStudio(scene, { christmas = false } = {}) {
   const table = new THREE.Group();
   table.position.set(TABLE.x, 0.08, TABLE.z);
   room.add(table);
-  mesh(table, G.cyl(0.62, 0.72, 0.42, 48), navy, { pos: [0, 0.21, 0] });
-  mesh(table, G.cyl(1.17, 1.17, 0.05, 72), gold, { pos: [0, 0.445, 0] });
+  mesh(table, G.cyl(0.62, 0.72, 0.42, 48), ink, { pos: [0, 0.21, 0] });
+  mesh(table, G.cyl(1.17, 1.17, 0.05, 72), ink, { pos: [0, 0.445, 0] });
   mesh(table, G.cyl(1.14, 1.14, 0.09, 72), std(0xf7f6f2, 0.3), { pos: [0, 0.475, 0] });
-  mesh(table, G.torus(0.13, 0.03), gold, { pos: [0, 0.55, -0.1], rot: [Math.PI / 2, 0, 0] });
+  mesh(table, G.torus(0.13, 0.03), ink, { pos: [0, 0.55, -0.1], rot: [Math.PI / 2, 0, 0] });
   mesh(table, G.sphere(0.25), ballMat, { pos: [0, 0.77, -0.1], rot: [0.5, 0.4, 0] });
-  for (const [x, z, color] of [[-0.75, -0.25, 0x2c55c4], [0.4, -0.7, 0xffffff], [0.8, 0, GOLD]]) {
+  for (const [x, z, color] of [[-0.75, -0.25, 0xc93a20], [0.4, -0.7, 0xffffff], [0.8, 0, GOLD]]) {
     mesh(table, G.cyl(0.1, 0.085, 0.2, 24), std(color, 0.4), { pos: [x, 0.62, z] });
     mesh(table, G.torus(0.055, 0.016), std(color, 0.4), { pos: [x + 0.12, 0.63, z] });
   }
@@ -552,7 +531,7 @@ export function buildStudio(scene, { christmas = false } = {}) {
 
   // il presentatore sta in piedi sulla sua pedana
   mesh(room, G.cyl(1.02, 1.02, 0.06, 72), flat(LED), { pos: [HOST.x, 0.03, HOST.z], shadow: false });
-  mesh(room, G.cyl(0.98, 0.98, 0.12, 72), navy, { pos: [HOST.x, 0.06, HOST.z] });
+  mesh(room, G.cyl(0.98, 0.98, 0.12, 72), ink, { pos: [HOST.x, 0.06, HOST.z] });
 
   // tutto l'arredo è fermo: una mesh per materiale
   mergeStatic(room, { deep: true });

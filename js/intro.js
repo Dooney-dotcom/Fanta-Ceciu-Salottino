@@ -7,7 +7,7 @@ import { createLogo, LOGO_BEATS } from './logo.js';
 const LOGO = BAR * (SEATS.length + 2); // il logo comincia a comporsi
 const FINAL = LOGO + BEAT * LOGO_BEATS; // è completo, si torna in studio
 const END = BAR * BARS - BEAT * 0.5;
-const COLORS = ['#ffcf5c', '#ffffff', '#3a6fd8', '#38ad5c', '#e2574c'];
+const COLORS = ['#ffc933', '#ffffff', '#2f80d0', '#1f8a50', '#cf341a'];
 
 const el = (className, text = '') => Object.assign(document.createElement('div'), { className, textContent: text });
 const clamp = (x) => Math.min(1, Math.max(0, x));

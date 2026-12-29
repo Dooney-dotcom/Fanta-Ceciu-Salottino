@@ -7,10 +7,22 @@ const el = (tag, props = {}, ...children) => {
   return node;
 };
 
+/** Icona di asset/icons.svg. */
+const icon = (name) => {
+  const box = document.createElement('template');
+  box.innerHTML = `<svg class="icon" aria-hidden="true"><use href="asset/icons.svg#${name}"/></svg>`;
+  return box.content.firstChild;
+};
+
 const COLUMNS = [['punti', 'Pt', 'Punti'], ['giocate', 'G', 'Giocate'], ['V', 'V', 'Vinte'], ['N', 'N', 'Pareggiate'], ['P', 'P', 'Perse'],
   ['gf', 'GF', 'Gol fatti'], ['gs', 'GS', 'Gol subiti'], ['fantapunti', 'FP', 'Fantapunti']];
 
 const ROLES = [['P', 'Portieri'], ['D', 'Difensori'], ['C', 'Centrocampisti'], ['A', 'Attaccanti']];
+const roleTitle = (role, textContent) => {
+  const h = el('h4', { textContent });
+  h.dataset.role = role;
+  return h;
+};
 const num = (x) => x.toLocaleString('it-IT');
 
 /** Schermate che si aprono dagli oggetti del salotto, tutte nello stesso <dialog>: puntate, top e flop, classifica, pronostici, squadre, regolamento, albo d'oro, edizioni della Gazzetta, allenatore del mese. */
@@ -35,7 +47,7 @@ export function createPanels(root) {
 
   function episodes(files, onPick, wanted) {
     const buttons = files.map((file) => {
-      const b = el('button', { type: 'button', className: 'panel-episode', textContent: episodeLabel(file) });
+      const b = el('button', { type: 'button', className: 'panel-episode' }, icon('play'), episodeLabel(file));
       b.addEventListener('click', () => { root.close(); onPick(file); });
       return b;
     });
@@ -97,12 +109,20 @@ export function createPanels(root) {
     show(0);
   }
 
+  /** Il pronostico come sulla schedina: le tre caselle, con quella giocata piena ("1X" ne riempie due). */
+  const schedina = (segno) => {
+    const box = el('span', { className: 'schedina' }, ...['1', 'X', '2'].map((s) => el('b', { textContent: s, className: segno.toUpperCase().includes(s) ? 'on' : '' })));
+    box.setAttribute('role', 'img');
+    box.setAttribute('aria-label', `Segno ${segno}`);
+    return box;
+  };
+
   /** partite: [{ casa, trasferta, precedenti: [{ giornata, casa, trasferta, risultato }], pronostico: { segno, testo } }] */
   const matches = (partite) => partite.map(({ casa, trasferta, precedenti, pronostico }) => el('article', { className: 'panel-match' },
       el('h3', {}, el('span', { textContent: casa }), el('i', { textContent: 'vs' }), el('span', { textContent: trasferta })),
       ...(precedenti.length ? precedenti.map((p) => el('p', { textContent: `Giornata ${p.giornata}: ${p.casa} – ${p.trasferta} ${p.risultato}` }))
         : [el('p', { textContent: 'Nessun precedente in questa stagione' })]),
-      ...(pronostico ? [el('p', { className: 'panel-tip' }, el('b', { textContent: pronostico.segno }), pronostico.testo)] : [])));
+      ...(pronostico ? [el('p', { className: 'panel-tip' }, schedina(String(pronostico.segno)), pronostico.testo)] : [])));
 
   /** I consigli di chi fa i pronostici: who = personaggio, says = cosa dice, prossima = { giornata, partite }, leoni = grafica con gli undici consigliati. */
   function oracle({ who, says, prossima, leoni }) {
@@ -149,14 +169,14 @@ export function createPanels(root) {
         .map(([textContent, title]) => el('th', { scope: 'col', title, textContent })));
       const rows = risultati.map((r) => {
         const row = el('tr', {}, el('td', { textContent: r.giornata }), el('th', { scope: 'row', textContent: r.avversario }, el('small', { textContent: r.casa ? 'in casa' : 'in trasferta' })),
-          el('td', { textContent: `${r.gf}-${r.gs}` }), el('td', { textContent: num(r.fantapunti) }), el('td', { textContent: `${r.posizione}°` }));
+          el('td', {}, el('b', { textContent: `${r.gf}-${r.gs}` })), el('td', { textContent: num(r.fantapunti) }), el('td', { textContent: `${r.posizione}°` }));
         row.dataset.esito = r.gf > r.gs ? 'V' : r.gf < r.gs ? 'P' : 'N';
         return row;
       });
       const spent = rosa.reduce((sum, g) => sum + g.costo, 0);
       card.replaceChildren(
         el('h3', { textContent: 'Rosa' }), el('p', { textContent: `${num(spent)} crediti spesi, ${num(crediti)} rimasti` }),
-        ...ROLES.map(([role, title]) => el('section', { className: 'panel-role' }, el('h4', { textContent: title }),
+        ...ROLES.map(([role, title]) => el('section', { className: 'panel-role' }, roleTitle(role, title),
           el('ul', {}, ...rosa.filter((g) => g.ruolo === role).sort((a, b) => b.costo - a.costo).map((g) => el('li', {}, `${g.nome} `, el('small', { textContent: g.squadra }), el('b', { textContent: g.costo })))))),
         el('h3', { textContent: 'Risultati' }), el('table', {}, el('thead', {}, head), el('tbody', {}, ...rows)),
       );

@@ -236,7 +236,7 @@ export function buildNewsroom(scene, { testata, edizioni, premi = [] }) {
     g.fillRect(0, 0, w, h);
     g.fillStyle = '#ffffff';
     g.textBaseline = 'middle';
-    g.font = heading(54);
+    g.font = heading(44);
     g.fillText(news, 0, h / 2 + 2, w); // sempre un giro intero, senza stacco
   }, { repeat: [0.42, 1] });
   plate(room, tape, 12.7, 0.53, [0, 6.75, WALL_Z + 0.13]);

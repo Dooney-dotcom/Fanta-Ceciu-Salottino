@@ -1,34 +1,29 @@
-/* Solo quello che la sede ha di diverso dal salottino (style.css): acciaio e bianco freddo al posto di blu e oro */
-.sede { --gold: #b9c3ce; --night: #0d1014; --navy: #20262d; --panel: linear-gradient(180deg, #252c34, #0d1014); background: #0d1014; }
-.sede .pill { background: rgba(13, 16, 20, .9); border-color: rgba(185, 195, 206, .5); }
-.sede :is(.tag, .lounge-nav button) { background: #e6ebf0; box-shadow: none; border-radius: 2px; }
-.sede .lounge-nav button:hover { background: #fff; }
-.sede .dialog, .sede #panel { border-color: #b9c3ce; border-radius: 2px; }
-.sede #panel { background: #14181d; }
-.sede .panel-head { background: #dfe5ea; }
-
+/* Solo quello che la sede ha di diverso dal salottino (style.css): bianco freddo, acciaio e nero, angoli vivi */
+.sede { --ink: #14181d; --soft: #4d5762; --paper: #f7f9fb; --mist: #e6ebf0; --line: #cbd3db; --accent: #14181d; --on-accent: #fff; --ring: #1463c8; --backdrop: rgba(8, 11, 15, .6); background: #0d1014; }
+.sede :is(.pill, .lounge-nav, .lounge-nav button, .tag, .dialog, .dialog-name, #panel, .panel-close) { border-radius: 4px; }
+.sede .tag { color: var(--ink); background: var(--paper); }
 .sede a.pill { margin-left: 0; }
-.sede .dialog { bottom: 70px; }
 
 /* il librone: due pagine, una sola sugli schermi stretti */
-[data-kind="rules"] .panel-body { padding: 0; background: #f0efea; color: #1a1d21; }
-.panel-pages { padding: 24px 34px 30px; columns: 2; column-gap: 56px; column-rule: 1px solid #c4c3bc; }
-.panel-pages section { break-inside: avoid; margin-bottom: 22px; }
-.panel-pages h3 { margin: 0 0 8px; padding-bottom: 4px; border-bottom: 2px solid #1a1d21; font: italic 800 24px/1.15 var(--title); }
-.panel-pages ol { margin: 0; padding-left: 1.9em; }
-.panel-pages li { margin-bottom: 8px; font-size: 16px; line-height: 1.45; }
+.panel-pages { padding: 8px 8px 12px; columns: 2; column-gap: 56px; column-rule: 1px solid var(--line); }
+.panel-pages section { break-inside: avoid; margin-bottom: 28px; }
+.panel-pages h3 { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 2px solid var(--ink); font-size: 22px; font-weight: 800; font-stretch: 108%; line-height: 1.2; letter-spacing: -.02em; }
+.panel-pages ol { margin: 0; padding-left: 2em; }
+.panel-pages li { margin-bottom: 10px; padding-left: 4px; font-size: 16px; line-height: 1.5; text-wrap: pretty; }
 .panel-pages li::marker { font-weight: 800; font-variant-numeric: tabular-nums; }
 
-#panel[data-kind="honours"] { max-width: 500px; }
+#panel[data-kind="honours"] { max-width: 520px; }
 @media (min-width: 1000px) { #panel[data-kind="honours"] { margin-right: 28px; } } /* a sinistra restano in vista i podi: vedi trophiesAside in hq.js */
-[data-kind="honours"] .panel-match { flex: none; border-radius: 2px; background: #20262d; }
-[data-kind="honours"] .panel-match h3 { display: block; }
-[data-kind="honours"] .panel-match p { text-align: left; color: #c3ccd6; }
-[data-kind="honours"] ol { margin: 6px 0 8px; padding: 0; list-style: none; counter-reset: posto; }
-[data-kind="honours"] li { counter-increment: posto; display: flex; align-items: center; gap: 10px; padding: 3px 0; font-size: 18px; }
-[data-kind="honours"] li::before { content: counter(posto); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #14181d; background: #f2c14e; font: italic 800 18px/1 var(--title); }
-[data-kind="honours"] li:nth-child(2)::before { background: #c9d2da; }
-[data-kind="honours"] li:nth-child(3)::before { background: #cd8646; }
-[data-kind="honours"] li small { color: #c3ccd6; }
+[data-kind="honours"] .panel-body { gap: 0; }
+[data-kind="honours"] .panel-match { flex: none; }
+[data-kind="honours"] .panel-match:first-child { padding-top: 0; }
+[data-kind="honours"] .panel-match h3 { display: block; font-size: 21px; }
+[data-kind="honours"] .panel-match p { text-align: left; }
+[data-kind="honours"] ol { margin: 10px 0 12px; padding: 0; list-style: none; counter-reset: posto; }
+[data-kind="honours"] li { counter-increment: posto; display: flex; align-items: center; gap: 12px; padding: 5px 0; font-size: 18px; font-weight: 650; }
+[data-kind="honours"] li::before { content: counter(posto); width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #14181d; background: #ffc933; font-weight: 850; }
+[data-kind="honours"] li:nth-child(2)::before { background: #c3ced9; }
+[data-kind="honours"] li:nth-child(3)::before { background: #dd9a5b; }
+[data-kind="honours"] li small { font-size: 15px; font-weight: 500; color: var(--soft); }
 
-@media (max-width: 600px) { .panel-pages { columns: 1; padding: 18px 18px 22px; } }
+@media (max-width: 600px) { .panel-pages { columns: 1; padding: 4px 0; } }

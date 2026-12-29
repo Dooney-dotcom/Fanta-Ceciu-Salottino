@@ -3,9 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1014">
   <title>La Sede</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/sede.css">
+  <link rel="preload" as="font" type="font/woff2" href="asset/fonts/archivo.woff2" crossorigin>
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
   <script type="importmap">
     {
@@ -18,7 +20,7 @@
 </head>
 <body class="lounge sede">
   <header class="toolbar">
-    <a class="pill" href="salottino.html">◀ Salottino</a>
+    <a class="pill" href="salottino.html"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#back"/></svg>Salottino</a>
     <p id="notice" class="pill" role="status" hidden></p>
   </header>
 
@@ -35,13 +37,13 @@
 
   <!-- le stesse cose che si cliccano in scena; room.js aggiunge i personaggi, per la tastiera -->
   <nav class="lounge-nav" aria-label="Sede">
-    <button type="button" data-spot="book" hidden>Regolamento</button>
-    <button type="button" data-spot="trophies" hidden>Albo d'oro</button>
+    <button type="button" data-spot="book" hidden class="main"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#book"/></svg>Regolamento</button>
+    <button type="button" data-spot="trophies" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#cup"/></svg>Albo d'oro</button>
   </nav>
 
   <dialog id="panel" aria-labelledby="panel-title">
     <div class="panel-box">
-      <header class="panel-head"><h2 id="panel-title"></h2><button type="button" class="panel-close" aria-label="Chiudi">✕</button></header>
+      <header class="panel-head"><h2 id="panel-title"></h2><button type="button" class="panel-close" aria-label="Chiudi"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#close"/></svg></button></header>
       <div class="panel-body"></div>
     </div>
   </dialog>

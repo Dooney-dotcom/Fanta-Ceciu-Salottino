@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-export const FONT = '"Barlow Condensed", "Arial Narrow", system-ui, sans-serif';
+export const FONT = '"Archivo Scena", "Arial Narrow", system-ui, sans-serif';
 
 const cache = new Map();
 const cached = (key, make) => cache.get(key) ?? cache.set(key, make()).get(key);

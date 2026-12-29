@@ -1,36 +1,29 @@
-/* Solo quello che la Gazzetta ha di diverso dal salottino (style.css): carta rosa, nero e rosso */
-.gazzetta { --gold: #d7102f; --night: #1d1a18; --navy: #2c2725; --panel: linear-gradient(180deg, #2c2725, #1d1a18); background: #1d1a18; }
-.gazzetta .pill { background: rgba(29, 26, 24, .92); border-color: rgba(246, 198, 208, .55); }
-.gazzetta :is(.tag, .lounge-nav button) { color: #fff; background: #c40e2a; box-shadow: none; border-radius: 2px; }
-.gazzetta .lounge-nav button:hover { background: #a30b22; }
-.gazzetta .dialog, .gazzetta #panel { border-radius: 2px; }
-.gazzetta .dialog-name { border-left-color: #f6c6d0; }
-.gazzetta #panel { background: #f6c6d0; }
-.gazzetta .panel-head { color: #fff; background: #1d1a18; border-bottom: 4px solid #d7102f; }
-.gazzetta .panel-close { color: #fff; }
-.gazzetta .pill span { color: #f6c6d0; }
-.gazzetta .pill select { background-color: #a30b22; }
-.gazzetta #panel .panel-close:focus-visible { outline-color: #fff; }
-
+/* Solo quello che la Gazzetta ha di diverso dal salottino (style.css): carta rosa, nero e rosso, angoli vivi */
+.gazzetta { --ink: #1d1a18; --soft: #64494f; --paper: #fdeaee; --mist: #f8d6dd; --line: #e6b3be; --accent: #c40e2a; --on-accent: #fff; --tomato: #c40e2a; --ring: #1d1a18; --backdrop: rgba(29, 20, 22, .6); background: #f3c3ce; }
+.gazzetta :is(.pill, .lounge-nav, .lounge-nav button, .tag, .dialog, .dialog-name, #panel, .panel-close, .panel-match button) { border-radius: 3px; }
 .gazzetta a.pill { margin-left: 0; }
-.gazzetta .dialog { bottom: 70px; }
+/* la testata: filo nero sotto il titolo, come in prima pagina */
+.gazzetta .panel-head { margin: 0 24px 14px; padding: 16px 0 10px; border-bottom: 3px solid var(--ink); }
+.gazzetta .panel-head h2 { font-weight: 900; font-stretch: 100%; text-transform: uppercase; }
 
 /* il giornale: le pagine una sotto l'altra */
-#panel[data-kind="editions"] { width: min(1040px, calc(100% - 20px)); }
+#panel[data-kind="editions"] { width: min(1080px, calc(100% - 20px)); }
 [data-kind="editions"] .panel-box { height: calc(100dvh - 24px); }
-[data-kind="editions"] .panel-title { flex: 1 1 260px; margin: 0; color: #1d1a18; font: italic 800 22px/1.15 var(--title); }
-[data-kind="editions"] .panel-empty { color: #1d1a18; }
-.panel-paper { display: grid; gap: 10px; align-content: start; }
-.panel-paper img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #ecb3bf; }
+[data-kind="editions"] .panel-title { flex: 1 1 260px; margin: 0; font-size: 20px; font-weight: 700; line-height: 1.25; text-wrap: balance; }
+.panel-paper { display: grid; gap: 12px; align-content: start; }
+.panel-paper img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--mist); }
 
-/* allenatore del mese: l'oro della pagina del premio */
-#panel[data-kind="awards"] { max-width: 520px; }
+/* allenatore del mese */
+#panel[data-kind="awards"] { max-width: 540px; }
 @media (min-width: 1000px) { #panel[data-kind="awards"] { margin-right: 28px; } } /* a sinistra resta in vista la vetrina: vedi awardsAside in newsroom.js */
-[data-kind="awards"] .panel-match { flex: none; border: 0; border-left: 6px solid #1d1a18; border-radius: 2px; color: #1d1a18; background: linear-gradient(110deg, #ffe680, #efb90f); }
-[data-kind="awards"] .panel-match h3 { display: block; text-transform: uppercase; }
-[data-kind="awards"] .panel-match p { text-align: left; font-size: 16px; line-height: 1.45; color: #1d1a18; }
-[data-kind="awards"] .panel-match .panel-winner { margin-bottom: 6px; font: italic 800 27px/1.15 var(--title); color: #6b1010; }
-.panel-winner small { display: block; font: 500 15px/1.4 var(--font); color: #1d1a18; }
-[data-kind="awards"] .panel-match button { margin-top: 10px; padding: 8px 14px 9px; border: 0; border-radius: 2px; color: #fff; background: #1d1a18; font: italic 800 18px/1.2 var(--title); cursor: pointer; }
-[data-kind="awards"] .panel-match button:hover { background: #a30b22; }
-#panel[data-kind="awards"] .panel-match button:focus-visible { outline-color: #1d1a18; }
+[data-kind="awards"] .panel-body { gap: 0; }
+[data-kind="awards"] .panel-match { flex: none; }
+[data-kind="awards"] .panel-match:first-child { padding-top: 0; }
+[data-kind="awards"] .panel-match h3 { display: block; margin: 0; font-size: 16px; font-weight: 650; color: var(--accent); }
+[data-kind="awards"] .panel-match p { text-align: left; font-size: 16px; line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+[data-kind="awards"] .panel-match .panel-winner { margin-bottom: 8px; font-size: 27px; font-weight: 850; font-stretch: 108%; line-height: 1.15; letter-spacing: -.025em; }
+.panel-winner small { display: block; margin-top: 3px; font-size: 15px; font-weight: 550; font-stretch: 100%; letter-spacing: 0; color: var(--soft); }
+[data-kind="awards"] .panel-match button { min-height: 44px; margin-top: 12px; padding: 8px 16px; border: 0; color: #fff; background: var(--ink); font-size: 15px; font-weight: 700; cursor: pointer; }
+[data-kind="awards"] .panel-match button:hover { background: var(--accent); }
+
+@media (max-width: 600px) { .gazzetta .panel-head { margin: 0 16px 12px; } }

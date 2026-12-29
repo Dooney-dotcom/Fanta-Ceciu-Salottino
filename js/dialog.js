@@ -47,7 +47,7 @@ export function createDialog(root) {
     const who = item.who ?? (item.speaker && CAST[item.speaker]); // who: { name, color, portrait } di chi non è nel cast
     nameTag.hidden = isSection;
     nameTag.textContent = who ? who.name : item.name ?? '';
-    nameTag.style.setProperty('--who', who ? who.color : '#6b6f80');
+    nameTag.style.setProperty('--who', who ? who.color : '#56607a');
 
     portrait.hidden = !who?.portrait;
     if (who?.portrait) portrait.src = who.portrait;

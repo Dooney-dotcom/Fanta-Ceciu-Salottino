@@ -23,9 +23,9 @@ const KICK_REST = 1; // quanto resta dov'è finito prima di tornare sul dischett
 
 /** Spalti pieni: texture piccola, quindi morbida da lontano e senza sfarfallio. */
 const crowd = () => canvasTexture(512, 64, (g, w, h) => {
-  g.fillStyle = '#152a66';
+  g.fillStyle = '#1f4585';
   g.fillRect(0, 0, w, h);
-  const tones = ['#4668b8', '#2f4d9c', '#9a8656', '#3a5aab', '#243f88', '#6d8bd0'];
+  const tones = ['#3567b4', '#2a5ba8', '#5b8fd6', '#2f62ae', '#264f96', '#3a6fbf'];
   for (let y = 0; y < h / 5; y++) for (let x = 0; x < w / 5; x++) {
     g.fillStyle = tones[(x * 13 + y * 29 + ((x * y) % 7)) % tones.length];
     g.fillRect(x * 5 + (y % 2) * 2, y * 5, 3.4, 3.4);
@@ -34,7 +34,7 @@ const crowd = () => canvasTexture(512, 64, (g, w, h) => {
 
 const grass = () => canvasTexture(64, 1024, (g, w, h) => {
   for (let i = 0; i < 12; i++) {
-    g.fillStyle = i % 2 ? '#2c8f4c' : '#268143';
+    g.fillStyle = i % 2 ? '#249a5b' : '#1f8a50';
     g.fillRect(0, (i * h) / 12, w, h / 12 + 1);
   }
 });
@@ -42,12 +42,12 @@ const grass = () => canvasTexture(64, 1024, (g, w, h) => {
 /** Cartelloni: una scritta sola, spostata a destra della porta per non finire dietro la rete. */
 const boards = () => {
   const tex = canvasTexture(2048, 74, (g, w, h) => {
-    g.fillStyle = '#14265c';
+    g.fillStyle = '#0f1b3d';
     g.fillRect(0, 0, w, h);
     g.font = heading(52);
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.fillStyle = '#ffcf5c';
+    g.fillStyle = '#ffffff';
     g.fillText('IL SALOTTINO DEL FANTA CECIU', w / 2, h / 2 + 3);
   }, { repeat: [2, 1] });
   tex.offset.x = 0.36;
@@ -94,7 +94,7 @@ function buildStadium(scene) {
   const stand = (r, y, h) => mesh(set, new THREE.CylinderGeometry(r + h * 0.5, r, h, 64, 1, true, Math.PI * 0.55, Math.PI * 0.9), crowdMat, { pos: [0, y + h / 2, 6], shadow: false });
   stand(25, 1.2, 4.2);
   stand(28.5, 6.2, 4.6);
-  mesh(set, new THREE.CylinderGeometry(28, 28, 0.9, 64, 1, true, Math.PI * 0.55, Math.PI * 0.9), new THREE.MeshBasicMaterial({ color: 0x1d3a8c, side: THREE.BackSide }), { pos: [0, 5.8, 6], shadow: false });
+  mesh(set, new THREE.CylinderGeometry(28, 28, 0.9, 64, 1, true, Math.PI * 0.55, Math.PI * 0.9), new THREE.MeshBasicMaterial({ color: 0xf3f1ec, side: THREE.BackSide }), { pos: [0, 5.8, 6], shadow: false });
 
   // fari
   const glowMat = new THREE.SpriteMaterial({ map: glow(), blending: THREE.AdditiveBlending, depthWrite: false });
@@ -118,7 +118,7 @@ function buildStadium(scene) {
 export function buildPitchside() {
   let onAir = 'reporter'; // chi fa l'intervista: reporter o duo
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x10245e);
+  scene.background = new THREE.Color(0x16305f);
   buildStadium(scene);
 
   const people = Object.entries(PITCHSIDE).map(([role, id]) => {

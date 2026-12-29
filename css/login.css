@@ -1,89 +1,53 @@
-:root {
-  --font: "Arial Rounded MT Bold", "Nunito", "Trebuchet MS", system-ui, sans-serif;
-  --ink: #3a3548;
-  --line: #4b4560;
-  --paper: #fffdf8;
-  --night: #0a0d1a;
-}
+@font-face { font-family: "Archivo"; font-weight: 400 900; font-stretch: 62% 125%; src: url("../asset/fonts/archivo.woff2") format("woff2"); font-display: swap; }
+
+:root { --ink: #0f1b3d; --soft: #4b5877; --line: #8492ad; --azure: #2f80d0; --sun: #ffc933; --ring: #1463c8; }
 
 * { box-sizing: border-box; }
+::selection { background: var(--sun); color: var(--ink); }
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
-  padding: 24px 16px;
-  font-family: var(--font);
-  color: var(--ink);
-  /* neutro apposta: non deve dipendere dall'ambientazione del salotto */
-  background: var(--night) radial-gradient(ellipse at 50% 35%, #151b33, transparent 70%) no-repeat fixed;
-  -webkit-font-smoothing: antialiased;
+body { margin: 0; font: 500 16px/1.45 "Archivo", system-ui, sans-serif; color: var(--ink); background: #fff; -webkit-font-smoothing: antialiased; }
+
+/* metà campo azzurro con il logo, metà modulo; sul telefono una sopra l'altra */
+main { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: 1.35fr 1fr; }
+
+h1 {
+  margin: 0; display: grid; place-items: center; padding: 32px; line-height: 0;
+  /* cerchi di centrocampo */
+  background: radial-gradient(circle at 50% 50%, #69b1ee 0 26vmin, #4b9ae2 26.1vmin 41vmin, #3a8ad8 41.1vmin 57vmin, var(--azure) 57.1vmin);
 }
+h1 img { width: min(680px, 100%); height: auto; }
 
-main {
-  width: 100%;
-  display: grid;
-  justify-items: center;
-  gap: clamp(16px, 3vh, 32px);
-}
-
-h1 { width: 100%; margin: 0; line-height: 0; text-align: center; }
-h1 img { width: min(640px, 100%, 78vh); height: auto; }
-
-form {
-  width: min(380px, 100%);
-  padding: 26px 28px 22px;
-  background: var(--paper);
-  border: 3px solid var(--line);
-  border-radius: 22px;
-  box-shadow: 0 10px 0 rgba(4, 8, 20, .5);
-}
-/* occupa già il suo posto, così il logo non salta quando compare */
+form { align-self: center; justify-self: center; width: min(420px, 100%); padding: 32px; }
+/* occupa già il suo posto, così la pagina non salta quando compare */
 form[hidden] { display: block; visibility: hidden; }
 
-label { display: block; margin-bottom: 14px; font-size: 15px; }
+label { display: block; margin-bottom: 18px; font-weight: 650; }
 input {
-  display: block;
-  width: 100%;
-  margin-top: 5px;
-  padding: 10px 14px;
-  font: inherit;
-  font-size: 16px;
-  color: var(--ink);
-  background: #fff;
-  border: 2px solid var(--line);
-  border-radius: 12px;
+  display: block; width: 100%; min-height: 52px; margin-top: 7px; padding: 10px 16px; font: inherit; font-size: 17px; color: var(--ink); caret-color: var(--ring);
+  background: #fff; border: 1.5px solid var(--line); border-radius: 12px; transition: border-color .15s;
 }
+input:hover { border-color: var(--ink); }
 
-#login-error { min-height: 1.3em; margin: 0 0 10px; color: #b3261e; font-size: 14px; }
+#login-error { min-height: 1.45em; margin: 0 0 10px; color: #b42a13; font-weight: 600; }
 
-button {
-  width: 100%;
-  padding: 12px 18px;
-  font: inherit;
-  font-size: 17px;
-  color: var(--ink);
-  background: #ffd84a;
-  border: 2px solid var(--line);
-  border-radius: 999px;
-  box-shadow: 0 4px 0 var(--line);
-  cursor: pointer;
-  transition: transform .08s, box-shadow .08s;
-}
-button:hover { background: #ffe06e; }
-button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+button { width: 100%; min-height: 54px; padding: 12px 18px; font: inherit; font-size: 18px; font-weight: 750; color: var(--ink); background: var(--sun); border: 0; border-radius: 12px; cursor: pointer; transition: background .15s; }
+button:hover { background: #ffd75e; }
+button:active { background: #f2b918; }
 button:disabled { opacity: .6; cursor: wait; }
 
-.demo { margin: 18px 0 0; text-align: center; font-size: 14px; }
-a { color: #1f3f86; text-underline-offset: 3px; }
+.demo { margin: 22px 0 0; text-align: center; color: var(--soft); }
+a { color: var(--ink); font-weight: 650; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: var(--sun); }
 
-:focus-visible { outline: 3px solid #1f3f86; outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
 
-/* telefono in orizzontale: logo e modulo affiancati */
-@media (max-height: 560px) and (min-width: 640px) {
-  main { grid-template-columns: 1fr auto; align-items: center; max-width: 960px; }
-  form { width: 320px; padding: 18px 24px 16px; }
-  .demo { margin-top: 14px; }
+@media (max-width: 760px) and (orientation: portrait) {
+  main { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+  h1 { padding: 24px 20px; }
+  form { padding: 28px 24px 32px; }
+}
+@media (max-height: 560px) {
+  form { padding-block: 14px; }
+  label { margin-bottom: 8px; }
+  input, button { min-height: 44px; }
+  .demo { margin-top: 10px; }
 }

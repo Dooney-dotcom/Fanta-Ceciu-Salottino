@@ -12,7 +12,7 @@ import { signedClient, logout } from './auth.js';
 
 const $ = (s) => document.querySelector(s);
 // le scritte sugli schermi si disegnano su canvas: il font deve essere già pronto
-await document.fonts.load('italic 800 20px "Barlow Condensed"').catch(console.error);
+await document.fonts.load('800 20px "Archivo Scena"').catch(console.error);
 
 const mode = document.body.classList; // lounge = salotto a riposo, talking = a riposo e un personaggio sta parlando
 const dialog = createDialog(document.body);

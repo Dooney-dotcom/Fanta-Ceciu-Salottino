@@ -23,7 +23,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
  */
 async function enter({ key, closed, background, sun, light, build, people, objects }) {
   const db = await signedClient().catch((err) => { console.error(err); return null; }); // Supabase non raggiungibile: si vede la demo
-  const [studio] = await Promise.all([loadStudio(db), document.fonts.load('italic 800 20px "Barlow Condensed"').catch(console.error)]);
+  const [studio] = await Promise.all([loadStudio(db), document.fonts.load('800 20px "Archivo Scena"').catch(console.error)]);
   const data = studio?.[key];
   if (!data) throw new Error(closed);
 

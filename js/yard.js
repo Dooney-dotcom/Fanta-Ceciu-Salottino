@@ -16,7 +16,7 @@ const CONCRETE = 0xb4b2ab;
 const STEEL = 0x8b929a;
 const YELLOW = 0xffc62e;
 
-const sign = (w, h, text, { bg = '#14265c', fg = '#ffcf5c', size = h * 0.62 } = {}) => canvasTexture(w, h, (g) => {
+const sign = (w, h, text, { bg = '#0f1b3d', fg = '#ffffff', size = h * 0.62 } = {}) => canvasTexture(w, h, (g) => {
   g.fillStyle = bg;
   g.fillRect(0, 0, w, h);
   g.strokeStyle = fg;
@@ -32,7 +32,7 @@ const plate = (parent, tex, w, h, pos) => mesh(parent, new THREE.PlaneGeometry(w
 
 /** Terra battuta con chiazze, sassi e segni di gomme. */
 const dirt = () => canvasTexture(1024, 1024, (g, w, h) => {
-  g.fillStyle = '#c79a66';
+  g.fillStyle = '#c4a57e';
   g.fillRect(0, 0, w, h);
   const rnd = (i) => ((Math.sin(i * 127.1) * 43758.5453) % 1 + 1) % 1;
   for (let i = 0; i < 60; i++) {
@@ -42,7 +42,7 @@ const dirt = () => canvasTexture(1024, 1024, (g, w, h) => {
     g.fill();
   }
   for (let i = 0; i < 220; i++) {
-    g.fillStyle = i % 3 ? '#a97d50' : '#dcc09a';
+    g.fillStyle = i % 3 ? '#a98a63' : '#d9c4a4';
     g.fillRect(rnd(i + 300) * w, rnd(i + 700) * h, 4, 3);
   }
   g.strokeStyle = 'rgba(120,82,48,.3)';
@@ -58,7 +58,7 @@ const dirt = () => canvasTexture(1024, 1024, (g, w, h) => {
 
 const turf = () => canvasTexture(512, 512, (g, w, h) => {
   for (let i = 0; i < 8; i++) {
-    g.fillStyle = i % 2 ? '#3aa75d' : '#329a54';
+    g.fillStyle = i % 2 ? '#2a9d5f' : '#239155';
     g.fillRect(0, (i * h) / 8, w, h / 8 + 1);
   }
   g.strokeStyle = '#f6fff8';
@@ -418,13 +418,13 @@ function buildHall(trophies, blocks) {
   const hall = new THREE.Group();
   hall.position.x = HALL_X;
   const gold = std(0xd9ab45, 0.3, 0.7);
-  const wood = std(0x7a4e33, 0.6);
-  mesh(hall, new THREE.PlaneGeometry(40, 30), std(0x3a2a22, 0.9), { rot: [-Math.PI / 2, 0, 0], pos: [0, -0.02, 0] }).castShadow = false;
-  mesh(hall, new THREE.PlaneGeometry(17.4, 9.4), std(0xa87650, 0.7), { rot: [-Math.PI / 2, 0, 0], pos: [0, 0, 0.6] }).castShadow = false;
-  mesh(hall, G.rbox(3, 0.03, 9, 0.01), std(0xa3252f, 1), { pos: [0, 0.01, 0.6] });
-  mesh(hall, G.rbox(17, 0.03, 1.8, 0.01), std(0xa3252f, 1), { pos: [0, 0.01, -1.3] });
-  mesh(hall, G.rbox(17.6, 7, 0.3, 0.03), std(0x1b3274, 0.9), { pos: [0, 3.5, -4.3] });
-  for (const s of [-1, 1]) mesh(hall, G.rbox(0.3, 7, 9.4, 0.03), std(0x1b3274, 0.9), { pos: [s * 8.85, 3.5, 0.4] });
+  const wood = std(0xf3f1ec, 0.5);
+  mesh(hall, new THREE.PlaneGeometry(40, 30), std(0x0f1b3d, 0.9), { rot: [-Math.PI / 2, 0, 0], pos: [0, -0.02, 0] }).castShadow = false;
+  mesh(hall, new THREE.PlaneGeometry(17.4, 9.4), std(0xcdc5ba, 0.7), { rot: [-Math.PI / 2, 0, 0], pos: [0, 0, 0.6] }).castShadow = false;
+  mesh(hall, G.rbox(3, 0.03, 9, 0.01), std(0xc93a20, 1), { pos: [0, 0.01, 0.6] });
+  mesh(hall, G.rbox(17, 0.03, 1.8, 0.01), std(0xc93a20, 1), { pos: [0, 0.01, -1.3] });
+  mesh(hall, G.rbox(17.6, 7, 0.3, 0.03), std(0x2f80d0, 0.9), { pos: [0, 3.5, -4.3] });
+  for (const s of [-1, 1]) mesh(hall, G.rbox(0.3, 7, 9.4, 0.03), std(0x2f80d0, 0.9), { pos: [s * 8.85, 3.5, 0.4] });
   mesh(hall, G.rbox(17.4, 1.1, 0.1, 0.03), wood, { pos: [0, 0.55, -4.1] });
   mesh(hall, G.rbox(17.4, 0.08, 0.14, 0.02), gold, { pos: [0, 1.14, -4.08] });
   plate(hall, sign(1400, 170, 'SALA TROFEI'), 6, 0.73, [0, 3.75, -4.1]);
@@ -433,9 +433,9 @@ function buildHall(trophies, blocks) {
     const n = trophies.length;
     const x = n < 2 ? 0 : -6.8 + (13.6 * i) / (n - 1);
     const z = -3.1;
-    mesh(hall, G.rbox(1.3, 1, 0.9, 0.05), std(0x0c1638, 0.5), { pos: [x, 0.5, z] });
+    mesh(hall, G.rbox(1.3, 1, 0.9, 0.05), std(0x0f1b3d, 0.5), { pos: [x, 0.5, z] });
     mesh(hall, G.rbox(1.4, 0.1, 1, 0.03), gold, { pos: [x, 1.05, z] });
-    plate(hall, sign(420, 130, t.plaque, { bg: '#d9ab45', fg: '#0c1638' }), 1.1, 0.34, [x, 0.62, z + 0.46]);
+    plate(hall, sign(420, 130, t.plaque, { bg: '#ffc933', fg: '#0f1b3d' }), 1.1, 0.34, [x, 0.62, z + 0.46]);
     const color = { oro: 0xf2c14e, argento: 0xc9d2da, bronzo: 0xb87333 }[t.color] ?? 0xf2c14e;
     if (t.kind === 'coppa') trophy(hall, x, 1.1, z, 2.1, color);
     else if (t.kind === 'pallone') {

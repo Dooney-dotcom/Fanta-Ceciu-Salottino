@@ -56,13 +56,13 @@ export function addChristmas(scene, { x, z }, screen) {
 /** Freccia di legno "Vai a Bordo Campo". La posizione la decide chi la usa. */
 export function makePitchSign() {
   const g = new THREE.Group();
-  const wood = std(0x8a5a38, 0.85);
+  const wood = std(0xf3f1ec, 0.5);
   mesh(g, G.cyl(0.07, 0.09, 3.4, 16), wood, { pos: [0, 1.7, -0.06] });
   mesh(g, G.cyl(0.42, 0.48, 0.1, 32), std(0x2d9a50, 1), { pos: [0, 0.05, -0.06] });
   const s = new THREE.Shape();
   [[-1, -0.38], [0.72, -0.38], [1.15, 0], [0.72, 0.38], [-1, 0.38]].forEach(([x, y], i) => s[i ? 'lineTo' : 'moveTo'](x, y));
-  mesh(g, new THREE.ExtrudeGeometry(s, { depth: 0.08, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3 }), std(0x1f7a41, 0.7), { pos: [0, 2.95, 0] });
-  plate(g, label(512, 220, 'VAI A\nBORDO CAMPO', { bg: '#1f7a41', fg: '#ffffff', size: 92 }), 1.6, 0.68, [-0.13, 2.95, 0.125]);
+  mesh(g, new THREE.ExtrudeGeometry(s, { depth: 0.08, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3 }), std(0xffc933, 0.6), { pos: [0, 2.95, 0] });
+  plate(g, label(512, 220, 'VAI A\nBORDO CAMPO', { bg: '#ffc933', fg: '#0f1b3d', size: 88 }), 1.6, 0.68, [-0.13, 2.95, 0.125]);
   mergeStatic(g);
   return g;
 }
@@ -83,7 +83,7 @@ export function addBreakfast(scene, { x, y, z }, name) {
   const card = canvasTexture(320, 112, (g, w, h) => {
     g.fillStyle = '#ffffff';
     g.fillRect(0, 0, w, h);
-    g.fillStyle = '#0c1638';
+    g.fillStyle = '#0f1b3d';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.font = heading(26);
