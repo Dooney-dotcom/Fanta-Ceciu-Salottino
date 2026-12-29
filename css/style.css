@@ -439,6 +439,8 @@ body:not(.lounge) .lounge-nav { display: none; }
   .pitch .chip-name { padding: 1px 6px 2px; }
 }
 
+@media (max-width: 400px) { .lounge .dialog { bottom: 156px; } } /* qui i pulsanti vanno su tre righe */
+
 @media (prefers-reduced-motion: reduce) {
   .dialog.done .dialog-arrow, .portrait, .board, .board-row, #shout.on { animation: none; }
 }

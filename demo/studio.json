@@ -367,5 +367,146 @@
   "cipolle": [
    "MAREMMA! Le m'hai colte tutte! E ora icché ci metto nella schiacciata?!"
   ]
+ },
+ "sede": {
+  "motto": "NESSUN VOTO RESTA SEGRETO",
+  "regolamento": [
+   {
+    "titolo": "La lega",
+    "articoli": [
+     "Le squadre sono quattro. La quinta si è addormentata prima dell'asta.",
+     "Chi arriva ultimo porta la lasagna a tutti."
+    ]
+   },
+   {
+    "titolo": "La formazione",
+    "articoli": [
+     "Si consegna prima della prima partita. Dopo, si consegnano le scuse.",
+     "I cambi sono solo fra giocatori dello stesso ruolo."
+    ]
+   },
+   {
+    "titolo": "I punteggi",
+    "articoli": [
+     "Il primo gol arriva a 66 punti, poi uno ogni 6.",
+     "Il mezzo punto non si discute. Si piange."
+    ]
+   }
+  ],
+  "albo": [
+   {
+    "stagione": "2002/03",
+    "torneo": "Campionato",
+    "podio": [],
+    "nota": "In corso."
+   },
+   {
+    "stagione": "2002/03",
+    "torneo": "Coppa",
+    "podio": [],
+    "nota": "In corso."
+   },
+   {
+    "stagione": "2001/02",
+    "torneo": "Campionato",
+    "podio": [
+     {
+      "squadra": "Dinamo Lasagna"
+     },
+     {
+      "squadra": "Real Divano"
+     },
+     {
+      "squadra": "Atletico Ciabatta"
+     }
+    ],
+    "nota": "Deciso all'ultima giornata, per mezzo punto."
+   }
+  ],
+  "agenti": {
+   "a66": [
+    "Lei non è mai stato qui. Però, visto che c'è, legga il regolamento.",
+    "Sotto i 66 non si segna. Non l'ho deciso io. Io lo faccio rispettare."
+   ],
+   "a65": [
+    "Mi chiamano 65,5. Per mezzo punto non sono diventato titolare. Sono qui in prova."
+   ],
+   "sv": [
+    "Senza voto. È il mio nome in codice. È anche la mia pagella."
+   ],
+   "a500": [
+    "Le coppe si guardano. Le impronte le abbiamo già."
+   ]
+  },
+  "presidente": {
+   "nome": "PRESIDENTE TIMBRO",
+   "frasi": [
+    "La seduta è aperta. La porta no.",
+    "Ho approvato il verbale. Ora qualcuno lo scriva."
+   ]
+  }
+ },
+ "gazzetta": {
+  "testata": "Il Corriere del Mezzo Punto",
+  "edizioni": [
+   {
+    "giornata": 2,
+    "data": "2002-10-08",
+    "titolo": "Dinamo Lasagna al dente: tre gol e un bis"
+   },
+   {
+    "giornata": 1,
+    "data": "2002-10-01",
+    "titolo": "Real Divano parte seduto"
+   }
+  ],
+  "redazione": {
+   "direttore": {
+    "nome": "DON REFUSO",
+    "ruolo": "Il direttore",
+    "frasi": [
+     "Il giornale esce sempre puntuale. È il lunedì che arriva in ritardo.",
+     "Mezzo punto fa notizia. Uno intero fa polemica."
+    ]
+   },
+   "vice": {
+    "nome": "CORSIVO",
+    "ruolo": "Il vicedirettore",
+    "frasi": [
+     "Io inclino i titoli. Qualcuno deve pur farlo."
+    ]
+   },
+   "tuttofare": {
+    "nome": "BULLONE",
+    "ruolo": "Il tuttofare",
+    "frasi": [
+     "Ho aggiustato la rotativa. Adesso fa anche il caffè. Rosa."
+    ]
+   },
+   "illustratore": {
+    "nome": "SCARABOCCHIO",
+    "ruolo": "L'illustratore",
+    "frasi": [
+     "È un portiere. Se lo gira è un attaccante."
+    ]
+   },
+   "inviata": {
+    "nome": "FLASH",
+    "ruolo": "L'inviata",
+    "frasi": [
+     "In esclusiva dalla panchina: è fredda."
+    ]
+   }
+  },
+  "premi": [
+   {
+    "mese": "Ottobre 2002",
+    "mister": "Mister Besciamella",
+    "squadra": "Dinamo Lasagna",
+    "chi": "Teglia",
+    "giornata": 2,
+    "nota": "Quattro strati di difesa e un attacco al dente."
+   }
+  ]
  }
 }

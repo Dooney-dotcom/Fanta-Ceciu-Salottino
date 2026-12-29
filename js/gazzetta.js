@@ -1,0 +1,34 @@
+import { loadEdition } from './episodes.js';
+import { buildNewsroom } from './newsroom.js';
+import { openRoom } from './room.js';
+
+// La redazione della Gazzetta: si clicca sulle prime pagine, sulla rotativa, sulla bacheca dei premi e su chi ci lavora.
+// Nomi, frasi ed edizioni stanno in "studio", alla voce "gazzetta"; qui solo i ruoli e l'aspetto.
+const BASE = { standing: true, shoes: 0x26201f, brows: -0.1, mood: 0.7 };
+const PLUMBER = { outfit: 'plumber', shoes: 0x8a4f2a, gloves: 0xf7f7f7 };
+const STAFF = {
+  direttore: { x: -6.7, z: 0.3, look: { ...PLUMBER, badge: 'M', skin: 0xf4c9a4, hair: 0x2a211f, curly: true, beard: 0x6b4a36, iris: 0x2f9fe0, earrings: true, shirt: 0xd8262c, pants: 0x3568a6 } },
+  vice: { x: -3.2, z: 0.8, look: { ...PLUMBER, badge: 'L', skin: 0xf2c49c, hair: 0x4a3024, beard: 0x5a3c2a, shirt: 0x2f9a3f, pants: 0x34558c } },
+  tuttofare: { x: 0.1, z: 0.4, patrol: 0.9, look: { outfit: 'robot', skin: 0xe08a63, hair: 0x34302e, shirt: 0xe08a63, pants: 0x4a4542, shoes: 0x34302e, gloves: 0xc9c5c3, brows: -0.4, mood: 1.2 } },
+  illustratore: { x: 3.4, z: 0.8, look: { outfit: 'artist', skin: 0xf6d3b2, hair: 0x8a5a34, goatee: 0x8a5a34, shirt: 0x3f7fd0, pants: 0x3a3531, brows: -0.5, mood: -0.5 } },
+  inviata: { x: 6.8, z: 0.4, look: { outfit: 'reporter', mic: true, skin: 0xe9b48c, hair: 0x4a2a22, shirt: 0xc9a27a, pants: 0x26211f, brows: -0.3, mood: 1.1 } },
+};
+
+openRoom({
+  key: 'gazzetta', closed: 'La redazione è ancora chiusa', background: 0x2a1a1e, sun: 0xfff1ea, light: 0.92, build: buildNewsroom,
+  people: ({ redazione }) => Object.entries(STAFF).filter(([id]) => redazione[id]).map(([id, a]) => {
+    const { nome, ruolo, frasi, ritratto } = redazione[id];
+    return { id, color: '#d7102f', lines: frasi, portrait: ritratto, name: `${nome} · ${ruolo}`, ...a, look: { ...BASE, ...a.look } };
+  }),
+  objects: ({ edizioni, premi }, { panels, look, db }) => {
+    const read = (shot, i = 0) => look(shot, () => panels.editions(edizioni, (n) => loadEdition(db, n), i));
+    return {
+      pages: { label: (i) => `Giornata ${edizioni[i].giornata}`, ready: edizioni.length, open: (i) => read('wall', i) },
+      awards: { label: 'Allenatore del Mese', ready: premi?.length, open: () => look(innerWidth >= 1000 ? 'awardsAside' : 'awards', () => panels.awards(premi, (giornata) => {
+        const i = edizioni.findIndex((e) => e.giornata === giornata);
+        return i < 0 ? null : () => read('awards', i);
+      })) },
+      press: { label: "L'ultima edizione", ready: edizioni.length, open: () => read('press') },
+    };
+  },
+});

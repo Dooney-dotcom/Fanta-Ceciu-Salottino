@@ -13,7 +13,7 @@ const COLUMNS = [['punti', 'Pt', 'Punti'], ['giocate', 'G', 'Giocate'], ['V', 'V
 const ROLES = [['P', 'Portieri'], ['D', 'Difensori'], ['C', 'Centrocampisti'], ['A', 'Attaccanti']];
 const num = (x) => x.toLocaleString('it-IT');
 
-/** Schermate che si aprono dagli oggetti del salotto, tutte nello stesso <dialog>: puntate, top e flop, classifica, prossima giornata, squadre. */
+/** Schermate che si aprono dagli oggetti del salotto, tutte nello stesso <dialog>: puntate, top e flop, classifica, prossima giornata, squadre, regolamento, albo d'oro, edizioni della Gazzetta, allenatore del mese. */
 export function createPanels(root) {
   const heading = root.querySelector('h2');
   const body = root.querySelector('.panel-body');
@@ -143,6 +143,65 @@ export function createPanels(root) {
     show(0);
   }
 
+  /** Il librone. capitoli: [{ titolo, articoli: [testo] }]; gli articoli si numerano di seguito. */
+  function rules(capitoli) {
+    let n = 0;
+    open('Regolamento', 'rules', el('div', { className: 'panel-pages' }, ...capitoli.map(({ titolo, articoli }) => {
+      const list = el('ol', { start: n + 1 }, ...articoli.map((textContent) => el('li', { textContent })));
+      n += articoli.length;
+      return el('section', {}, el('h3', { textContent: titolo }), list);
+    })));
+    body.scrollTop = 0;
+  }
+
+  /** albo: [{ stagione, torneo, podio: [{ squadra, chi }], nota }] dalla più recente; podio vuoto = ancora in corso. */
+  function honours(albo) {
+    open("Albo d'oro", 'honours', ...albo.map(({ stagione, torneo, podio, nota }) => el('article', { className: 'panel-match' },
+      el('h3', { textContent: `${torneo} ${stagione}` }),
+      ...(podio.length ? [el('ol', {}, ...podio.map(({ squadra, chi }) => el('li', {}, `${squadra} `, el('small', { textContent: chi ?? '' }))))] : []),
+      ...(nota ? [el('p', { textContent: nota })] : []))));
+    body.scrollTop = 0;
+  }
+
+  /** edizioni: [{ giornata, data, titolo }] dalla più recente. load(giornata) → indirizzi delle immagini delle pagine. first = da quale si parte. */
+  function editions(edizioni, load, first = 0) {
+    const paper = el('div', { className: 'panel-scroll panel-paper', tabIndex: 0 });
+    const title = el('p', { className: 'panel-title' });
+    const say = (textContent) => paper.replaceChildren(el('p', { className: 'panel-empty', textContent }));
+    let asked;
+    async function show(i) {
+      asked = i;
+      const { giornata, data, titolo } = edizioni[i];
+      title.textContent = `${titolo} (${new Date(data).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })})`;
+      say('In stampa…');
+      try {
+        const pages = await load(giornata);
+        if (asked !== i) return; // intanto se ne può essere scelta un'altra
+        if (!pages.length) return say('Questa edizione non è ancora in archivio.');
+        paper.replaceChildren(...pages.map((src, n) => el('img', { src, alt: `Pagina ${n + 1} di ${pages.length}`, decoding: 'async' })));
+        paper.scrollTop = 0;
+      } catch (err) {
+        console.error(err);
+        if (asked === i) say('Edizione non raggiungibile, riprova tra poco.');
+      }
+    }
+    const select = picker(edizioni.map((e, i) => new Option(e.giornata, i, i === first, i === first)), (i) => show(Number(i)));
+    open('La Gazzetta', 'editions', el('div', { className: 'panel-bar' }, select, title), paper);
+    show(first);
+  }
+
+  /** premi: [{ mese, mister, squadra, chi, giornata, nota }] dal più recente. read(giornata) → apre quell'edizione della Gazzetta, o null se non c'è. */
+  function awards(premi, read) {
+    open('Allenatore del Mese', 'awards', ...premi.map(({ mese, mister, squadra, chi, giornata, nota }) => {
+      const go = read(giornata);
+      const button = go && el('button', { type: 'button', textContent: 'Leggi la Gazzetta' });
+      button?.addEventListener('click', go);
+      return el('article', { className: 'panel-match' }, el('h3', { textContent: mese }), el('p', { className: 'panel-winner' }, mister, el('small', { textContent: `${squadra} · ${chi}` })),
+        el('p', { textContent: nota }), ...(button ? [button] : []));
+    }));
+    body.scrollTop = 0;
+  }
+
   addEventListener('resize', () => { if (root.open && root.dataset.kind === 'elevens') fitGraphic(body.querySelector('.board')); });
-  return { episodes, elevens, table, fixtures, results, squads, close: () => root.close(), get isOpen() { return root.open; } };
+  return { episodes, elevens, table, fixtures, results, squads, rules, honours, editions, awards, close: () => root.close(), get isOpen() { return root.open; } };
 }

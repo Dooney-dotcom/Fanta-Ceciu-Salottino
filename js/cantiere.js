@@ -73,7 +73,7 @@ async function main() {
     actor.group.position.set(x, 0, n.z);
     actor.group.rotation.y = n.rot ?? 0;
     scene.add(actor.group);
-    const who = { name: n.name, color: n.color ?? CAST[n.cast]?.color ?? '#4d5a7a', portrait: CAST[n.cast]?.portrait };
+    const who = { name: n.name, color: n.color ?? CAST[n.cast]?.color ?? '#4d5a7a', portrait: n.ritratto ?? CAST[n.cast]?.portrait };
     const radius = n.kind === 'cavallo' ? 1.1 : 0.7;
     return add({ ...n, x, who, actor, radius, near: REACH + radius - 0.7, height: n.kind ? 2.7 : 2.9, label: n.kind === 'cartello' ? `Leggi: ${n.name}` : `Parla con ${n.name}`, act: () => talk(n, who) });
   });

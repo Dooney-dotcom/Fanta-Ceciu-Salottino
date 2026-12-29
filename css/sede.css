@@ -1,0 +1,34 @@
+/* Solo quello che la sede ha di diverso dal salottino (style.css): acciaio e bianco freddo al posto di blu e oro */
+.sede { --gold: #b9c3ce; --night: #0d1014; --navy: #20262d; --panel: linear-gradient(180deg, #252c34, #0d1014); background: #0d1014; }
+.sede .pill { background: rgba(13, 16, 20, .9); border-color: rgba(185, 195, 206, .5); }
+.sede :is(.tag, .lounge-nav button) { background: #e6ebf0; box-shadow: none; border-radius: 2px; }
+.sede .lounge-nav button:hover { background: #fff; }
+.sede .dialog, .sede #panel { border-color: #b9c3ce; border-radius: 2px; }
+.sede #panel { background: #14181d; }
+.sede .panel-head { background: #dfe5ea; }
+
+.sede a.pill { margin-left: 0; }
+.sede .dialog { bottom: 70px; }
+
+/* il librone: due pagine, una sola sugli schermi stretti */
+[data-kind="rules"] .panel-body { padding: 0; background: #f0efea; color: #1a1d21; }
+.panel-pages { padding: 24px 34px 30px; columns: 2; column-gap: 56px; column-rule: 1px solid #c4c3bc; }
+.panel-pages section { break-inside: avoid; margin-bottom: 22px; }
+.panel-pages h3 { margin: 0 0 8px; padding-bottom: 4px; border-bottom: 2px solid #1a1d21; font: italic 800 24px/1.15 var(--title); }
+.panel-pages ol { margin: 0; padding-left: 1.9em; }
+.panel-pages li { margin-bottom: 8px; font-size: 16px; line-height: 1.45; }
+.panel-pages li::marker { font-weight: 800; font-variant-numeric: tabular-nums; }
+
+#panel[data-kind="honours"] { max-width: 500px; }
+@media (min-width: 1000px) { #panel[data-kind="honours"] { margin-right: 28px; } } /* a sinistra restano in vista i podi: vedi trophiesAside in hq.js */
+[data-kind="honours"] .panel-match { flex: none; border-radius: 2px; background: #20262d; }
+[data-kind="honours"] .panel-match h3 { display: block; }
+[data-kind="honours"] .panel-match p { text-align: left; color: #c3ccd6; }
+[data-kind="honours"] ol { margin: 6px 0 8px; padding: 0; list-style: none; counter-reset: posto; }
+[data-kind="honours"] li { counter-increment: posto; display: flex; align-items: center; gap: 10px; padding: 3px 0; font-size: 18px; }
+[data-kind="honours"] li::before { content: counter(posto); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #14181d; background: #f2c14e; font: italic 800 18px/1 var(--title); }
+[data-kind="honours"] li:nth-child(2)::before { background: #c9d2da; }
+[data-kind="honours"] li:nth-child(3)::before { background: #cd8646; }
+[data-kind="honours"] li small { color: #c3ccd6; }
+
+@media (max-width: 600px) { .panel-pages { columns: 1; padding: 18px 18px 22px; } }

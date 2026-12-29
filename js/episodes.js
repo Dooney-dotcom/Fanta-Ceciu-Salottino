@@ -47,6 +47,15 @@ export async function loadStudio(db) {
   return gameData(db, 'studio', 'demo/studio.json');
 }
 
+/** Pagine di un'edizione della Gazzetta, come immagini; vuoto se non c'è. In locale vince data/gazzetta_N.json (non versionato). */
+export async function loadEdition(db, n) {
+  if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+    const local = await fetch(`data/gazzetta_${n}.json`);
+    if (local.ok) return (await local.json()).pagine;
+  }
+  return (await gameData(db, `gazzetta_${n}`, 'demo/gazzetta.json'))?.pagine ?? [];
+}
+
 async function gameData(db, id, demo) {
   if (db) {
     const { data, error } = await db.from('gioco').select('dati').eq('id', id).maybeSingle();

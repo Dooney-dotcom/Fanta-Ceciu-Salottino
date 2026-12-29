@@ -49,7 +49,9 @@ const SPOTS = {
   onion: { label: 'Cogli la cipolla', ready: () => true, open: (index) => pullOnion(index) },
   ball: { label: 'Tira in porta', ready: () => true, open: () => shoot() },
   board: { label: 'I risultati', ready: () => studio?.squadre?.length, open: () => panels.results(studio.squadre) },
-  cone: { label: 'Visita il Cantiere di Mapello', ready: () => true, open: () => { location.href = 'cantiere.html'; } },
+  sede: { label: 'Linea diretta con la Sede', leaves: true, ready: () => studio?.sede, open: () => { location.href = 'sede.html'; } },
+  gazzetta: { label: 'La redazione della Gazzetta', leaves: true, ready: () => studio?.gazzetta, open: () => { location.href = 'gazzetta.html'; } },
+  cone: { label: 'Visita il Cantiere di Mapello', leaves: true, ready: () => true, open: () => { location.href = 'cantiere.html'; } },
   ...Object.fromEntries([HOST, ...SEATS, PITCHSIDE.reporter].map((id) => [id, {
     label: CAST[id].name, talks: true, ready: () => studio?.frasi?.[id]?.length, open: () => talkTo(id, studio.frasi[id]),
   }])),
@@ -158,7 +160,7 @@ function dressStudio() {
   setTimeout(() => party.remove(), 4500);
 }
 
-// col mouse il cartellino compare passandoci sopra; al tatto il cono, che cambia pagina, vuole un secondo tocco
+// col mouse il cartellino compare passandoci sopra; al tatto gli oggetti che cambiano pagina (leaves) vogliono un secondo tocco
 let shownTag = null;
 let shownIndex; // quale, se ce n'è più d'uno (le cipolle)
 function showTag(e) {
@@ -180,7 +182,7 @@ $('#stage').addEventListener('click', (e) => {
   const before = shownTag;
   showTag(e);
   if (!shownTag) return advance();
-  if (shownTag === 'cone' && before !== 'cone') return;
+  if (SPOTS[shownTag].leaves && before !== shownTag) return;
   $('#tag').classList.remove('on');
   if (!player && !SPOTS[shownTag].talks) hush();
   SPOTS[shownTag].open(shownIndex);

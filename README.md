@@ -28,6 +28,8 @@ All'inizio, e quando finisce una puntata, si clicca in giro (o si usano i pulsan
 - **cornetti sul tavolino:** li offre chi è ultimo in classifica;
 - **personaggi:** una frase ciascuno, che cambia a ogni click;
 - **freccia "Vai a Bordo Campo":** si entra nella TV e si trova Pietro che zappa l'orto. Si parla con lui e Massimo, si colgono le cipolle, si tira in porta, dal tabellone si aprono i risultati;
+- **telefono rosso:** la sede della lega;
+- **giornale rosa sul tavolino:** la redazione della Gazzetta;
 - **cono:** il cantiere.
 
 Se nessuno clicca, ogni tanto due personaggi battibeccano da soli. Dall'8 dicembre al 6 gennaio ci sono albero e lucine; se il primo in classifica è cambiato, all'ingresso piovono coriandoli.
@@ -52,12 +54,27 @@ Con il login dalla tabella `gioco`, altrimenti da `demo/`:
   prossima: { giornata, partite: [{ casa, trasferta, precedenti: [{ giornata, casa, trasferta, risultato }] }] } }`,
   dalla giornata più recente. In locale vince `data/studio.json`, se c'è (non versionato).
 
+## La sede (`sede.html`)
+
+La sede della lega: gli agenti dei servizi segreti, il librone del regolamento e i podi di tutte le stagioni. Ci si arriva dal telefono rosso
+sulla mensola del salottino. `js/sede` (agenti e cosa si clicca), `js/hq` (scenografia), `js/room` (camera, click e dialoghi, in comune con la Gazzetta). I testi stanno in `studio`, alla voce
+`sede`: `{ motto, regolamento: [{ titolo, articoli: [testo] }], albo: [{ stagione, torneo, podio: [{ squadra, chi }], nota }], agenti: { a66, a65, sv, a500: [testo] }, presidente: { nome, frasi: [testo], ritratto } }`,
+con l'albo dalla stagione più recente e il podio vuoto se il torneo è in corso.
+
+## La Gazzetta (`gazzetta.html`)
+
+La redazione del giornale della lega, in rosa, nero e rosso: si parla con chi ci lavora e, dalle prime pagine appese o dalla rotativa, si sfogliano le edizioni. In vetrina ci sono gli Allenatori del Mese.
+Ci si arriva dal giornale rosa sul tavolino. `js/gazzetta` (ruoli e aspetto), `js/newsroom` (scenografia), `js/room`. I testi stanno in `studio`, alla voce `gazzetta`:
+`{ testata, edizioni: [{ giornata, data, titolo }], premi: [{ mese, mister, squadra, chi, giornata, nota }], redazione: { direttore, vice, tuttofare, illustratore, inviata: { nome, ruolo, frasi: [testo], ritratto } } }`, con edizioni e premi (allenatore del mese) dal più recente;
+`ritratto` è facoltativo ed è l'immagine stessa (`data:image/...`).
+Le pagine stanno nella tabella `gioco`, una riga `gazzetta_N` per edizione (`demo/gazzetta.json`): `{ pagine: [indirizzo dell'immagine] }`. In locale vince `data/gazzetta_N.json`.
+
 ## Il cantiere (`cantiere.html`)
 
 Un piccolo RPG con gli stessi personaggi: si gira per il cantiere, si parla con la squadra, si fa una missione e si apre la sala trofei.
 Comandi: frecce o WASD, oppure tocco dove andare; Spazio / Invio / E per parlare. La partita ricomincia a ogni visita. Ci si arriva dal cono arancione sulla mensola del salottino.
 
-`js/cantiere` (movimento, camera, dialoghi), `js/yard` (scenografia), `js/quest` (condizioni e obiettivi). Personaggi, battute e missioni
+`js/cantiere` (movimento, camera, dialoghi), `js/yard` (scenografia), `js/quest` (condizioni e obiettivi). Personaggi (con `ritratto` facoltativo), battute e missioni
 stanno in un JSON: con il login quello vero, dalla tabella `gioco` di Supabase, altrimenti la demo inventata `demo/cantiere.json`.
 In locale vince `data/cantiere.json`, se c'è (non versionato).
 `node test/cantiere.test.mjs [file.json]` controlla che la storia si possa finire.
