@@ -111,14 +111,15 @@ a.pill { margin-left: auto; padding: 8px 16px; font-size: 15px; color: var(--ink
 a.pill + button.pill, button.pill + a.pill { margin-left: 0; }
 a.pill:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
-/* easter egg: il cartellino del cono sulla mensola, compare passandoci sopra, toccandolo o con Tab */
-#egg {
-  position: fixed; left: 0; top: 0; z-index: 4; translate: -50% calc(-100% - 10px); padding: 6px 14px 7px; border-radius: 8px; white-space: nowrap;
+/* cartellini del cono sulla mensola e della lavagna: compaiono passandoci sopra, toccandoli o con Tab */
+.tag {
+  position: fixed; left: 0; top: 0; z-index: 4; translate: -50% calc(-100% - 10px); border: 0; cursor: pointer; padding: 6px 14px 7px; border-radius: 8px; white-space: nowrap;
   color: var(--night); background: #ffcf5c; font: italic 800 20px/1.1 var(--title); text-decoration: none; box-shadow: 0 3px 0 #b98a2c, 0 8px 20px #0007;
   opacity: 0; pointer-events: none; transition: opacity .15s;
 }
-#egg.on, #egg:focus-visible { opacity: 1; pointer-events: auto; }
-#egg:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.tag.on, .tag:focus-visible { opacity: 1; pointer-events: auto; }
+.tag[hidden] { display: none; }
+.tag:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
 #notice { margin: 0; max-width: min(80vw, 340px); padding: 8px 16px; text-transform: none; letter-spacing: 0; }
 #notice[hidden], #live[hidden] { display: none; }

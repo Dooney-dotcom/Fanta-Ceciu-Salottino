@@ -448,7 +448,10 @@ export function buildStudio(scene) {
     trophy(g, 0.8, 0.5, 0, 1.6);
     mesh(g, G.sphere(0.32), ballMat, { pos: [0.05, 0.82, 0.08], rot: [0.5, 0.3, 0] });
   });
+  const tactics = new THREE.Vector3(0, 3.85, 0); // centro della lavagna
   bookcase(room, 1, (g) => {
+    g.updateMatrixWorld(true);
+    g.localToWorld(tactics);
     mesh(g, G.rbox(2.25, 2.95, 0.1, 0.04), std(NIGHT, 0.5), { pos: [0, 3.85, -0.12] });
     mesh(g, new THREE.PlaneGeometry(2.1, 2.8), new THREE.MeshBasicMaterial({ map: canvasTexture(576, 768, drawTactics), toneMapped: false }), { pos: [0, 3.85, -0.055], shadow: false });
     mesh(g, G.sphere(0.42), ballMat, { pos: [-0.8, 0.92, 0], rot: [0.4, 1, 0] });
@@ -485,5 +488,5 @@ export function buildStudio(scene) {
   mergeStatic(room, { deep: true });
   scene.add(room);
   const seats = SEATS.map((s) => ({ ...s, x: s.x + Math.sin(s.rotY) * SIT_Z, z: s.z + Math.cos(s.rotY) * SIT_Z }));
-  return { seats, host: HOST, setScreen, setLive, egg };
+  return { seats, host: HOST, setScreen, setLive, egg, tactics };
 }

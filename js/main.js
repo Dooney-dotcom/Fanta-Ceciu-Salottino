@@ -4,7 +4,7 @@ import { createBoard } from './board.js';
 import { createPlayer } from './player.js';
 import { createIntro } from './intro.js';
 import { parseEpisode, isPitchside } from './parser.js';
-import { listEpisodes, loadEpisode, episodeLabel } from './episodes.js';
+import { listEpisodes, loadEpisode, loadElevens, episodeLabel } from './episodes.js';
 import { signedClient, logout } from './auth.js';
 
 const $ = (s) => document.querySelector(s);
@@ -24,13 +24,28 @@ let db = null; // client Supabase se si guardano le puntate vere, null per la de
 let player = null;
 let screenTitle = '';
 let screenSection = null;
+let elevens = []; // top e flop 11 della giornata, per la lavagna
+let eleven = -1; // quale si sta guardando, -1 = nessuna
+let episodeGraphic = [null]; // la grafica della battuta in corso, da rimettere quando si chiude la lavagna
+
+/** Dalla lavagna: top 11, poi flop 11, poi si torna alla puntata. */
+function nextEleven() {
+  eleven = eleven + 1 < elevens.length ? eleven + 1 : -1;
+  for (const tag of Object.values(tags)) tag.classList.remove('on');
+  if (eleven < 0) return board.show(...episodeGraphic);
+  const { title, rows, caption } = elevens[eleven];
+  const next = elevens[eleven + 1] ? 'tocca per la flop 11' : 'tocca per chiudere';
+  board.show({ rows, caption: `${caption} · ${next}` }, title);
+}
 
 function onChange(item, index, direction) {
   // tornando indietro la battuta si vede subito intera
   dialog.show(item, index, player.total, { instant: direction < 0 });
   const current = player.sections.findLast((s) => s.index <= index);
   if (current) sectionSelect.value = current.index;
-  board.show(item.graphic ?? null, current?.text);
+  eleven = -1;
+  episodeGraphic = [item.graphic ?? null, current?.text];
+  board.show(...episodeGraphic);
   const onPitch = isPitchside(current?.text);
   $('#live').hidden = !onPitch;
   stage.setPitchside(onPitch);
@@ -45,6 +60,9 @@ async function open(file, { fromMenu = false } = {}) {
   const { title, items } = parseEpisode(await loadEpisode(db, file));
   if (!items.length) throw new Error(`Nessuna battuta in ${file}`);
   document.title = title || 'Il Salottino';
+  elevens = await loadElevens(db, file).catch((err) => { console.error(err); return []; }); // senza, la lavagna resta arredo
+  tags.tactics.hidden = !elevens.length;
+  eleven = -1;
   screenTitle = episodeLabel(file).split(' · ')[0].toUpperCase();
   screenSection = null;
   player = createPlayer(items, onChange);
@@ -68,6 +86,7 @@ async function open(file, { fromMenu = false } = {}) {
 
 function advance() {
   if (intro.active) return intro.tap();
+  if (eleven >= 0) return nextEleven();
   if (!player) return;
   if (dialog.typing) dialog.finish();
   else if (player.index < player.total - 1) player.next();
@@ -86,30 +105,30 @@ document.addEventListener('keydown', (e) => {
   else return;
   e.preventDefault();
 });
-// easter egg: il cono sulla mensola porta al cantiere. Col mouse si illumina il cartellino, al tatto serve un secondo tocco
-const egg = $('#egg');
-function overEgg(e) {
-  const spot = stage.eggOnScreen();
-  const on = !!spot && Math.hypot(e.clientX - spot.x, e.clientY - spot.y) < spot.r;
-  if (on) {
-    const half = egg.offsetWidth / 2 + 8; // il cartellino non esce dai bordi
-    egg.style.left = `${Math.min(innerWidth - half, Math.max(half, spot.x))}px`;
-    egg.style.top = `${spot.y - spot.r * 0.6}px`;
-  }
-  return on;
+// oggetti dello studio: il cono sulla mensola porta al cantiere, la lavagna mostra top e flop 11.
+// Col mouse compare il cartellino; al tatto il cono vuole un secondo tocco, la lavagna si apre subito
+const tags = { cone: $('#cone'), tactics: $('#tactics') };
+let shownTag = null;
+function showTag(e) {
+  const spot = $('#board').hidden ? stage.hotspot(e.clientX, e.clientY) : null;
+  shownTag = spot && !tags[spot.id].hidden ? spot.id : null;
+  for (const [id, tag] of Object.entries(tags)) tag.classList.toggle('on', id === shownTag);
+  $('#stage').style.cursor = shownTag ? 'pointer' : '';
+  if (!shownTag) return;
+  const tag = tags[shownTag];
+  const half = tag.offsetWidth / 2 + 8; // il cartellino non esce dai bordi
+  tag.style.left = `${Math.min(innerWidth - half, Math.max(half, spot.x))}px`;
+  tag.style.top = `${Math.max(110, spot.top)}px`;
 }
-const showEgg = (on) => {
-  egg.classList.toggle('on', on);
-  $('#stage').style.cursor = on ? 'pointer' : '';
-};
-$('#stage').addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') showEgg(overEgg(e)); });
+$('#stage').addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') showTag(e); });
 $('#stage').addEventListener('click', (e) => {
-  const shown = egg.classList.contains('on');
-  const on = overEgg(e);
-  showEgg(on);
-  if (!on) advance();
-  else if (shown) location.href = egg.href;
+  const before = shownTag;
+  showTag(e);
+  if (shownTag === 'tactics') nextEleven();
+  else if (shownTag !== 'cone') advance();
+  else if (before === 'cone') location.href = tags.cone.href;
 });
+tags.tactics.addEventListener('click', nextEleven);
 $('.dialog').addEventListener('click', advance);
 $('#next').addEventListener('click', advance);
 $('#prev').addEventListener('click', () => player?.prev());

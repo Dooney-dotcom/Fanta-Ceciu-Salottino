@@ -25,6 +25,11 @@ Comandi: Spazio / Invio / → / click = avanti (completa la frase se sta ancora 
 `characters` (personaggi chibi), `studio` (scenografia: maxischermo, poltrone, arredo), `pitchside` (bordo campo, dentro la TV), `scene` (luci, camera), `dialog` (box testo), `board` (grafiche),
 `intro` (sigla), `logo` (il logo che si compone), `jingle` (la musica, generata dal codice), `player` (avanti/indietro), `episodes` (elenco e caricamento puntate), `auth` (login Supabase), `login` (pagina iniziale), `main` (collega tutto il salotto).
 
+## La lavagna
+
+Cliccando la lavagna tattica nella libreria a destra si vedono top 11 e flop 11 della giornata: con il login dalla tabella `gioco`
+(`id` = `top11_N`), altrimenti da `demo/top11.json`. Formato: `[{ title, rows: [{ label, chips: [{ name, detail }] }], caption }]`.
+
 ## Il cantiere (`cantiere.html`)
 
 Un piccolo RPG con gli stessi personaggi: si gira per il cantiere, si parla con la squadra, si fa una missione e si apre la sala trofei.

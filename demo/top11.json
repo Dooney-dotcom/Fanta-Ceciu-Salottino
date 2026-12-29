@@ -1,0 +1,142 @@
+[
+ {
+  "title": "Top 11 – La top 11 della giornata",
+  "caption": "Fantavoti inventati della giornata 1",
+  "rows": [
+   {
+    "label": "ATT",
+    "chips": [
+     {
+      "name": "Bombardoni",
+      "detail": "Divano, 13,5"
+     },
+     {
+      "name": "Sgambetti",
+      "detail": "Lasagna, 11"
+     },
+     {
+      "name": "Puntazza",
+      "detail": "Ciabatta, 10"
+     }
+    ]
+   },
+   {
+    "label": "CEN",
+    "chips": [
+     {
+      "name": "Regista",
+      "detail": "Divano, 9,5"
+     },
+     {
+      "name": "Polmoni",
+      "detail": "Lasagna, 8"
+     },
+     {
+      "name": "Trottola",
+      "detail": "Pennichella, 7,5"
+     },
+     {
+      "name": "Fosforo",
+      "detail": "Ciabatta, 7"
+     }
+    ]
+   },
+   {
+    "label": "DIF",
+    "chips": [
+     {
+      "name": "Tramezzi",
+      "detail": "Ciabatta, 8"
+     },
+     {
+      "name": "Cemento",
+      "detail": "Divano, 7,5"
+     },
+     {
+      "name": "Spazzino",
+      "detail": "Pennichella, 7"
+     }
+    ]
+   },
+   {
+    "label": "POR",
+    "chips": [
+     {
+      "name": "Guantoni",
+      "detail": "Lasagna, 7"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Flop 11 – I bidoni della giornata",
+  "caption": "Fantavoti inventati della giornata 1",
+  "rows": [
+   {
+    "label": "ATT",
+    "chips": [
+     {
+      "name": "Traversa",
+      "detail": "Lasagna, 3"
+     },
+     {
+      "name": "Fuorigioco",
+      "detail": "Divano, 4"
+     },
+     {
+      "name": "Ciabattone",
+      "detail": "Ciabatta, 4"
+     }
+    ]
+   },
+   {
+    "label": "CEN",
+    "chips": [
+     {
+      "name": "Letargo",
+      "detail": "Pennichella, 4"
+     },
+     {
+      "name": "Sosta",
+      "detail": "Divano, 4,5"
+     },
+     {
+      "name": "Smarrito",
+      "detail": "Lasagna, 5"
+     },
+     {
+      "name": "Pausa",
+      "detail": "Ciabatta, 5"
+     }
+    ]
+   },
+   {
+    "label": "DIF",
+    "chips": [
+     {
+      "name": "Autogol",
+      "detail": "Pennichella, 2,5"
+     },
+     {
+      "name": "Voragine",
+      "detail": "Lasagna, 4"
+     },
+     {
+      "name": "Birillo",
+      "detail": "Divano, 4,5"
+     }
+    ]
+   },
+   {
+    "label": "POR",
+    "chips": [
+     {
+      "name": "Colabrodo",
+      "detail": "Ciabatta, 1"
+     }
+    ]
+   }
+  ]
+ }
+]

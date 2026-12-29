@@ -24,6 +24,17 @@ export async function loadEpisode(db, file) {
   return res.text();
 }
 
+/** Top e flop 11 della giornata, per la lavagna: [{ title, rows, caption }], vuoto se non ci sono. */
+export async function loadElevens(db, file) {
+  if (db) {
+    const { data, error } = await db.from('gioco').select('dati').eq('id', `top11_${giornata(file)}`).maybeSingle();
+    if (error) throw error;
+    return data?.dati ?? [];
+  }
+  const res = await fetch('demo/top11.json');
+  return res.ok ? res.json() : [];
+}
+
 /** Etichetta leggibile per il menu: "Giornata 11 · chat". */
 export function episodeLabel(file) {
   if (SPECIALS[file]) return SPECIALS[file];

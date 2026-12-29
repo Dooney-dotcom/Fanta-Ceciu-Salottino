@@ -78,7 +78,7 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
   addLights(field.scene, environment);
   const live = new THREE.WebGLRenderTarget(1536, Math.round((1536 * SCREEN.h) / SCREEN.w), { type: THREE.HalfFloatType, samples: 4 });
 
-  const { seats, host, setScreen, setLive, egg } = buildStudio(scene);
+  const { seats, host, setScreen, setLive, egg, tactics } = buildStudio(scene);
   const chars = Object.fromEntries(
     [[HOST, host], ...SEATS.map((id, i) => [id, seats[i]])].map(([id, place]) => {
       const c = makeCharacter(CAST[id].look);
@@ -270,15 +270,21 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
     renderer.render(scene, camera);
   });
 
-  /** Dove si vede il cono sulla mensola, in pixel: { x, y, r }, o null se non si vede (sigla, bordo campo). */
-  function eggOnScreen() {
+  // oggetti dello studio su cui si può cliccare: centro, mezza larghezza e mezza altezza in metri
+  const HOTSPOTS = { cone: [egg, 0.45, 0.5], tactics: [tactics, 1.1, 1.45] };
+  /** Cosa c'è nel punto (px, py) dello schermo: { id, x, top } con il bordo alto in pixel, o null. Durante sigla e bordo campo niente. */
+  function hotspot(px, py) {
     if (intro || trip > 0) return null;
-    const dist = camera.position.distanceTo(egg);
-    tmp.copy(egg).project(camera);
-    const h = canvas.clientHeight;
-    const meter = h / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * dist);
-    return { x: ((tmp.x + 1) / 2) * canvas.clientWidth, y: ((1 - tmp.y) / 2) * h, r: Math.max(22, meter * 0.5) };
+    const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+    for (const [id, [at, halfW, halfH]] of Object.entries(HOTSPOTS)) {
+      const meter = h / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.distanceTo(at));
+      tmp.copy(at).project(camera);
+      const [x, y] = [((tmp.x + 1) / 2) * w, ((1 - tmp.y) / 2) * h];
+      const [rx, ry] = [Math.max(22, halfW * meter), Math.max(22, halfH * meter)]; // mai più piccolo di un dito
+      if (Math.abs(px - x) < rx && Math.abs(py - y) < ry) return { id, x, top: y - ry };
+    }
+    return null;
   }
 
-  return { setSpeaker, setScreen, setPitchside, setIntro, eggOnScreen };
+  return { setSpeaker, setScreen, setPitchside, setIntro, hotspot };
 }
