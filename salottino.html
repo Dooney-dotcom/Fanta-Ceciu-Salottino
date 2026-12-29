@@ -33,6 +33,7 @@
   </header>
 
   <canvas id="stage" aria-label="Studio del salottino"></canvas>
+  <p id="bubble" class="bubble" aria-hidden="true"></p>
   <span id="tag" class="tag" aria-hidden="true"></span>
 
   <div id="board" class="board" hidden></div>
@@ -53,12 +54,21 @@
   </nav>
 
   <!-- le stesse cose che si cliccano in scena, per la tastiera e per gli schermi stretti; main.js aggiunge i personaggi -->
-  <nav class="lounge-nav" aria-label="Salottino">
+  <nav class="lounge-nav home-nav" aria-label="Salottino">
     <button type="button" data-spot="play" hidden>▶ Puntate</button>
     <button type="button" data-spot="tactics" hidden>Top e flop</button>
     <button type="button" data-spot="trophy" hidden>Classifica</button>
+    <button type="button" data-spot="pouf" hidden>Prossima</button>
+    <button type="button" data-spot="jersey" hidden>Squadre</button>
+    <button type="button" data-spot="pitch" hidden>Bordo campo</button>
     <button type="button" data-spot="cone" class="on-focus">Il Cantiere</button>
   </nav>
+
+  <nav class="lounge-nav pitch-nav" aria-label="Bordo campo">
+    <button type="button" data-spot="ball">Tira in porta</button>
+    <button type="button" data-spot="board" hidden>Risultati</button>
+  </nav>
+  <p id="shout" role="status"></p>
 
   <dialog id="panel" aria-labelledby="panel-title">
     <div class="panel-box">

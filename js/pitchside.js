@@ -3,11 +3,20 @@ import { std, flat, mesh, G, canvasTexture, mergeStatic } from './toon.js';
 import { ballTexture, heading } from './studio.js';
 import { CAST, PITCHSIDE } from './cast.js';
 import { makeCharacter } from './characters.js';
+import { buildGarden } from './garden.js';
 
 // Lo stadio visto da bordo campo, con l'intervista. È la scena che si vede dentro la TV dello studio.
 const FOV = 32;
 const TWO_SHOT = { pos: new THREE.Vector3(0, 2.6, 9.4), look: new THREE.Vector3(0, 1.35, 0) };
 const PLACES = { guest: { x: -0.95, rotY: 0.45 }, reporter: { x: 0.95, rotY: -0.45 } };
+
+// la visita dal salottino: orto e porta nella stessa inquadratura. Le x di chi c'è, al posto di PLACES
+const VISIT = { pos: new THREE.Vector3(0.6, 3.4, 13), look: new THREE.Vector3(0.6, 1.9, 0) };
+const VISIT_PLACES = { guest: { x: -3.5, z: 0, rotY: 0.3 }, reporter: { x: 5, z: 0.15, rotY: -0.95 } };
+const BALL = { interview: [-2.5, 0.32, 0.3], visit: [-1.3, 0.32, 1.1] };
+const GOAL = { x: -5, half: 3.4, h: 3, z: -14 };
+const KICK_SECONDS = 1;
+const KICK_REST = 1; // quanto resta dov'è finito prima di tornare sul dischetto
 
 /** Spalti pieni: texture piccola, quindi morbida da lontano e senza sfarfallio. */
 const crowd = () => canvasTexture(512, 64, (g, w, h) => {
@@ -94,14 +103,13 @@ function buildStadium(scene) {
     halo.scale.set(13, 13, 1);
     scene.add(halo);
   }
-  mesh(set, G.sphere(0.32, 40, 26), new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 }), { pos: [-2.5, 0.32, 0.3], rot: [0.4, 0.6, 0] });
-
   mergeStatic(set, { deep: true });
   scene.add(set);
 }
 
 /**
  * scene, camera, update(t, dt, { speaker, speaking }) per i personaggi,
+ * setVisit(on): l'orto al posto dell'intervista; allora valgono anche spots(), pull(i) (vedi garden.js) e kick().
  * frame(aspect, crop, focus): focus 0 = i due al centro come nella TV (crop = quota d'altezza visibile), 1 = chi parla.
  */
 export function buildPitchside() {
@@ -117,14 +125,100 @@ export function buildPitchside() {
     return { id, role, ...c };
   });
 
+  const garden = buildGarden();
+  scene.add(garden.group);
+  const farmer = makeCharacter({ ...CAST[PITCHSIDE.reporter].look, standing: true, hoe: true });
+  farmer.group.position.set(VISIT_PLACES.reporter.x, 0, VISIT_PLACES.reporter.z);
+  scene.add(farmer.group);
+  const guest = people.find((p) => p.role === 'guest');
+  const visitors = [guest, { id: PITCHSIDE.reporter, role: 'farmer', ...farmer }];
+  const ball = mesh(scene, G.sphere(0.32, 40, 26), new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 }));
+  let visit = false;
+  function setVisit(on) {
+    visit = on;
+    garden.group.visible = farmer.group.visible = on;
+    people.find((p) => p.role === 'reporter').group.visible = !on;
+    const place = (on ? VISIT_PLACES : PLACES).guest;
+    guest.group.position.set(place.x, 0, 0);
+    guest.group.rotation.y = place.rotY;
+    shot = null;
+    ball.position.set(...(on ? BALL.visit : BALL.interview));
+    ball.rotation.set(0.4, 0.6, 0);
+    ball.scale.setScalar(1);
+  }
+
+  let shot = null; // tiro in corso: { at, to, bounce, result, done }
+  /** Tira in porta. Promessa con 'gol', 'palo' o 'fuori'; null se la palla è già in volo. */
+  function kick() {
+    if (shot) return null;
+    const luck = Math.random();
+    const side = Math.random() < 0.5 ? -1 : 1;
+    const { x, half, h, z } = GOAL;
+    const [result, to, bounce] = luck < 0.55 ? ['gol', [x + (Math.random() * 2 - 1) * (half - 0.7), 0.5 + Math.random() * (h - 1.1), z - 0.45], [0, 0]]
+      : luck < 0.75 ? ['palo', [x + side * half, 1 + Math.random(), z + 0.3], [side * -1.5, 5]]
+        : ['fuori', [x + side * 2, h + 2.6, z - 2.2], [side, -1]];
+    return new Promise((done) => { shot = { at: null, to, bounce, result, done }; });
+  }
+
+  function moveBall(t) {
+    if (!shot) return;
+    shot.at ??= t;
+    const s = t - shot.at;
+    const from = BALL.visit;
+    const k = Math.min(1, s / KICK_SECONDS);
+    const [x, y, z] = shot.to;
+    ball.position.set(THREE.MathUtils.lerp(from[0], x, k), THREE.MathUtils.lerp(from[1], y, k) + Math.sin(k * Math.PI) * 0.8, THREE.MathUtils.lerp(from[2], z, k));
+    ball.rotation.x = 0.4 - Math.min(s, KICK_SECONDS + 0.6) * 14;
+    if (k < 1) return;
+    shot.done(shot.result);
+    const r = Math.min(1, (s - KICK_SECONDS) / 0.6); // ricade: in rete, indietro dal palo o dietro la porta
+    ball.position.set(x + shot.bounce[0] * r, Math.max(0.32, y - (y - 0.32) * r * r), z + shot.bounce[1] * r);
+    const back = s - KICK_SECONDS - KICK_REST;
+    if (back < 0) return;
+    ball.position.set(...from);
+    ball.scale.setScalar(THREE.MathUtils.smoothstep(back, 0, 0.3));
+    if (back > 0.3) shot = null;
+  }
+
+  const spots = () => [
+    ...visitors.map((p) => [`campo_${p.id}`, p.group.position.clone().setY(1.15), 0.7, 1.15]),
+    ...(shot ? [] : [['ball', ball.position, 0.4, 0.4]]),
+    ...garden.spots(),
+  ];
+
   const camera = new THREE.PerspectiveCamera(FOV, 1, 1, 80);
+  const eye = VISIT.pos.clone(); // inquadratura della visita, smorzata
+  const aim = VISIT.look.clone();
+  const eyeGoal = VISIT.pos.clone();
+  const aimGoal = VISIT.look.clone();
   const tmp = new THREE.Vector3();
   const look = new THREE.Vector3();
   let talker = null;
   let side = 0; // spostamento laterale della camera, smorzato
   let sideGoal = 0;
 
+  function updateVisit(t, dt, { speaker, speaking }) {
+    talker = visitors.find((p) => p.id === speaker) ?? null;
+    const k = 1 - Math.exp(-dt * 3);
+    eye.lerp(eyeGoal, k);
+    aim.lerp(aimGoal, k);
+    for (const p of visitors) {
+      const talking = p === talker;
+      const digging = p.role === 'farmer' && !talker;
+      tmp.copy(digging ? garden.group.position : camera.position); // zappando guarda le cipolle
+      if (digging) tmp.set(3.4, 0, 1.5);
+      p.group.worldToLocal(tmp);
+      const yaw = THREE.MathUtils.clamp(Math.atan2(tmp.x, tmp.z), -0.9, 0.9);
+      const turn = p.role === 'farmer' ? (digging ? VISIT_PLACES.reporter.rotY : -0.45) : VISIT_PLACES.guest.rotY;
+      p.group.rotation.y += (turn - p.group.rotation.y) * k;
+      p.update(t, dt, { talking, speaking: talking && speaking, yaw, dig: digging });
+    }
+    garden.update(t);
+    moveBall(t);
+  }
+
   function update(t, dt, { speaker, speaking }) {
+    if (visit) return updateVisit(t, dt, { speaker, speaking });
     talker = people.find((p) => p.id === speaker) ?? null;
     side += (sideGoal - side) * (1 - Math.exp(-dt * 3));
     for (const p of people) {
@@ -141,6 +235,24 @@ export function buildPitchside() {
   function frame(aspect, crop, focus) {
     const half = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
     const narrow = aspect < 1;
+    if (visit) {
+      const wide = Math.min(0.72, half * Math.max(1, 1.6 / aspect));
+      const reach = wide * aspect * 8.5;
+      if (talker) { // il ritratto sta a destra: chi parla va a sinistra
+        const x = talker.group.position.x + reach * (narrow ? 0.5 : 0.3);
+        eyeGoal.set(x, 2.7, 8.5);
+        aimGoal.set(x, narrow ? 0.6 : 1.1, 0);
+      } else {
+        eyeGoal.copy(VISIT.pos).setZ(narrow ? 16 : 13);
+        aimGoal.copy(VISIT.look);
+      }
+      camera.position.lerpVectors(TWO_SHOT.pos, eye, focus);
+      camera.lookAt(look.lerpVectors(TWO_SHOT.look, aim, focus));
+      camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(THREE.MathUtils.lerp(half * crop, wide, focus)));
+      camera.aspect = aspect;
+      camera.updateProjectionMatrix();
+      return;
+    }
     // il ritratto sta a destra: i due vanno a sinistra; sul telefono c'è posto solo per chi parla
     const closeHalf = half * (narrow ? 1.5 : 1);
     const reach = closeHalf * aspect * TWO_SHOT.pos.z;
@@ -153,5 +265,6 @@ export function buildPitchside() {
     camera.updateProjectionMatrix();
   }
 
-  return { scene, camera, update, frame };
+  setVisit(false);
+  return { scene, camera, update, frame, setVisit, spots, pull: garden.pull, kick };
 }

@@ -10,7 +10,10 @@ const el = (tag, props = {}, ...children) => {
 const COLUMNS = [['punti', 'Pt', 'Punti'], ['giocate', 'G', 'Giocate'], ['V', 'V', 'Vinte'], ['N', 'N', 'Pareggiate'], ['P', 'P', 'Perse'],
   ['gf', 'GF', 'Gol fatti'], ['gs', 'GS', 'Gol subiti'], ['fantapunti', 'FP', 'Fantapunti']];
 
-/** Schermate che si aprono dagli oggetti del salotto, tutte nello stesso <dialog>: puntate, top e flop, classifica. */
+const ROLES = [['P', 'Portieri'], ['D', 'Difensori'], ['C', 'Centrocampisti'], ['A', 'Attaccanti']];
+const num = (x) => x.toLocaleString('it-IT');
+
+/** Schermate che si aprono dagli oggetti del salotto, tutte nello stesso <dialog>: puntate, top e flop, classifica, prossima giornata, squadre. */
 export function createPanels(root) {
   const heading = root.querySelector('h2');
   const body = root.querySelector('.panel-body');
@@ -24,10 +27,10 @@ export function createPanels(root) {
     if (!root.open) root.showModal();
   }
 
-  const picker = (options, onChange) => {
+  const picker = (options, onChange, label = 'Giornata') => {
     const select = el('select', {}, ...options);
     select.addEventListener('change', () => onChange(select.value));
-    return el('label', { className: 'pill' }, el('span', { textContent: 'Giornata' }), select);
+    return el('label', { className: 'pill' }, el('span', { textContent: label }), select);
   };
 
   function episodes(files, onPick, wanted) {
@@ -85,7 +88,7 @@ export function createPanels(root) {
     const show = (i) => rows.replaceChildren(...classifiche[i].righe.map((r, n) => el('tr', {},
       el('td', { textContent: n + 1 }),
       el('th', { scope: 'row', textContent: r.squadra }, el('small', { textContent: r.chi ?? '' })),
-      ...COLUMNS.map(([key]) => el('td', { textContent: r[key].toLocaleString('it-IT') })))));
+      ...COLUMNS.map(([key]) => el('td', { textContent: num(r[key]) })))));
     const head = el('tr', {}, el('th', { scope: 'col', textContent: '#' }), el('th', { scope: 'col', textContent: 'Squadra' }),
       ...COLUMNS.map(([, short, title]) => el('th', { scope: 'col', title, textContent: short })));
     const options = classifiche.map(({ giornata }, i) => new Option(i ? giornata : `Attuale (dopo la ${giornata}ª)`, i));
@@ -94,6 +97,52 @@ export function createPanels(root) {
     show(0);
   }
 
+  /** { giornata, partite: [{ casa, trasferta, precedenti: [{ giornata, casa, trasferta, risultato }] }] } */
+  function fixtures({ giornata, partite }) {
+    open(`Giornata ${giornata}`, 'fixtures', ...partite.map(({ casa, trasferta, precedenti }) => el('article', { className: 'panel-match' },
+      el('h3', {}, el('span', { textContent: casa }), el('i', { textContent: 'vs' }), el('span', { textContent: trasferta })),
+      ...(precedenti.length ? precedenti.map((p) => el('p', { textContent: `Giornata ${p.giornata}: ${p.casa} – ${p.trasferta} ${p.risultato}` }))
+        : [el('p', { textContent: 'Nessun precedente in questa stagione' })]))));
+  }
+
+  /** Tutte le partite di una giornata a scelta, ricavate dai risultati delle squadre. */
+  function results(squadre) {
+    const list = el('div', { className: 'panel-scroll panel-list' });
+    const of = (name, n) => squadre.find((s) => s.squadra === name).risultati.find((r) => r.giornata === n);
+    const show = (n) => list.replaceChildren(...squadre.map((s) => [s.squadra, of(s.squadra, Number(n))]).filter(([, r]) => r?.casa).map(([casa, r]) => el('article', { className: 'panel-match' },
+      el('h3', {}, el('span', { textContent: casa }), el('b', { textContent: `${r.gf}-${r.gs}` }), el('span', { textContent: r.avversario })),
+      el('p', { textContent: `Fantapunti: ${num(r.fantapunti)} a ${num(of(r.avversario, Number(n)).fantapunti)}` }))));
+    const giornate = squadre[0].risultati.map((r) => r.giornata);
+    open('Risultati', 'results', el('div', { className: 'panel-bar' }, picker(giornate.map((n) => new Option(n, n)), show)), list);
+    show(giornate[0]);
+  }
+
+  /** squadre: [{ squadra, crediti, rosa, risultati }], nell'ordine della classifica. */
+  function squads(squadre) {
+    const card = el('div', { className: 'panel-scroll' });
+    const show = (i) => {
+      const { crediti, rosa, risultati } = squadre[i];
+      const head = el('tr', {}, ...[['G', 'Giornata'], ['Avversario', ''], ['Ris.', 'Risultato'], ['FP', 'Fantapunti'], ['Pos.', 'Posizione in classifica dopo la giornata']]
+        .map(([textContent, title]) => el('th', { scope: 'col', title, textContent })));
+      const rows = risultati.map((r) => {
+        const row = el('tr', {}, el('td', { textContent: r.giornata }), el('th', { scope: 'row', textContent: r.avversario }, el('small', { textContent: r.casa ? 'in casa' : 'in trasferta' })),
+          el('td', { textContent: `${r.gf}-${r.gs}` }), el('td', { textContent: num(r.fantapunti) }), el('td', { textContent: `${r.posizione}°` }));
+        row.dataset.esito = r.gf > r.gs ? 'V' : r.gf < r.gs ? 'P' : 'N';
+        return row;
+      });
+      const spent = rosa.reduce((sum, g) => sum + g.costo, 0);
+      card.replaceChildren(
+        el('h3', { textContent: 'Rosa' }), el('p', { textContent: `${num(spent)} crediti spesi, ${num(crediti)} rimasti` }),
+        ...ROLES.map(([role, title]) => el('section', { className: 'panel-role' }, el('h4', { textContent: title }),
+          el('ul', {}, ...rosa.filter((g) => g.ruolo === role).sort((a, b) => b.costo - a.costo).map((g) => el('li', {}, `${g.nome} `, el('small', { textContent: g.squadra }), el('b', { textContent: g.costo })))))),
+        el('h3', { textContent: 'Risultati' }), el('table', {}, el('thead', {}, head), el('tbody', {}, ...rows)),
+      );
+      card.scrollTop = 0;
+    };
+    open('Le squadre', 'squads', el('div', { className: 'panel-bar' }, picker(squadre.map((s, i) => new Option(`${i + 1}. ${s.squadra}`, i)), show, 'Squadra')), card);
+    show(0);
+  }
+
   addEventListener('resize', () => { if (root.open && root.dataset.kind === 'elevens') fitGraphic(body.querySelector('.board')); });
-  return { episodes, elevens, table, close: () => root.close(), get isOpen() { return root.open; } };
+  return { episodes, elevens, table, fixtures, results, squads, close: () => root.close(), get isOpen() { return root.open; } };
 }

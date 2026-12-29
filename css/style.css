@@ -121,11 +121,13 @@ a.pill:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 #back { margin-left: 0; }
 
 /* --- salotto a riposo: niente puntata, si clicca in giro --- */
-.lounge :is(#back, .controls, .pill:has(#section)),
+.lounge :is(.controls, .pill:has(#section)),
+.lounge:not(.pitch) :is(#back, .pitch-nav),
+.pitch .home-nav,
 body:not(.lounge) .lounge-nav { display: none; }
 .lounge:not(.talking) .dialog { visibility: hidden; }
 
-.lounge-nav { position: fixed; bottom: 16px; left: 50%; translate: -50% 0; z-index: 3; display: flex; gap: 8px; }
+.lounge-nav { position: fixed; bottom: 16px; left: 50%; translate: -50% 0; z-index: 3; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: max-content; max-width: calc(100% - 16px); }
 .lounge-nav button, .panel-tabs button {
   padding: 7px 14px 8px; border: 0; border-radius: 8px; white-space: nowrap; cursor: pointer;
   color: var(--night); background: var(--gold); font: italic 800 19px/1.2 var(--title);
@@ -135,7 +137,24 @@ body:not(.lounge) .lounge-nav { display: none; }
 .lounge-nav .on-focus:not(:focus-visible) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 :is(.lounge-nav, #panel) :is(button, select):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
-/* --- schermate: puntate, top e flop, classifica --- */
+/* fumetto dei battibecchi: la punta sta sulla testa di chi parla */
+.bubble {
+  --tip: 0px;
+  position: fixed; left: 0; top: 0; z-index: 2; translate: -50% calc(-100% - 12px); margin: 0; padding: 9px 15px 10px; width: max-content; max-width: min(300px, 74vw);
+  border-radius: 14px; color: var(--night); background: #fff; font-size: 17px; line-height: 1.3; text-align: center; box-shadow: 0 6px 18px #0006;
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.bubble::after { content: ""; position: absolute; left: calc(50% + var(--tip)); top: 100%; translate: -50% -1px; border: 9px solid transparent; border-top: 11px solid #fff; border-bottom: 0; }
+.bubble.on { opacity: 1; }
+#shout {
+  position: fixed; left: 50%; top: 24%; z-index: 4; translate: -50% 0; margin: 0; padding: .05em .5em .12em; width: max-content; max-width: 94vw; pointer-events: none; opacity: 0;
+  color: var(--night); background: #ffcf5c; border-radius: 10px; font: italic 800 clamp(30px, 5vw, 58px)/1.1 var(--title); text-align: center; box-shadow: 0 8px 24px #0007;
+}
+#shout.on { opacity: 1; animation: shout .35s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes shout { from { opacity: 0; scale: .5; } }
+#party { position: fixed; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
+
+/* --- schermate: puntate, top e flop, classifica, prossima giornata, squadre --- */
 #panel { width: min(860px, calc(100% - 20px)); max-width: none; max-height: none; padding: 0; border: 2px solid var(--gold); border-radius: 12px; overflow: hidden; color: var(--ink); background: #0c1638; box-shadow: 0 18px 40px rgba(0, 0, 0, .5); }
 #panel::backdrop { background: rgba(4, 8, 26, .6); }
 .panel-box { display: flex; flex-direction: column; max-height: calc(100dvh - 24px); }
@@ -153,6 +172,27 @@ body:not(.lounge) .lounge-nav { display: none; }
 .panel-tabs button[aria-pressed="false"] { color: var(--ink); background: #21397f; }
 .panel-empty { margin: auto; padding: 24px; text-align: center; }
 #panel .board { position: static; flex: 1; min-height: 0; width: 100%; transform: none; box-shadow: none; pointer-events: auto; }
+
+.panel-match { padding: 10px 14px 12px; border-left: 5px solid var(--gold); border-radius: 6px; background: #14265c; }
+.panel-match h3 { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin: 0 0 4px; font: italic 800 23px/1.15 var(--title); }
+.panel-match h3 span:first-child { text-align: right; }
+.panel-match b { font-size: 28px; color: #ffcf5c; }
+.panel-list { display: grid; gap: 10px; }
+.panel-match i { font-size: 16px; color: var(--gold); }
+.panel-match p { margin: 0; text-align: center; font-size: 14px; color: #cdd6f5; }
+[data-kind="fixtures"], [data-kind="results"], [data-kind="squads"] { max-width: 640px !important; }
+.panel-scroll :is(h3, h4) { margin: 14px 0 4px; font: italic 800 22px/1.2 var(--title); color: #ffcf5c; }
+.panel-scroll h3:first-child { margin-top: 0; }
+.panel-scroll h4 { margin-top: 10px; font-size: 18px; color: var(--ink); }
+.panel-scroll > p { margin: 0; font-size: 15px; color: #cdd6f5; }
+.panel-role ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 16px; margin: 0; padding: 0; list-style: none; }
+.panel-role li { display: flex; align-items: baseline; gap: 6px; padding: 4px 0; border-bottom: 1px solid rgba(217, 171, 69, .2); }
+.panel-role small { color: #cdd6f5; }
+.panel-role b { margin-left: auto; color: #ffcf5c; }
+[data-kind="squads"] tbody tr:first-child { background: none !important; }
+[data-kind="squads"] td:nth-child(3) { color: #ffe066 !important; }
+[data-esito="V"] td:nth-child(3) { color: #8fe388 !important; }
+[data-esito="P"] td:nth-child(3) { color: #ff9a92 !important; }
 
 .panel-scroll { overflow: auto; }
 #panel table { width: 100%; border-collapse: collapse; font-size: 17px; font-variant-numeric: tabular-nums; }
@@ -388,6 +428,8 @@ body:not(.lounge) .lounge-nav { display: none; }
   .tiers .chip { padding: 3px 8px; column-gap: 8px; }
   .chip-name { font-size: 16px; }
   .lounge-nav button { padding: 7px 11px 8px; }
+  .lounge .dialog { bottom: 112px; } /* i pulsanti vanno su due righe */
+  .panel-match h3 { font-size: 18px; }
   .panel-body { padding: 8px; }
   #panel table { font-size: 15px; }
   #panel :is(td, th) { padding: 8px 3px; }
@@ -398,7 +440,7 @@ body:not(.lounge) .lounge-nav { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dialog.done .dialog-arrow, .portrait, .board, .board-row { animation: none; }
+  .dialog.done .dialog-arrow, .portrait, .board, .board-row, #shout.on { animation: none; }
 }
 
 /* --- sigla ------------------------------------------------------------------ */

@@ -12,6 +12,17 @@ const COLORS = ['#ffcf5c', '#ffffff', '#3a6fd8', '#38ad5c', '#e2574c'];
 const el = (className, text = '') => Object.assign(document.createElement('div'), { className, textContent: text });
 const clamp = (x) => Math.min(1, Math.max(0, x));
 
+/** Pioggia di coriandoli, dura circa 4 secondi. */
+export function confetti() {
+  const box = el('intro-confetti');
+  for (let i = 0; i < 70; i++) {
+    const bit = el('');
+    bit.style.cssText = `left:${Math.random() * 100}%;background:${COLORS[i % COLORS.length]};--d:${1.6 + Math.random() * 1.6}s;--w:${Math.random() * 0.5}s;--x:${(Math.random() - 0.5) * 30}vw;--r:${Math.random() * 1400 - 700}deg`;
+    box.append(bit);
+  }
+  return box;
+}
+
 /** Cosa si vede all'istante t, presentando gli ospiti nell'ordine order: luce (0–1), chi è inquadrato, avanzamento k dell'inquadratura, act = quanto è in posa. */
 function shotAt(t, order) {
   if (t < BAR) return { part: 'open', k: clamp(t / BAR), light: t < 0 ? 0.12 : [0.3, 0.5, 0.75, 1][Math.floor(t / BEAT)] ?? 1, act: 0 };
@@ -59,13 +70,7 @@ export function createIntro(root, stage) {
     }]);
     cues.push([LOGO, () => card.replaceChildren(createLogo(), el('intro-wipe'))]);
     cues.push([FINAL, () => {
-      const confetti = el('intro-confetti');
-      for (let i = 0; i < 70; i++) {
-        const bit = el('');
-        bit.style.cssText = `left:${Math.random() * 100}%;background:${COLORS[i % COLORS.length]};--d:${1.6 + Math.random() * 1.6}s;--w:${Math.random() * 0.5}s;--x:${(Math.random() - 0.5) * 30}vw;--r:${Math.random() * 1400 - 700}deg`;
-        confetti.append(bit);
-      }
-      card.append(confetti, el('intro-episode', label));
+      card.append(confetti(), el('intro-episode', label));
     }]);
 
     while (cues[0][0] < fromBar * BAR) cues.shift();

@@ -2,8 +2,9 @@ import { createScene } from './scene.js';
 import { createDialog } from './dialog.js';
 import { createBoard } from './board.js';
 import { createPlayer } from './player.js';
-import { createIntro } from './intro.js';
+import { confetti, createIntro } from './intro.js';
 import { createPanels } from './panels.js';
+import { createBanter } from './banter.js';
 import { parseEpisode, isPitchside } from './parser.js';
 import { CAST, HOST, PITCHSIDE, SEATS, seatsFor } from './cast.js';
 import { listEpisodes, loadEpisode, listElevens, loadElevens, loadStudio, episodeLabel } from './episodes.js';
@@ -37,9 +38,20 @@ const SPOTS = {
   play: { label: 'Scegli la puntata', ready: () => files.length, open: () => pickEpisode() },
   tactics: { label: 'Top e flop 11', ready: () => elevens.length, open: () => panels.elevens(elevens, (n) => loadElevens(db, n)) },
   trophy: { label: 'La classifica', ready: () => studio?.classifiche?.length, open: () => panels.table(studio.classifiche) },
+  pouf: { label: 'La prossima giornata', ready: () => studio?.prossima, open: () => panels.fixtures(studio.prossima) },
+  jersey: { label: 'Le squadre', ready: () => studio?.squadre?.length, open: () => panels.squads(studio.squadre) },
+  breakfast: { label: 'La colazione', ready: () => studio?.classifiche?.length, open: () => panels.table(studio.classifiche) }, // il cartellino vero lo scrive dressStudio
+  pitch: { label: 'Vai a Bordo Campo', ready: () => studio?.campo, open: () => goToPitch(true) },
+  // a bordo campo: parla quasi sempre Pietro, anche per le sue cipolle e il suo spaventapasseri
+  campo_pietro: { label: CAST.pietro.name, talks: true, ready: () => studio?.campo?.pietro?.length, open: () => talkTo('pietro', studio.campo.pietro) },
+  campo_massimo: { label: CAST.massimo.name, talks: true, ready: () => studio?.campo?.massimo?.length, open: () => talkTo('massimo', studio.campo.massimo) },
+  scarecrow: { label: 'Lo spaventapasseri', talks: true, ready: () => studio?.campo?.spaventapasseri?.length, open: () => talkTo('pietro', studio.campo.spaventapasseri) },
+  onion: { label: 'Cogli la cipolla', ready: () => true, open: (index) => pullOnion(index) },
+  ball: { label: 'Tira in porta', ready: () => true, open: () => shoot() },
+  board: { label: 'I risultati', ready: () => studio?.squadre?.length, open: () => panels.results(studio.squadre) },
   cone: { label: 'Visita il Cantiere di Mapello', ready: () => true, open: () => { location.href = 'cantiere.html'; } },
   ...Object.fromEntries([HOST, ...SEATS, PITCHSIDE.reporter].map((id) => [id, {
-    label: CAST[id].name, talks: true, ready: () => studio?.frasi?.[id]?.length, open: () => talkTo(id),
+    label: CAST[id].name, talks: true, ready: () => studio?.frasi?.[id]?.length, open: () => talkTo(id, studio.frasi[id]),
   }])),
 };
 
@@ -48,13 +60,49 @@ function pickEpisode(wanted) {
   if (!reducedMotion) intro.prepare();
 }
 
-const phrase = {}; // a che frase è arrivato ognuno
-function talkTo(id) {
-  const lines = studio.frasi[id];
-  phrase[id] = ((phrase[id] ?? Math.floor(Math.random() * lines.length)) + 1) % lines.length;
+const phrase = new Map(); // a che frase è arrivato ogni elenco
+function talkTo(speaker, lines) {
+  const n = ((phrase.get(lines) ?? Math.floor(Math.random() * lines.length)) + 1) % lines.length;
+  phrase.set(lines, n);
   mode.add('talking');
-  dialog.show({ kind: 'line', speaker: id, text: lines[phrase[id]] }, 0, 1);
-  stage.setSpeaker(id);
+  dialog.show({ kind: 'line', speaker, text: lines[n] }, 0, 1);
+  stage.setSpeaker(speaker);
+}
+
+/** Dal salotto al bordo campo, passando dalla TV, e ritorno. */
+function goToPitch(on) {
+  hush();
+  mode.toggle('pitch', on);
+  stage.setVisit(on);
+  goals = shots = 0;
+}
+
+let shoutTimer = 0;
+function shout(text) {
+  const box = $('#shout');
+  box.textContent = text;
+  box.classList.remove('on');
+  void box.offsetWidth; // fa ripartire l'animazione
+  box.classList.add('on');
+  clearTimeout(shoutTimer);
+  shoutTimer = setTimeout(() => box.classList.remove('on'), 1500);
+}
+
+let goals = 0;
+let shots = 0;
+async function shoot() {
+  const result = await stage.kick();
+  if (!result || !mode.contains('pitch')) return;
+  shots++;
+  if (result === 'gol') goals++;
+  shout(`${{ gol: 'GOOOL!', palo: 'Palo!', fuori: 'Alle stelle!' }[result]} ${goals} su ${shots}`);
+}
+
+function pullOnion(index) {
+  const left = stage.pull(index);
+  if (left === null) return;
+  if (left) shout(left === 1 ? 'Ne resta una!' : `Ne restano ${left}`);
+  else if (studio?.campo?.cipolle?.length) talkTo('pietro', studio.campo.cipolle);
 }
 
 function hush() {
@@ -66,6 +114,7 @@ function hush() {
 function enterLounge() {
   player = null;
   mode.add('lounge');
+  mode.remove('pitch');
   hush();
   board.show(null);
   $('#live').hidden = true;
@@ -80,21 +129,42 @@ function leaveEpisode() {
   enterLounge();
 }
 
+const PITCH_SPOTS = ['campo_pietro', 'campo_massimo', 'scarecrow', 'onion', 'ball', 'board'];
 for (const [id, spot] of Object.entries(SPOTS)) {
-  if (spot.talks) $('.lounge-nav').append(Object.assign(document.createElement('button'), { type: 'button', className: 'on-focus', textContent: spot.label }));
-  const button = spot.talks ? $('.lounge-nav').lastChild : $(`[data-spot="${id}"]`);
-  button.addEventListener('click', () => {
+  const nav = $(PITCH_SPOTS.includes(id) ? '.pitch-nav' : '.home-nav');
+  if (spot.talks) nav.append(Object.assign(document.createElement('button'), { type: 'button', className: 'on-focus', textContent: spot.label }));
+  const button = spot.talks ? nav.lastChild : $(`[data-spot="${id}"]`);
+  button?.addEventListener('click', () => {
     if (!spot.talks) hush();
     spot.open();
   });
   spot.button = button;
 }
 
+const banter = createBanter($('#bubble'), stage, () => !player && !mode.contains('talking') && !mode.contains('pitch') && !panels.isOpen && !intro.active);
+
+/** Lo studio segue la classifica: i cornetti di chi è ultimo, coriandoli se è cambiato il primo. */
+function dressStudio() {
+  banter.lines = studio?.scambi ?? [];
+  const [now, before] = studio?.classifiche ?? [];
+  if (!now) return;
+  const last = now.righe.at(-1).chi ?? now.righe.at(-1).squadra;
+  stage.setBreakfast(last);
+  SPOTS.breakfast.label = `La colazione la offre ${last}`;
+  if (!before || now.righe[0].squadra === before.righe[0].squadra || reducedMotion) return;
+  const party = confetti();
+  party.id = 'party';
+  document.body.append(party);
+  setTimeout(() => party.remove(), 4500);
+}
+
 // col mouse il cartellino compare passandoci sopra; al tatto il cono, che cambia pagina, vuole un secondo tocco
 let shownTag = null;
+let shownIndex; // quale, se ce n'è più d'uno (le cipolle)
 function showTag(e) {
   const spot = $('#board').hidden ? stage.hotspot(e.clientX, e.clientY) : null;
   shownTag = spot && SPOTS[spot.id]?.ready() ? spot.id : null;
+  shownIndex = spot?.index;
   const tag = $('#tag');
   tag.classList.toggle('on', !!shownTag);
   $('#stage').style.cursor = shownTag || player ? 'pointer' : 'default';
@@ -113,7 +183,7 @@ $('#stage').addEventListener('click', (e) => {
   if (shownTag === 'cone' && before !== 'cone') return;
   $('#tag').classList.remove('on');
   if (!player && !SPOTS[shownTag].talks) hush();
-  SPOTS[shownTag].open();
+  SPOTS[shownTag].open(shownIndex);
 });
 
 // --- puntata ---
@@ -178,7 +248,7 @@ document.addEventListener('keydown', (e) => {
 $('.dialog').addEventListener('click', advance);
 $('#next').addEventListener('click', advance);
 $('#prev').addEventListener('click', () => player?.prev());
-$('#back').addEventListener('click', leaveEpisode);
+$('#back').addEventListener('click', () => (player ? leaveEpisode() : goToPitch(false)));
 sectionSelect.addEventListener('change', () => player?.go(Number(sectionSelect.value)));
 
 /** Carica puntate, top e flop, classifiche e frasi: quelle vere con il login, altrimenti la demo. */
@@ -205,7 +275,8 @@ async function start() {
     listElevens(db).catch((err) => { console.error(err); return []; }),
     loadStudio(db).catch((err) => { console.error(err); return null; }),
   ]);
-  for (const spot of Object.values(SPOTS)) spot.button.hidden = !spot.ready();
+  for (const { button, ready } of Object.values(SPOTS)) if (button) button.hidden = !ready();
+  dressStudio();
   // un link a una puntata apre l'elenco già su quella: serve comunque un tocco per far suonare la sigla
   const fromHash = decodeURIComponent(location.hash.slice(1));
   if (files.includes(fromHash)) pickEpisode(fromHash);

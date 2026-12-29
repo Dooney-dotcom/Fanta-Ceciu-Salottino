@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CAST, HOST, PITCHSIDE, SEATS } from './cast.js';
 import { makeCharacter } from './characters.js';
-import { ballTexture, buildStudio, SCREEN } from './studio.js';
+import { ballTexture, buildStudio, CORNER, SCREEN } from './studio.js';
+import { addBreakfast, addChristmas, isChristmas, makePitchSign } from './decor.js';
 import { buildPitchside } from './pitchside.js';
 
 const WIDE = { pos: new THREE.Vector3(0, 5.6, 19), look: new THREE.Vector3(0, 2.3, -1.5) };
@@ -52,6 +53,7 @@ export function addLights(scene, environment) {
  * Scena 3D: lo studio e, dentro la sua TV, il bordo campo.
  * setSpeaker(id|null): sposta camera e faro su chi parla. setPitchside(bool): entra nella TV o ne esce.
  * setSeats(ids, lounge): chi sta in poltrona; lounge = puntata non in corso, c'è anche l'inviato e ogni tanto qualcuno si mette in posa.
+ * setVisit(bool): a bordo campo si va anche da soli, a riposo: c'è l'orto e si clicca in giro (pull e kick: vedi pitchside.js).
  * setIntro(shot|null): la sigla prende camera, luci e gesti; shot() dice cosa inquadrare (vedi intro.js).
  * isSpeaking(): la bocca si muove solo se true.
  */
@@ -84,11 +86,17 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
   addLights(field.scene, environment);
   const live = new THREE.WebGLRenderTarget(1536, Math.round((1536 * SCREEN.h) / SCREEN.w), { type: THREE.HalfFloatType, samples: 4 });
 
-  const { seats, host, setScreen, setLive, spots } = buildStudio(scene);
+  const { seats, host, setScreen, setLive, spots } = buildStudio(scene, { christmas: isChristmas() });
+  const twinkle = isChristmas() ? addChristmas(scene, CORNER, SCREEN) : null;
   const made = {}; // personaggi già costruiti: si fanno solo quando servono
   let chars = {}; // chi è in studio adesso
   let seated = SEATS;
+  const sign = makePitchSign();
+  scene.add(sign);
   let lounge = false;
+  // chi sta battibeccando a riposo (camera ferma), con chi, e fino a quando muove la bocca
+  let chatter = { id: null };
+  const setChatter = (id, to, ms = 0) => { chatter = { id, to, until: clock.elapsedTime + ms / 1000 }; };
   let pace = 0; // a che punto è la camminata dell'inviato
   /** Chi sta in poltrona, da sinistra a destra. */
   function setSeats(ids, idle = false) {
@@ -132,6 +140,7 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
   let speaker = null; // chi parla in studio
   let current = null; // chi parla, ovunque sia
   let pitchside = false;
+  let visiting = false;
   // viaggio: 0 = studio, 1 = lo schermo riempie l'inquadratura (qui si cambia scena), 2 = bordo campo
   let trip = 0;
   let studioFov = FOV;
@@ -164,7 +173,13 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
     frameShot();
   }
 
+  function setVisit(on) {
+    visiting = on;
+    setPitchside(on);
+  }
+
   function setPitchside(on) {
+    if (on) field.setVisit(visiting); // uscendo resta com'è, finché la camera non è fuori dalla TV
     pitchside = on;
     if (reducedMotion) trip = on ? 2 : 0;
     setSpeaker(current);
@@ -226,6 +241,10 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
     camera.aspect = w / h;
     // su schermi stretti allarga l'inquadratura per non tagliare presentatore e poltrone
     studioFov = w / h < 1.3 ? FOV * Math.min(2.2, 1.3 / (w / h)) : FOV;
+    // la freccia per il bordo campo sta a destra, dentro l'inquadratura; sui telefoni davanti a sinistra
+    if (camera.aspect < 1) sign.position.set(-2, -0.9, 6.8); // più bassa, o copre Enrico
+    else sign.position.set(THREE.MathUtils.clamp(Math.tan(THREE.MathUtils.degToRad(studioFov / 2)) * camera.aspect * 18.2 - 1.3, 7, 8.4), 0, 0.8);
+    sign.rotation.y = camera.aspect < 1 ? 0.1 : -0.25;
     frameShot();
   }
   new ResizeObserver(resize).observe(canvas);
@@ -285,13 +304,17 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
     spot.intensity += (goal.spot - spot.intensity) * k;
     spot.position.lerp(tmp.set(spot.target.position.x, 8, spot.target.position.z + 4), k);
 
+    sign.visible = lounge && !(speaker && camera.aspect < 1); // lì davanti coprirebbe chi parla
+    if (twinkle && !reducedMotion) twinkle(t);
+    const focus = speaker ?? chatter.id;
     for (const [i, [id, c]] of Object.entries(chars).entries()) {
-      const talking = id === speaker;
-      // chi parla guarda la camera, gli altri guardano chi parla
-      tmp.copy(talking || !speaker ? camera.position : chars[speaker].group.position);
+      const talking = id === focus;
+      // chi parla guarda la camera (o quello con cui battibecca), gli altri guardano chi parla
+      const target = chars[talking && !speaker ? chatter.to : focus];
+      tmp.copy(target && target !== c ? target.group.position : camera.position);
       c.group.worldToLocal(tmp);
       const yaw = THREE.MathUtils.clamp(Math.atan2(tmp.x, tmp.z), -0.9, 0.9);
-      c.update(t, dt, { talking, speaking: talking && speaking, yaw, ...(lounge && idleMoves(id, c, i, t, dt, !!speaker)) });
+      c.update(t, dt, { talking, speaking: talking && (speaker ? speaking : t < chatter.until), yaw, ...(lounge && idleMoves(id, c, i, t, dt, !!focus)) });
     }
     setLive(trip > 0 ? live.texture : null);
     if (trip > 0) {
@@ -304,27 +327,44 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
   });
 
   // cosa si può cliccare: [id, centro, mezza larghezza, mezza altezza] in metri
-  const OBJECTS = [['cone', spots.cone, 0.45, 0.5], ['tactics', spots.tactics, 1.1, 1.45], ...spots.trophies.map((at) => ['trophy', at, 0.5, 0.65])];
+  const OBJECTS = [['cone', spots.cone, 0.45, 0.5], ['tactics', spots.tactics, 1.1, 1.45], ['jersey', spots.jersey, 1, 1], ['pouf', spots.pouf, 0.62, 0.62], ...spots.trophies.map((at) => ['trophy', at, 0.5, 0.65])];
   const PLAY = ['play', spots.play, 2.1, 1.25];
-  const chest = new THREE.Vector3();
-  /** Cosa c'è nel punto (px, py) dello schermo: { id, x, top } con il bordo alto in pixel, o null. Personaggi e play solo a riposo; durante sigla e bordo campo niente. */
+  const BREAKFAST = ['breakfast', spots.breakfast, 0.42, 0.3];
+  let breakfast = false;
+  function setBreakfast(name) {
+    if (breakfast) return;
+    breakfast = true;
+    addBreakfast(scene, spots.breakfast, name);
+  }
+  /** Cosa c'è nel punto (px, py) dello schermo: { id, index, x, top } con il bordo alto in pixel, o null. Personaggi e play solo a riposo; durante sigla, intervista e viaggi niente. */
   function hotspot(px, py) {
+    if (visiting && trip === 2) return pick(field.spots(), field.camera, px, py);
     if (intro || trip > 0) return null;
+    const people = lounge ? Object.entries(chars).map(([id, c]) => [id, c.group.position.clone().setY(c.group.position.y + 1.15), 0.7, 1.15]) : [];
+    const arrow = sign.visible ? [['pitch', sign.position.clone().setY(sign.position.y + 2.95), 1.1, 0.5]] : [];
+    return pick([...people, ...OBJECTS, ...arrow, ...(breakfast ? [BREAKFAST] : []), ...(lounge ? [PLAY] : [])], camera, px, py);
+  }
+
+  function pick(spots, cam, px, py) {
     const [w, h] = [canvas.clientWidth, canvas.clientHeight];
-    const people = lounge ? Object.entries(chars).map(([id, c]) => [id, c.group.position, 0.7, 1.15]) : [];
-    // i personaggi stanno davanti agli oggetti: si guardano per primi, dal più vicino
-    people.sort((a, b) => b[1].z - a[1].z);
-    for (const [id, base, halfW, halfH] of [...people, ...OBJECTS, ...(lounge ? [PLAY] : [])]) {
-      const at = people.some((p) => p[0] === id) ? chest.copy(base).setY(base.y + halfH) : base;
-      const meter = h / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.distanceTo(at));
-      tmp.copy(at).project(camera);
+    // quello che sta davanti copre quello che sta dietro
+    for (const [id, at, halfW, halfH, index] of spots.sort((a, b) => b[1].z - a[1].z)) {
+      const meter = h / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.position.distanceTo(at));
+      tmp.copy(at).project(cam);
       if (tmp.z > 1) continue; // dietro la camera
       const [x, y] = [((tmp.x + 1) / 2) * w, ((1 - tmp.y) / 2) * h];
       const [rx, ry] = [Math.max(22, halfW * meter), Math.max(22, halfH * meter)]; // mai più piccolo di un dito
-      if (Math.abs(px - x) < rx && Math.abs(py - y) < ry) return { id, x, top: y - ry };
+      if (Math.abs(px - x) < rx && Math.abs(py - y) < ry) return { id, index, x, top: y - ry };
     }
     return null;
   }
 
-  return { setSpeaker, setScreen, setPitchside, setIntro, setSeats, hotspot, get seats() { return seated; } };
+  /** Punto sopra la testa di un personaggio, in pixel. */
+  function headOf(id) {
+    const p = chars[id].group.position;
+    tmp.set(p.x, p.y + 2.45, p.z).project(camera);
+    return { x: ((tmp.x + 1) / 2) * canvas.clientWidth, y: ((1 - tmp.y) / 2) * canvas.clientHeight };
+  }
+
+  return { setSpeaker, setChatter, setBreakfast, headOf, setScreen, setPitchside, setVisit, pull: field.pull, kick: field.kick, setIntro, setSeats, hotspot, get seats() { return seated; } };
 }

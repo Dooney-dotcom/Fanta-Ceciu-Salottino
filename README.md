@@ -23,8 +23,14 @@ All'inizio, e quando finisce una puntata, si clicca in giro (o si usano i pulsan
 - **tasto play sullo schermo:** elenco delle puntate. `#giornata_1_demo.md` nell'URL apre l'elenco già su quella;
 - **lavagna:** top e flop 11 di una giornata a scelta;
 - **coppe:** classifica attuale o dopo una giornata a scelta;
+- **pallone gigante:** la prossima giornata, con i precedenti;
+- **maglia:** rosa, risultati e posizioni di ogni squadra;
+- **cornetti sul tavolino:** li offre chi è ultimo in classifica;
 - **personaggi:** una frase ciascuno, che cambia a ogni click;
+- **freccia "Vai a Bordo Campo":** si entra nella TV e si trova Pietro che zappa l'orto. Si parla con lui e Massimo, si colgono le cipolle, si tira in porta, dal tabellone si aprono i risultati;
 - **cono:** il cantiere.
+
+Se nessuno clicca, ogni tanto due personaggi battibeccano da soli. Dall'8 dicembre al 6 gennaio ci sono albero e lucine; se il primo in classifica è cambiato, all'ingresso piovono coriandoli.
 
 Durante la puntata: Spazio / Invio / → / click = avanti (completa la frase se sta ancora scrivendo), ← / Backspace = indietro.
 Il menu "Tema" salta a una sezione, "Salottino" torna al salotto.
@@ -32,7 +38,7 @@ Il menu "Tema" salta a una sezione, "Salottino" torna al salotto.
 ## Moduli in `js/`
 
 `parser` (md → battute), `cast` (personaggi, alias, colori), `toon` (materiali, texture), `sculpt` (superfici scolpite: capelli, vestiti, mani), `faces` (volti dipinti),
-`characters` (personaggi chibi), `studio` (scenografia: maxischermo, poltrone, arredo), `pitchside` (bordo campo, dentro la TV), `scene` (luci, camera), `dialog` (box testo), `board` (grafiche), `panels` (schermate: puntate, top e flop, classifica),
+`characters` (personaggi chibi), `studio` (scenografia: maxischermo, poltrone, arredo), `pitchside` (bordo campo, dentro la TV), `scene` (luci, camera), `dialog` (box testo), `board` (grafiche), `panels` (schermate che si aprono dagli oggetti), `banter` (battibecchi), `decor` (Natale, cornetti, freccia), `garden` (l'orto a bordo campo),
 `intro` (sigla), `logo` (il logo che si compone), `jingle` (la musica, generata dal codice), `player` (avanti/indietro), `episodes` (elenco e caricamento puntate), `auth` (login Supabase), `login` (pagina iniziale), `main` (collega tutto il salotto).
 
 ## Dati di lavagna, coppe e personaggi
@@ -40,7 +46,10 @@ Il menu "Tema" salta a una sezione, "Salottino" torna al salotto.
 Con il login dalla tabella `gioco`, altrimenti da `demo/`:
 
 - `top11_N` (`demo/top11.json`), uno per giornata: `[{ title, rows: [{ label, chips: [{ name, detail }] }], caption }]`;
-- `studio` (`demo/studio.json`): `{ classifiche: [{ giornata, righe: [{ squadra, chi, punti, giocate, V, N, P, gf, gs, fantapunti }] }], frasi: { personaggio: [testo] } }`,
+- `studio` (`demo/studio.json`): `{ classifiche: [{ giornata, righe: [{ squadra, chi, punti, giocate, V, N, P, gf, gs, fantapunti }] }], frasi: { personaggio: [testo] }, scambi: [[{ chi, testo }]],
+  campo: { pietro, massimo, spaventapasseri, cipolle: [testo] },
+  squadre: [{ squadra, crediti, rosa: [{ nome, ruolo, squadra, costo }], risultati: [{ giornata, avversario, casa, gf, gs, fantapunti, posizione }] }],
+  prossima: { giornata, partite: [{ casa, trasferta, precedenti: [{ giornata, casa, trasferta, risultato }] }] } }`,
   dalla giornata più recente. In locale vince `data/studio.json`, se c'è (non versionato).
 
 ## Il cantiere (`cantiere.html`)

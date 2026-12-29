@@ -71,5 +71,301 @@
    "Real Divano 78, Atletico Ciabatta 77,5. INCHINATEVI ALLA MEDIA!",
    "Dinamo Lasagna e Sporting Pennichella: zero gol in due. Tutto procede secondo la tabella."
   ]
+ },
+ "squadre": [
+  {
+   "squadra": "Real Divano",
+   "crediti": 7,
+   "rosa": [
+    {
+     "nome": "Cemento",
+     "ruolo": "D",
+     "squadra": "Inventata",
+     "costo": 12
+    },
+    {
+     "nome": "Birillo",
+     "ruolo": "D",
+     "squadra": "Inventata",
+     "costo": 9
+    },
+    {
+     "nome": "Regista",
+     "ruolo": "C",
+     "squadra": "Inventata",
+     "costo": 60
+    },
+    {
+     "nome": "Sosta",
+     "ruolo": "C",
+     "squadra": "Inventata",
+     "costo": 33
+    },
+    {
+     "nome": "Bombardoni",
+     "ruolo": "A",
+     "squadra": "Inventata",
+     "costo": 210
+    },
+    {
+     "nome": "Fuorigioco",
+     "ruolo": "A",
+     "squadra": "Inventata",
+     "costo": 95
+    }
+   ],
+   "risultati": [
+    {
+     "giornata": 1,
+     "avversario": "Atletico Ciabatta",
+     "casa": true,
+     "gf": 3,
+     "gs": 2,
+     "fantapunti": 78,
+     "posizione": 1
+    }
+   ]
+  },
+  {
+   "squadra": "Dinamo Lasagna",
+   "crediti": 7,
+   "rosa": [
+    {
+     "nome": "Guantoni",
+     "ruolo": "P",
+     "squadra": "Inventata",
+     "costo": 20
+    },
+    {
+     "nome": "Voragine",
+     "ruolo": "D",
+     "squadra": "Inventata",
+     "costo": 12
+    },
+    {
+     "nome": "Polmoni",
+     "ruolo": "C",
+     "squadra": "Inventata",
+     "costo": 33
+    },
+    {
+     "nome": "Smarrito",
+     "ruolo": "C",
+     "squadra": "Inventata",
+     "costo": 41
+    },
+    {
+     "nome": "Sgambetti",
+     "ruolo": "A",
+     "squadra": "Inventata",
+     "costo": 95
+    },
+    {
+     "nome": "Traversa",
+     "ruolo": "A",
+     "squadra": "Inventata",
+     "costo": 210
+    }
+   ],
+   "risultati": [
+    {
+     "giornata": 1,
+     "avversario": "Sporting Pennichella",
+     "casa": true,
+     "gf": 0,
+     "gs": 0,
+     "fantapunti": 64,
+     "posizione": 2
+    }
+   ]
+  },
+  {
+   "squadra": "Sporting Pennichella",
+   "crediti": 7,
+   "rosa": [
+    {
+     "nome": "Spazzino",
+     "ruolo": "D",
+     "squadra": "Inventata",
+     "costo": 9
+    },
+    {
+     "nome": "Autogol",
+     "ruolo": "D",
+     "squadra": "Inventata",
+     "costo": 25
+    },
+    {
+     "nome": "Trottola",
+     "ruolo": "C",
+     "squadra": "Inventata",
+     "costo": 41
+    },
+    {
+     "nome": "Letargo",
+     "ruolo": "C",
+     "squadra": "Inventata",
+     "costo": 60
+    }
+   ],
+   "risultati": [
+    {
+     "giornata": 1,
+     "avversario": "Dinamo Lasagna",
+     "casa": false,
+     "gf": 0,
+     "gs": 0,
+     "fantapunti": 61,
+     "posizione": 3
+    }
+   ]
+  },
+  {
+   "squadra": "Atletico Ciabatta",
+   "crediti": 7,
+   "rosa": [
+    {
+     "nome": "Colabrodo",
+     "ruolo": "P",
+     "squadra": "Inventata",
+     "costo": 20
+    },
+    {
+     "nome": "Tramezzi",
+     "ruolo": "D",
+     "squadra": "Inventata",
+     "costo": 25
+    },
+    {
+     "nome": "Fosforo",
+     "ruolo": "C",
+     "squadra": "Inventata",
+     "costo": 18
+    },
+    {
+     "nome": "Pausa",
+     "ruolo": "C",
+     "squadra": "Inventata",
+     "costo": 18
+    },
+    {
+     "nome": "Puntazza",
+     "ruolo": "A",
+     "squadra": "Inventata",
+     "costo": 80
+    },
+    {
+     "nome": "Ciabattone",
+     "ruolo": "A",
+     "squadra": "Inventata",
+     "costo": 80
+    }
+   ],
+   "risultati": [
+    {
+     "giornata": 1,
+     "avversario": "Real Divano",
+     "casa": false,
+     "gf": 2,
+     "gs": 3,
+     "fantapunti": 77.5,
+     "posizione": 4
+    }
+   ]
+  }
+ ],
+ "prossima": {
+  "giornata": 2,
+  "partite": [
+   {
+    "casa": "Atletico Ciabatta",
+    "trasferta": "Real Divano",
+    "precedenti": [
+     {
+      "giornata": 1,
+      "casa": "Real Divano",
+      "trasferta": "Atletico Ciabatta",
+      "risultato": "3-2"
+     }
+    ]
+   },
+   {
+    "casa": "Sporting Pennichella",
+    "trasferta": "Dinamo Lasagna",
+    "precedenti": [
+     {
+      "giornata": 1,
+      "casa": "Dinamo Lasagna",
+      "trasferta": "Sporting Pennichella",
+      "risultato": "0-0"
+     }
+    ]
+   }
+  ]
+ },
+ "scambi": [
+  [
+   {
+    "chi": "numeri",
+    "testo": "Stanis, ho calcolato la sua utilità in questo studio. Il risultato è un arredo."
+   },
+   {
+    "chi": "stanis",
+    "testo": "Un arredo. Ma in primo piano."
+   },
+   {
+    "chi": "numeri",
+    "testo": "Falso. In secondo. Ho misurato."
+   }
+  ],
+  [
+   {
+    "chi": "enrico",
+    "testo": "Anto&Lele, trenta secondi: chi vince il campionato?"
+   },
+   {
+    "chi": "antolele",
+    "testo": "Il Real Divano. No, aspetta. Quanti gettoni sono?"
+   },
+   {
+    "chi": "enrico",
+    "testo": "Uno."
+   },
+   {
+    "chi": "antolele",
+    "testo": "Allora non lo so."
+   }
+  ],
+  [
+   {
+    "chi": "stanis",
+    "testo": "Pietro, le dispiace passeggiare fuori campo? Mi copre la luce."
+   },
+   {
+    "chi": "pietro",
+    "testo": "La luce l'è di tutti!"
+   },
+   {
+    "chi": "stanis",
+    "testo": "Sottotitoli, per favore."
+   }
+  ]
+ ],
+ "campo": {
+  "pietro": [
+   "Le cipolle le un tradiscono mai! Tu le pianti e loro le stanno lì. Come la difesa dell'Atletico Ciabatta!",
+   "Mi dicono: un si pole coltivare a bordo campo! Le mi' cipolle le si muovono più del centrocampo dello Sporting Pennichella!"
+  ],
+  "massimo": [
+   "Guardi, noi pensiamo cipolla per cipolla.",
+   "Il prato è in ottime condizioni. Quello che resta."
+  ],
+  "spaventapasseri": [
+   "Codesto l'è i' mi' difensore! Fermo, zitto, e un passa nemmeno un passero.",
+   "La dieci l'ho data a lui perché l'è l'unico che un l'ha chiesta."
+  ],
+  "cipolle": [
+   "MAREMMA! Le m'hai colte tutte! E ora icché ci metto nella schiacciata?!"
+  ]
  }
 }

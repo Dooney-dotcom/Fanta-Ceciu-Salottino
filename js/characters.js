@@ -168,6 +168,12 @@ function microphone(arm) {
   mesh(arm, G.torus(0.096, 0.011), soft(0x9a98a3), { pos: [0, -0.51, 0.4], shadow: false });
 }
 
+/** Zappa, allungata nel verso del braccio: con le braccia avanti la lama tocca terra. */
+function hoe(arm) {
+  mesh(arm, limb([[0, -0.2, 0.06], [0, -0.9, 0.05], [0, -1.62, 0.04]], [0.026, 0.028, 0.028], { sides: 8 }), soft(0x9a6a40));
+  mesh(arm, G.rbox(0.24, 0.04, 0.3, 0.012), soft(0x8d939c), { pos: [0, -1.62, -0.1], rot: [0.35, 0, 0] });
+}
+
 /** Foglio (o cartellina) con righe finte: nessun testo leggibile. */
 function sheet(arm, { pos, rot, w = 0.3, h = 0.4, board }) {
   const g = new THREE.Group();
@@ -434,7 +440,8 @@ const OUTFITS = {
     mesh(torso, G.rbox(0.085, 0.035, 0.014, 0.005), flat(0x2c55c4), { pos: [0.25, 0.5, chest.front(0.25, 0.47) + 0.032], rot: [0, 0.55, 0], shadow: false });
     if (!look.mic) mesh(torso, G.rbox(0.03, 0.05, 0.02, 0.005), steel, { pos: [0.25, 0.555, chest.front(0.25, 0.555) + 0.03], rot: [0, 0.55, 0], shadow: false });
     // il foglietto con le prove
-    sheet(arms[1], { pos: [0, -0.55, 0.15], rot: [-0.8, 0, 0.08] });
+    if (look.hoe) hoe(arms[1]);
+    else sheet(arms[1], { pos: [0, -0.55, 0.15], rot: [-0.8, 0, 0.08] });
   },
 };
 
@@ -490,7 +497,7 @@ function abacus(arm) {
   });
 }
 
-/** Personaggio animato. update(t, dt, { talking, speaking, yaw, offering, act, walk }) a ogni frame. walk (0–1) = cammina (solo look.standing). act (0–1) = in posa per la sigla. */
+/** Personaggio animato. update(t, dt, { talking, speaking, yaw, offering, act, walk, dig }) a ogni frame. walk (0–1) = cammina (solo look.standing). dig = zappa (solo look.hoe). act (0–1) = in posa per la sigla. */
 export function makeCharacter(look) {
   const group = new THREE.Group();
   const hipY = look.standing ? STAND_Y : HIP_Y;
@@ -564,7 +571,7 @@ export function makeCharacter(look) {
   let gesture = 0; // 0..1, sale quando il personaggio ha la parola
   let offer = 0; // 0..1, quanto porge il microfono all'altro
 
-  function update(t, dt, { talking = false, speaking = false, yaw, offering = false, act = 0, walk = 0 }) {
+  function update(t, dt, { talking = false, speaking = false, yaw, offering = false, act = 0, walk = 0, dig = false }) {
     const tt = t + phase;
     const k = 1 - Math.exp(-dt * 8);
     offer += ((offering ? 1 : 0) - offer) * (1 - Math.exp(-dt * 4));
@@ -585,6 +592,14 @@ export function makeCharacter(look) {
       arms[0].rotation.x = look.mic ? -0.7 - Math.max(gesture, offer) * 0.7 : -0.1 - gesture * 0.4 - swing(0) * 0.6;
       if (look.mic) arms[0].rotation.z = 0.1 * gesture - 0.75 * offer;
       arms[1].rotation.x = -0.1 - gesture * 0.5 - swing(2.2) * 0.7;
+    }
+
+    if (look.hoe) { // due mani sulla zappa: su piano, giù di colpo; quando parla la tiene ferma e gesticola con l'altra
+      const beat = (tt * 0.55) % 1;
+      const lift = dig ? (beat < 0.65 ? Math.sin((beat / 0.65) * Math.PI / 2) : Math.max(0, 1 - (beat - 0.65) / 0.12)) : 0;
+      arms[1].rotation.set(-0.95 - lift * 1.05, 0, -0.3);
+      if (dig) arms[0].rotation.set(-0.95 - lift * 1.05, 0, 0.42);
+      torso.rotation.x += ((dig ? 0.24 - lift * 0.3 : 0) - torso.rotation.x) * (1 - Math.exp(-dt * 20));
     }
 
     if (walk) {

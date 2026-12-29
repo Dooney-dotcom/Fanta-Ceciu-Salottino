@@ -6,6 +6,7 @@ import { grid, limb } from './sculpt.js';
 // maxischermo con lo stadio e due librerie illuminate con maglia, lavagna tattica, coppe e palloni.
 const WALL_Z = -5.8;
 export const SCREEN = { w: 10, h: 4.5, y: 3.35, z: WALL_Z + 0.56 };
+export const CORNER = { x: -10.6, z: WALL_Z + 1.3 };
 const PLAY_Y = 0.36; // centro del tasto play, in quota di altezza dello schermo
 const NAVY = 0x14265c;
 const NIGHT = 0x0c1638;
@@ -418,7 +419,7 @@ const wallTexture = () => canvasTexture(2048, 1024, (g, w, h) => {
 });
 
 /** Costruisce lo studio: posti degli ospiti, posto del presentatore, setScreen(title, subtitle) o setScreen() per il tasto play, setLive(texture), spots = centri degli oggetti cliccabili. */
-export function buildStudio(scene) {
+export function buildStudio(scene, { christmas = false } = {}) {
   const room = new THREE.Group();
   const gold = std(GOLD, 0.3, 0.7);
   const wood = std(WOOD, 0.6);
@@ -470,7 +471,7 @@ export function buildStudio(scene) {
 
   // librerie: maglia, lavagna tattica, coppe e palloni
   const ballMat = new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 });
-  const spots = { play: new THREE.Vector3(0, SCREEN.y + (0.5 - PLAY_Y - 0.1) * SCREEN.h, SCREEN.z), trophies: [] };
+  const spots = { play: new THREE.Vector3(0, SCREEN.y + (0.5 - PLAY_Y - 0.1) * SCREEN.h, SCREEN.z), trophies: [], pouf: new THREE.Vector3(6.5, 0.62, -0.5), breakfast: new THREE.Vector3(TABLE.x + 0.5, 0.6, TABLE.z + 0.55) };
   /** Centro di un oggetto della libreria g, in coordinate della scena. */
   const spotIn = (g, x, y, z) => {
     g.updateMatrixWorld(true);
@@ -484,6 +485,7 @@ export function buildStudio(scene) {
     cone(g, 1.12, 2.18, 0.1);
     spots.cone = spotIn(g, 1.12, 2.55, 0.1);
     jersey(g, [0, 3.8, -0.1]);
+    spots.jersey = spotIn(g, 0, 3.8, 0);
     cup(g, -0.75, 2.2);
     cup(g, 0.8, 1.6);
     mesh(g, G.sphere(0.32), ballMat, { pos: [0.05, 0.82, 0.08], rot: [0.5, 0.3, 0] });
@@ -496,10 +498,9 @@ export function buildStudio(scene) {
     cup(g, 0.1, 2.2);
     mesh(g, G.sphere(0.32), ballMat, { pos: [0.95, 0.82, 0.05], rot: [1, 0.2, 0.4] });
   });
-  plant(room, -10.6, WALL_Z + 1.3);
-  plant(room, 10.6, WALL_Z + 1.3);
+  if (!christmas) plant(room, CORNER.x, CORNER.z); // a Natale qui c'è l'albero
   // pallone gigante, a terra come un pouf
-  mesh(room, G.sphere(0.62, 48, 32), ballMat, { pos: [6.5, 0.62, -0.5], rot: [0.35, 0.5, 0.2] });
+  mesh(room, G.sphere(0.62, 48, 32), ballMat, { pos: spots.pouf.toArray(), rot: [0.35, 0.5, 0.2] });
 
   // tavolino con pallone, tazze e giornale rosa
   const table = new THREE.Group();
