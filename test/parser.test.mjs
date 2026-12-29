@@ -67,6 +67,9 @@ assert.equal(reporterFor(duo.map((i) => i.speaker)), 'ciccio');
 assert.equal(reporterFor(['pietro', 'massimo']), 'pietro');
 assert.equal(reporterFor([]), 'pietro');
 
+assert.deepEqual(parseEpisode('> 1: Alfa – Beta\n> X: Gamma – Delta\nQUELLA DEL FANTA: Ecco.').items[0].graphic.rows.map((r) => r.label), ['1', 'X']);
+assert.equal(parseEpisode('QUELLA DEL FANTA: Segno 2.').items[0].speaker, 'fanta');
+
 // La demo: ogni riga parlata diventa una battuta di un personaggio noto.
 const dir = new URL('../demo/', import.meta.url);
 for (const f of readdirSync(dir).filter((f) => f.endsWith('.md'))) {

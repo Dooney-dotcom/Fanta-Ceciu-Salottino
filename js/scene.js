@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { CAST, HOST, PITCHSIDE, SEATS } from './cast.js';
+import { CAST, HOST, ORACLE, PITCHSIDE, SEATS } from './cast.js';
 import { makeCharacter } from './characters.js';
 import { ballTexture, buildStudio, CORNER, SCREEN } from './studio.js';
 import { addBreakfast, addChristmas, isChristmas, makePitchSign } from './decor.js';
@@ -19,6 +19,8 @@ const SLOW_FRAME_MS = 30; // sotto ~33 fps di media si abbassa la risoluzione (s
 // (sugli schermi stretti più al centro e più avanti, o resterebbe fuori)
 const PACING = { x: 5.9, z: 2.6 };
 const PACING_NARROW = { x: 2, z: 7.2 };
+// chi fa i pronostici sta in secondo piano, vicino all'albero; la x la stringe resize() se lo schermo non ci arriva
+const ORACLE_AT = { x: -8.5, y: 0, z: -0.8, rotY: 0.35 };
 
 /** Luci; ritorna dim(k): 1 = piene, 0 = spente. Le stesse per studio e campo, così passando da uno all'altro i personaggi non cambiano. */
 export function addLights(scene, environment) {
@@ -106,6 +108,7 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
   const twinkle = isChristmas() ? addChristmas(scene, CORNER, SCREEN) : null;
   const made = {}; // personaggi già costruiti: si fanno solo quando servono
   let chars = {}; // chi è in studio adesso
+  const oracleAt = { ...ORACLE_AT };
   let seated = SEATS;
   const sign = makePitchSign();
   scene.add(sign);
@@ -119,7 +122,7 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
     seated = ids;
     lounge = idle;
     for (const c of Object.values(chars)) scene.remove(c.group);
-    chars = Object.fromEntries([[HOST, host], ...ids.map((id, i) => [id, seats[i]])].map(([id, place]) => {
+    chars = Object.fromEntries([[HOST, host], [ORACLE, oracleAt], ...ids.map((id, i) => [id, seats[i]])].map(([id, place]) => {
       const c = (made[id] ??= makeCharacter(CAST[id].look));
       c.group.position.set(place.x, place.y, place.z);
       c.group.rotation.y = place.rotY;
@@ -260,6 +263,8 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
     // la freccia per il bordo campo sta a destra, dentro l'inquadratura; sui telefoni davanti a sinistra
     if (camera.aspect < 1) sign.position.set(-2, -0.9, 6.8); // più bassa, o copre Enrico
     else sign.position.set(THREE.MathUtils.clamp(Math.tan(THREE.MathUtils.degToRad(studioFov / 2)) * camera.aspect * 18.2 - 1.3, 7, 8.4), 0, 0.8);
+    oracleAt.x = Math.max(ORACLE_AT.x, 0.9 - Math.tan(THREE.MathUtils.degToRad(studioFov / 2)) * camera.aspect * (WIDE.pos.z - ORACLE_AT.z));
+    chars[ORACLE].group.position.x = oracleAt.x;
     sign.rotation.y = camera.aspect < 1 ? 0.1 : -0.25;
     frameShot();
   }
@@ -343,7 +348,7 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
   });
 
   // cosa si può cliccare: [id, centro, mezza larghezza, mezza altezza] in metri
-  const OBJECTS = [['cone', spots.cone, 0.45, 0.5], ['sede', spots.phone, 0.45, 0.35], ['gazzetta', spots.paper, 0.38, 0.2], ['tactics', spots.tactics, 1.1, 1.45], ['jersey', spots.jersey, 1, 1], ['pouf', spots.pouf, 0.62, 0.62], ...spots.trophies.map((at) => ['trophy', at, 0.5, 0.65])];
+  const OBJECTS = [['cone', spots.cone, 0.45, 0.5], ['sede', spots.phone, 0.45, 0.35], ['gazzetta', spots.paper, 0.38, 0.2], ['tactics', spots.tactics, 1.1, 1.45], ['jersey', spots.jersey, 1, 1], ['trophy', spots.trophy, 0.5, 0.65]];
   const PLAY = ['play', spots.play, 2.1, 1.25];
   const BREAKFAST = ['breakfast', spots.breakfast, 0.42, 0.3];
   let breakfast = false;
@@ -368,5 +373,11 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
     return { x: ((tmp.x + 1) / 2) * canvas.clientWidth, y: ((1 - tmp.y) / 2) * canvas.clientHeight };
   }
 
-  return { setSpeaker, setChatter, setBreakfast, headOf, setScreen, setPitchside, setVisit, setReporter: field.setReporter, pull: field.pull, kick: field.kick, setIntro, setSeats, hotspot, get seats() { return seated; } };
+  /** Lo stesso, per i due che chiacchierano a bordo campo. */
+  function pitchHeadOf(id) {
+    const { x, y } = field.headOf(id);
+    return { x: ((x + 1) / 2) * canvas.clientWidth, y: ((1 - y) / 2) * canvas.clientHeight };
+  }
+
+  return { pitch: { setChatter: field.setChatter, headOf: pitchHeadOf }, setSpeaker, setChatter, setBreakfast, headOf, setScreen, setPitchside, setVisit, setReporter: field.setReporter, pull: field.pull, kick: field.kick, setIntro, setSeats, hotspot, get seats() { return seated; } };
 }

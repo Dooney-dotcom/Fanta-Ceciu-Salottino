@@ -45,6 +45,16 @@ ANTO&LELE: Zero a zero. Io mi sono propio addormentato, come in ritiro. Speravo 
 ANTO&LELE: Perché anche lo 0-0 è poesia! Con la lasagna nel nome, poi, la fame è un dovere. E facciamo calcio!
 STANIS: Zero a zero è un finale aperto. Significa che ci hanno già rinnovato la stagione.
 
+## Pronostici – La prossima giornata
+
+PRESENTATORE: È stata una mister, adesso indovina il futuro. Quella del fanta: accendiamo le risposte?
+> X: Ciabatta – Divano
+> 2: Pennichella – Lasagna
+> Segno 1, X o 2, visto col cannocchiale.
+QUELLA DEL FANTA: Ciabatta e Divano pari: si conoscono troppo bene. E la Lasagna passa fuori casa, perché dopo uno 0-0 qualcuno deve pur avere fame.
+DOTTOR NOOMERI: Metodo?
+QUELLA DEL FANTA: Un aperitivo.
+
 ## Chiusura
 
 PRESENTATORE: Pagella della giornata: 8 a Real Divano, 5 ad Atletico Ciabatta, 4 al gatto che fa le formazioni. Per lui un premio di consolazione: una fornitura di niente, valida solo nei festivi.

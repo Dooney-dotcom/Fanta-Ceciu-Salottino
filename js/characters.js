@@ -74,6 +74,14 @@ function curls(head, color, nape) {
   }
 }
 
+/** Capelli lunghi dietro alle orecchie, sopra a quelli di base. */
+function longHair(head, color) {
+  for (const s of SIDES) for (let k = 0; k < 4; k++) {
+    const [x, , z] = onHead(s * (1.4 + k * 0.42), 1.5, 1.08);
+    mesh(head, limb([onHead(s * (1.4 + k * 0.42), 1.1, 1.05), [x * 1.05, -0.2, z * 1.05], [x * 1.02, -0.5, z], [x * 1.12, -0.72, z * 1.08]], [0.12, 0.14, 0.12, 0.015], { sides: 12, rings: 16 }), soft(color));
+  }
+}
+
 const locks = (head, color, list) => list.forEach((l) => mesh(head, lock(...l), soft(color)));
 
 const moustache = (head, color, r = [0.03, 0.036, 0.012]) => {
@@ -368,10 +376,7 @@ const OUTFITS = {
   reporter(c) {
     const { torso, chest, head, arms, look } = c;
     hair(head, look.hair, { nape: 2.55, volume: 0.11, strands: 12 });
-    for (const s of SIDES) for (let k = 0; k < 4; k++) {
-      const [x, , z] = onHead(s * (1.4 + k * 0.42), 1.5, 1.08);
-      mesh(head, limb([onHead(s * (1.4 + k * 0.42), 1.1, 1.05), [x * 1.05, -0.2, z * 1.05], [x * 1.02, -0.5, z], [x * 1.12, -0.72, z * 1.08]], [0.12, 0.14, 0.12, 0.015], { sides: 12, rings: 16 }), soft(look.hair));
-    }
+    longHair(head, look.hair);
     const felt = soft(0x3a302c);
     mesh(head, G.cyl(0.92, 0.95, 0.045, 48), felt, { pos: [0, 0.4, -0.06], rot: [-0.14, 0, 0], receive: false });
     mesh(head, G.cyl(0.47, 0.62, 0.42, 40), felt, { pos: [0, 0.62, -0.09], rot: [-0.14, 0, 0], receive: false });
@@ -407,6 +412,23 @@ const OUTFITS = {
       mesh(arm, limb([[s * 0.017, -0.16, -0.01], [s * 0.01, -0.27, -0.005], [0, -0.42, 0.02]], [0.128, 0.122, 0.098], { sides: 18 }), bare);
       mesh(arm, limb([[-s * 0.05, 0.01, 0], [s * 0.02, -0.08, -0.005], [s * 0.016, -0.21, -0.013]], [0.12, 0.135, 0.15], { sides: 18 }), soft(look.shirt));
     });
+  },
+
+  // Quella dei pronostici: capelli lunghi con la frangia, completo nero su una maglia chiara, microfonino e cannocchiale
+  oracle(c) {
+    const { torso, chest, head, arms, look } = c;
+    hair(head, look.hair, { front: 0.8, nape: 2.55, volume: 0.09, strands: 14 });
+    longHair(head, look.hair);
+    locks(head, look.hair, [[-0.7, 0.74, -0.18, 0.42, 0.08, 0.17], [-0.38, 0.66, -0.16, 0.4, 0.09, 0.17], [-0.08, 0.62, -0.12, 0.38, 0.09, 0.16], [0.2, 0.62, 0.14, 0.4, 0.09, 0.16], [0.48, 0.68, 0.18, 0.42, 0.09, 0.17], [0.76, 0.76, 0.2, 0.44, 0.08, 0.16]]);
+    jacket(c, { shirt: 0xf3ece4, bottom: 0.34, collar: false });
+    mesh(torso, G.sphere(0.04, 14, 10), soft(0x16161a), { pos: [-0.17, 0.62, chest.front(-0.17, 0.62) + 0.06], shadow: false });
+    const scope = new THREE.Group();
+    scope.name = 'held';
+    scope.position.set(0, -0.5, 0.06);
+    arms[1].add(scope);
+    for (const [r, y, h, color] of [[0.085, 0.02, 0.2, 0x1f1f24], [0.105, 0.2, 0.2, 0x2a2a30], [0.112, 0.29, 0.03, 0xd9ab45], [0.092, -0.08, 0.03, 0xd9ab45]])
+      mesh(scope, G.cyl(r, r, h, 28), soft(color), { pos: [0, y, 0.05] });
+    mesh(scope, G.cyl(0.085, 0.085, 0.01, 28), flat(0x8fc7e8), { pos: [0, 0.31, 0.05], shadow: false });
   },
 
   // Carpentiere (il cantiere): caschetto, gilet ad alta visibilità sulla maglia
@@ -842,7 +864,12 @@ function makePair({ pair, mic, ...shared }) {
     return c;
   });
   return { group, update(t, dt, moves) {
-    const turn = Math.floor(t / 1.8) % 2;
-    both.forEach((c, i) => c.update(t, dt, { ...moves, talking: moves.talking && i === turn, speaking: moves.speaking && i === turn }));
+    // among = si parlano fra loro: 0 o 1 è chi dei due ha la parola, -1 nessuno
+    const { among = null } = moves;
+    const turn = among ?? Math.floor(t / 1.8) % 2;
+    both.forEach((c, i) => {
+      const mine = i === turn;
+      c.update(t, dt, { ...moves, talking: mine && (among !== null || moves.talking), speaking: mine && (among !== null || moves.speaking), yaw: among === null ? moves.yaw : i ? -0.8 : 0.8 });
+    });
   } };
 }

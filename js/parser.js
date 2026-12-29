@@ -3,8 +3,8 @@ import { castFor } from './cast.js';
 // "**NOME:** testo" oppure "NOME: testo" (nome tutto maiuscolo, per non prendere frasi qualsiasi).
 const LINE = /^(?:\*\*([^*]+?):\*\*|([A-ZÀ-Ý][A-ZÀ-Ý .'&]*?):)\s+(.+)$/;
 const HEADING = /^(#{1,3})\s+(.+)$/;
-// riga di una grafica: "> S: Nome (dettaglio) | Nome"; senza etichetta maiuscola è la didascalia
-const BOARD_ROW = /^([A-Z]{1,4}):\s+(.+)$/;
+// riga di una grafica: "> S: Nome (dettaglio) | Nome" (o i segni 1 e 2 dei pronostici); senza etichetta è la didascalia
+const BOARD_ROW = /^([A-Z]{1,4}|[12]):\s+(.+)$/;
 const stripMd = (s) => s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\*(.+?)\*/g, '$1').trim();
 
 /** Le sezioni "Bordo campo ..." sono l'intervista: la camera entra nella TV. */

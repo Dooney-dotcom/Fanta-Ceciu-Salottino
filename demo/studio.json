@@ -70,6 +70,10 @@
   "numeri": [
    "Real Divano 78, Atletico Ciabatta 77,5. INCHINATEVI ALLA MEDIA!",
    "Dinamo Lasagna e Sporting Pennichella: zero gol in due. Tutto procede secondo la tabella."
+  ],
+  "fanta": [
+   "Ciao. Ti aspettavo. Non è vero, ma ti ha fatto piacere sentirlo.",
+   "Hai degli occhi bellissimi. La formazione un po' meno."
   ]
  },
  "squadre": [
@@ -287,7 +291,11 @@
       "trasferta": "Atletico Ciabatta",
       "risultato": "3-2"
      }
-    ]
+    ],
+    "pronostico": {
+     "segno": "X",
+     "testo": "All'andata è finita per mezzo punto. Stavolta il mezzo punto resta a casa."
+    }
    },
    {
     "casa": "Sporting Pennichella",
@@ -299,7 +307,11 @@
       "trasferta": "Sporting Pennichella",
       "risultato": "0-0"
      }
-    ]
+    ],
+    "pronostico": {
+     "segno": "2",
+     "testo": "Dopo uno 0-0 qualcuno deve segnare. Dico la lasagna."
+    }
    }
   ]
  },
@@ -360,16 +372,28 @@
    "Hakuna Matata, paguri! Qui l'attaccante è solo in area: pijatelo, pijatelo!",
    "La difesa dell'Atletico Ciabatta sta ancora a carica'. Un minuto e arriva."
   ],
-  "massimo": [
-   "Guardi, noi pensiamo cipolla per cipolla.",
-   "Il prato è in ottime condizioni. Quello che resta."
-  ],
   "spaventapasseri": [
    "Codesto l'è i' mi' difensore! Fermo, zitto, e un passa nemmeno un passero.",
    "La dieci l'ho data a lui perché l'è l'unico che un l'ha chiesta."
   ],
   "cipolle": [
    "MAREMMA! Le m'hai colte tutte! E ora icché ci metto nella schiacciata?!"
+  ],
+  "duetti": [
+   [
+    {
+     "chi": "ciccio",
+     "testo": "Pijatelo! PIJATELO!"
+    },
+    {
+     "chi": "joker",
+     "testo": "Ma chi?"
+    },
+    {
+     "chi": "ciccio",
+     "testo": "Nun lo so, ma sta da solo."
+    }
+   ]
   ]
  },
  "sede": {
@@ -512,5 +536,75 @@
     "nota": "Quattro strati di difesa e un attacco al dente."
    }
   ]
+ },
+ "leoni": {
+  "title": "Leoni – I miei 11 leoni",
+  "rows": [
+   {
+    "label": "ATT",
+    "chips": [
+     {
+      "name": "Sfondareti",
+      "detail": "Atletico Ciabatta, 11"
+     },
+     {
+      "name": "Bombardoni",
+      "detail": "Real Divano, 10"
+     },
+     {
+      "name": "Tiralungo",
+      "detail": "Atletico Ciabatta, 9"
+     }
+    ]
+   },
+   {
+    "label": "CEN",
+    "chips": [
+     {
+      "name": "Passalacqua",
+      "detail": "Atletico Ciabatta, 8"
+     },
+     {
+      "name": "Corricchio",
+      "detail": "Real Divano, 7"
+     },
+     {
+      "name": "Lanciani",
+      "detail": "Atletico Ciabatta, 6"
+     },
+     {
+      "name": "Fiatone",
+      "detail": "Real Divano, 5"
+     }
+    ]
+   },
+   {
+    "label": "DIF",
+    "chips": [
+     {
+      "name": "Sbarramento",
+      "detail": "Atletico Ciabatta, 4"
+     },
+     {
+      "name": "Catenaccio",
+      "detail": "Real Divano, 3"
+     },
+     {
+      "name": "Spazzavia",
+      "detail": "Atletico Ciabatta, 2"
+     }
+    ]
+   },
+   {
+    "label": "POR",
+    "chips": [
+     {
+      "name": "Saracinesca",
+      "detail": "Atletico Ciabatta, 1"
+     }
+    ]
+   }
+  ],
+  "caption": "Consigliati per la giornata 2"
  }
 }

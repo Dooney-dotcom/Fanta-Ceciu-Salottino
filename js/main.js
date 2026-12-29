@@ -6,7 +6,7 @@ import { confetti, createIntro } from './intro.js';
 import { createPanels } from './panels.js';
 import { createBanter } from './banter.js';
 import { parseEpisode, isPitchside } from './parser.js';
-import { CAST, HOST, PITCHSIDE, SEATS, seatsFor, reporterFor } from './cast.js';
+import { CAST, HOST, ORACLE, PITCHSIDE, SEATS, seatsFor, reporterFor } from './cast.js';
 import { listEpisodes, loadEpisode, listElevens, loadElevens, loadStudio, episodeLabel } from './episodes.js';
 import { signedClient, logout } from './auth.js';
 
@@ -38,14 +38,12 @@ const SPOTS = {
   play: { label: 'Scegli la puntata', ready: () => files.length, open: () => pickEpisode() },
   tactics: { label: 'Top e flop 11', ready: () => elevens.length, open: () => panels.elevens(elevens, (n) => loadElevens(db, n)) },
   trophy: { label: 'La classifica', ready: () => studio?.classifiche?.length, open: () => panels.table(studio.classifiche) },
-  pouf: { label: 'La prossima giornata', ready: () => studio?.prossima, open: () => panels.fixtures(studio.prossima) },
   jersey: { label: 'Le squadre', ready: () => studio?.squadre?.length, open: () => panels.squads(studio.squadre) },
   breakfast: { label: 'La colazione', ready: () => studio?.classifiche?.length, open: () => panels.table(studio.classifiche) }, // il cartellino vero lo scrive dressStudio
   pitch: { label: 'Vai a Bordo Campo', ready: () => studio?.campo, open: () => goToPitch(true) },
   // a bordo campo: parla quasi sempre Pietro, anche per le sue cipolle e il suo spaventapasseri
   campo_pietro: { label: CAST.pietro.name, talks: true, ready: () => studio?.campo?.pietro?.length, open: () => talkTo('pietro', studio.campo.pietro) },
   campo_ciccio: { label: CAST.ciccio.name, talks: true, ready: () => studio?.campo?.ciccio?.length, open: () => talkTo('ciccio', studio.campo.ciccio) },
-  campo_massimo: { label: CAST.massimo.name, talks: true, ready: () => studio?.campo?.massimo?.length, open: () => talkTo('massimo', studio.campo.massimo) },
   scarecrow: { label: 'Lo spaventapasseri', talks: true, ready: () => studio?.campo?.spaventapasseri?.length, open: () => talkTo('pietro', studio.campo.spaventapasseri) },
   onion: { label: 'Cogli la cipolla', ready: () => true, open: (index) => pullOnion(index) },
   ball: { label: 'Tira in porta', ready: () => true, open: () => shoot() },
@@ -56,7 +54,12 @@ const SPOTS = {
   ...Object.fromEntries([HOST, ...SEATS, PITCHSIDE.reporter].map((id) => [id, {
     label: CAST[id].name, talks: true, ready: () => studio?.frasi?.[id]?.length, open: () => talkTo(id, studio.frasi[id]),
   }])),
+  [ORACLE]: { label: CAST[ORACLE].name, ready: () => studio?.frasi?.[ORACLE]?.length, open: () => {
+    stage.setSpeaker(ORACLE);
+    panels.oracle({ who: CAST[ORACLE], says: nextOf(studio.frasi[ORACLE]), prossima: studio.prossima, leoni: studio.leoni });
+  } },
 };
+$('#panel').addEventListener('close', () => { if (!player && !mode.contains('talking')) stage.setSpeaker(null); });
 
 function pickEpisode(wanted) {
   panels.episodes(files, (file) => open(file).catch(showError), wanted);
@@ -64,11 +67,14 @@ function pickEpisode(wanted) {
 }
 
 const phrase = new Map(); // a che frase è arrivato ogni elenco
-function talkTo(speaker, lines) {
+function nextOf(lines) {
   const n = ((phrase.get(lines) ?? Math.floor(Math.random() * lines.length)) + 1) % lines.length;
   phrase.set(lines, n);
+  return lines[n];
+}
+function talkTo(speaker, lines) {
   mode.add('talking');
-  dialog.show({ kind: 'line', speaker, text: lines[n] }, 0, 1);
+  dialog.show({ kind: 'line', speaker, text: nextOf(lines) }, 0, 1);
   stage.setSpeaker(speaker);
 }
 
@@ -132,7 +138,7 @@ function leaveEpisode() {
   enterLounge();
 }
 
-const PITCH_SPOTS = ['campo_pietro', 'campo_ciccio', 'campo_massimo', 'scarecrow', 'onion', 'ball', 'board'];
+const PITCH_SPOTS = ['campo_pietro', 'campo_ciccio', 'scarecrow', 'onion', 'ball', 'board'];
 for (const [id, spot] of Object.entries(SPOTS)) {
   const nav = $(PITCH_SPOTS.includes(id) ? '.pitch-nav' : '.home-nav');
   if (spot.talks) nav.append(Object.assign(document.createElement('button'), { type: 'button', className: 'on-focus', textContent: spot.label }));
@@ -146,9 +152,12 @@ for (const [id, spot] of Object.entries(SPOTS)) {
 
 const banter = createBanter($('#bubble'), stage, () => !player && !mode.contains('talking') && !mode.contains('pitch') && !panels.isOpen && !intro.active);
 
+const pitchBanter = createBanter($('#bubble'), stage.pitch, () => mode.contains('pitch') && !mode.contains('talking') && !panels.isOpen, { first: 4000, pause: 5000 });
+
 /** Lo studio segue la classifica: i cornetti di chi è ultimo, coriandoli se è cambiato il primo. */
 function dressStudio() {
   banter.lines = studio?.scambi ?? [];
+  pitchBanter.lines = studio?.campo?.duetti ?? [];
   const [now, before] = studio?.classifiche ?? [];
   if (!now) return;
   const last = now.righe.at(-1).chi ?? now.righe.at(-1).squadra;

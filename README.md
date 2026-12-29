@@ -22,12 +22,12 @@ All'inizio, e quando finisce una puntata, si clicca in giro (o si usano i pulsan
 
 - **tasto play sullo schermo:** elenco delle puntate. `#giornata_1_demo.md` nell'URL apre l'elenco già su quella;
 - **lavagna:** top e flop 11 di una giornata a scelta;
-- **coppe:** classifica attuale o dopo una giornata a scelta;
-- **pallone gigante:** la prossima giornata, con i precedenti;
+- **coppa grande a sinistra:** classifica attuale o dopo una giornata a scelta;
 - **maglia:** rosa, risultati e posizioni di ogni squadra;
 - **cornetti sul tavolino:** li offre chi è ultimo in classifica;
-- **personaggi:** una frase ciascuno, che cambia a ogni click;
-- **freccia "Vai a Bordo Campo":** si entra nella TV e si trova Pietro che zappa l'orto. Si parla con lui, Massimo e la coppia Ciccio&Joker, si colgono le cipolle, si tira in porta, dal tabellone si aprono i risultati;
+- **chi fa i pronostici** (vicino all'albero): le partite della prossima giornata, con i precedenti e i segni, e i suoi 11 leoni, i giocatori consigliati;
+- **altri personaggi:** una frase ciascuno, che cambia a ogni click;
+- **freccia "Vai a Bordo Campo":** si entra nella TV e si trova Pietro che zappa l'orto. Si parla con lui e con la coppia Ciccio&Joker, che sullo sfondo chiacchiera per conto suo, si colgono le cipolle, si tira in porta, dal tabellone si aprono i risultati;
 - **telefono rosso:** la sede della lega;
 - **giornale rosa sul tavolino:** la redazione della Gazzetta;
 - **cono:** il cantiere.
@@ -49,9 +49,10 @@ Con il login dalla tabella `gioco`, altrimenti da `demo/`:
 
 - `top11_N` (`demo/top11.json`), uno per giornata: `[{ title, rows: [{ label, chips: [{ name, detail }] }], caption }]`;
 - `studio` (`demo/studio.json`): `{ classifiche: [{ giornata, righe: [{ squadra, chi, punti, giocate, V, N, P, gf, gs, fantapunti }] }], frasi: { personaggio: [testo] }, scambi: [[{ chi, testo }]],
-  campo: { pietro, ciccio, massimo, spaventapasseri, cipolle: [testo] },
+  campo: { pietro, ciccio, spaventapasseri, cipolle: [testo], duetti: [[{ chi: 'ciccio' o 'joker', testo }]] },
+  leoni: { title, rows, caption } (una grafica come in `top11_N`),
   squadre: [{ squadra, crediti, rosa: [{ nome, ruolo, squadra, costo }], risultati: [{ giornata, avversario, casa, gf, gs, fantapunti, posizione }] }],
-  prossima: { giornata, partite: [{ casa, trasferta, precedenti: [{ giornata, casa, trasferta, risultato }] }] } }`,
+  prossima: { giornata, partite: [{ casa, trasferta, precedenti: [{ giornata, casa, trasferta, risultato }], pronostico: { segno, testo } }] } }`, dove `pronostico` è facoltativo,
   dalla giornata più recente. In locale vince `data/studio.json`, se c'è (non versionato).
 
 ## La sede (`sede.html`)
@@ -86,4 +87,4 @@ Una sezione che inizia con `## Bordo campo` è l'intervista: la camera entra nel
 (in `js/cast.js`): `PIETRO` o `CICCIO&JOKER`, secondo chi parla nella sezione. Finita la sezione si torna in studio.
 
 Le righe `> ` in una sezione sono una grafica, visibile dalla battuta dopo fino a fine sezione: `> S: Nome (dettaglio) | Nome` è una riga
-con etichetta (1–4 lettere maiuscole), senza etichetta è la didascalia. Con l'etichetta `POR` diventa un campo (`ATT`, `CEN`, `DIF`, `POR`).
+con etichetta (1–4 lettere maiuscole, o i segni `1` e `2` dei pronostici), senza etichetta è la didascalia. Con l'etichetta `POR` diventa un campo (`ATT`, `CEN`, `DIF`, `POR`).

@@ -154,7 +154,7 @@ body:not(.lounge) .lounge-nav { display: none; }
 @keyframes shout { from { opacity: 0; scale: .5; } }
 #party { position: fixed; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
 
-/* --- schermate: puntate, top e flop, classifica, prossima giornata, squadre --- */
+/* --- schermate: puntate, top e flop, classifica, pronostici, squadre --- */
 #panel { width: min(860px, calc(100% - 20px)); max-width: none; max-height: none; padding: 0; border: 2px solid var(--gold); border-radius: 12px; overflow: hidden; color: var(--ink); background: #0c1638; box-shadow: 0 18px 40px rgba(0, 0, 0, .5); }
 #panel::backdrop { background: rgba(4, 8, 26, .6); }
 .panel-box { display: flex; flex-direction: column; max-height: calc(100dvh - 24px); }
@@ -180,7 +180,9 @@ body:not(.lounge) .lounge-nav { display: none; }
 .panel-list { display: grid; gap: 10px; }
 .panel-match i { font-size: 16px; color: var(--gold); }
 .panel-match p { margin: 0; text-align: center; font-size: 14px; color: #cdd6f5; }
-[data-kind="fixtures"], [data-kind="results"], [data-kind="squads"] { max-width: 640px !important; }
+.panel-match .panel-tip { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #ffffff22; text-align: left; font-size: 15px; line-height: 1.4; color: var(--ink); }
+.panel-tip b { flex: none; width: 38px; border-radius: 6px; text-align: center; font: italic 800 26px/38px var(--title); color: #fff; background: #a5333f; }
+[data-kind="results"], [data-kind="squads"] { max-width: 640px !important; }
 .panel-scroll :is(h3, h4) { margin: 14px 0 4px; font: italic 800 22px/1.2 var(--title); color: #ffcf5c; }
 .panel-scroll h3:first-child { margin-top: 0; }
 .panel-scroll h4 { margin-top: 10px; font-size: 18px; color: var(--ink); }
@@ -487,3 +489,12 @@ body:not(.lounge) .lounge-nav { display: none; }
 @keyframes intro-up { from { transform: translateY(80vh); } }
 .intro-confetti div { position: absolute; top: -4%; width: 12px; height: 18px; animation: intro-fall var(--d) var(--w) linear both; }
 @keyframes intro-fall { to { transform: translate(var(--x), 112vh) rotate(var(--r)) rotateX(720deg); } }
+
+/* --- pronostici: la frase di chi li fa, poi partite o undici consigliati ------ */
+[data-kind="oracle"] { max-width: 640px !important; }
+[data-kind="oracle"] .panel-box { height: min(780px, calc(100dvh - 24px)); }
+.oracle-says { flex: none; display: flex; align-items: center; gap: 14px; }
+.oracle-says img { flex: none; width: clamp(108px, 22vw, 136px); aspect-ratio: 1; border: 3px solid #a5333f; border-radius: 50%; object-fit: cover; object-position: 50% 4%; background: #f3d9d2; }
+.oracle-says p { margin: 0; font-size: 18px; line-height: 1.4; }
+.oracle-content { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.oracle-content .panel-scroll { overflow: auto; }

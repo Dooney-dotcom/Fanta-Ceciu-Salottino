@@ -15,7 +15,7 @@ const PLACES = {
 
 // la visita dal salottino: orto e porta nella stessa inquadratura. Le x di chi c'è, al posto di PLACES
 const VISIT = { pos: new THREE.Vector3(0.6, 3.4, 13), look: new THREE.Vector3(0.6, 1.9, 0) };
-const VISIT_PLACES = { guest: { x: -3.5, z: 0, rotY: 0.3 }, reporter: { x: 5, z: 0.15, rotY: -0.95 }, duo: { x: -1.05, z: -1, rotY: 0 } };
+const VISIT_PLACES = { reporter: { x: 5, z: 0.15, rotY: -0.95 }, duo: { x: 0.4, z: -9, rotY: 0 } }; // la coppia sta fra la traiettoria dei tiri e lo spaventapasseri
 const BALL = { interview: [-2.5, 0.32, 0.3], visit: [-1.3, 0.32, 1.1] };
 const GOAL = { x: -5, half: 3.4, h: 3, z: -14 };
 const KICK_SECONDS = 1;
@@ -134,9 +134,15 @@ export function buildPitchside() {
   scene.add(farmer.group);
   const guest = people.find((p) => p.role === 'guest');
   const duo = people.find((p) => p.role === 'duo');
-  const visitors = [guest, duo, { id: PITCHSIDE.reporter, role: 'farmer', ...farmer }];
+  const visitors = [duo, { id: PITCHSIDE.reporter, role: 'farmer', ...farmer }];
   const ball = mesh(scene, G.sphere(0.32, 40, 26), new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 }));
   let visit = false;
+  // in visita la coppia chiacchiera sullo sfondo: chi dei due parla ('ciccio' o 'joker') e fino a quando muove la bocca
+  const PAIR = [PITCHSIDE.duo, 'joker'];
+  let chatter = { id: null, until: 0 };
+  const setChatter = (id, to, ms = 0) => { chatter = { id, until: performance.now() + ms }; };
+  /** Punto sopra la testa di uno dei due, in coordinate dello schermo da -1 a 1. */
+  const headOf = (id) => duo.group.children[Math.max(0, PAIR.indexOf(id))].getWorldPosition(new THREE.Vector3()).setY(2.45).project(camera);
   function setVisit(on) {
     visit = on;
     garden.group.visible = farmer.group.visible = on;
@@ -221,9 +227,9 @@ export function buildPitchside() {
       if (digging) tmp.set(3.4, 0, 1.5);
       p.group.worldToLocal(tmp);
       const yaw = THREE.MathUtils.clamp(Math.atan2(tmp.x, tmp.z), -0.9, 0.9);
-      const turn = p.role === 'farmer' ? (digging ? VISIT_PLACES.reporter.rotY : -0.45) : VISIT_PLACES[p.role].rotY;
+      const turn = p.role === 'farmer' ? (digging ? VISIT_PLACES.reporter.rotY : -0.45) : VISIT_PLACES.duo.rotY;
       p.group.rotation.y += (turn - p.group.rotation.y) * k;
-      p.update(t, dt, { talking, speaking: talking && speaking, yaw, dig: digging });
+      p.update(t, dt, { talking, speaking: talking && speaking, yaw, dig: digging, among: p !== duo || talker ? null : performance.now() < chatter.until ? PAIR.indexOf(chatter.id) : -1 });
     }
     garden.update(t);
     moveBall(t);
@@ -253,8 +259,9 @@ export function buildPitchside() {
       const reach = wide * aspect * 8.5;
       if (talker) { // il ritratto sta a destra: chi parla va a sinistra
         const x = talker.group.position.x + reach * (narrow ? 0.5 : 0.3);
-        eyeGoal.set(x, 2.7, 8.5);
-        aimGoal.set(x, narrow ? 0.6 : 1.1, 0);
+        const z = talker === duo ? VISIT_PLACES.duo.z : 0;
+        eyeGoal.set(x, 2.7, z + 8.5);
+        aimGoal.set(x, narrow ? 0.6 : 1.1, z);
       } else {
         eyeGoal.copy(VISIT.pos).setZ(narrow ? 16 : 13);
         aimGoal.copy(VISIT.look);
@@ -280,5 +287,5 @@ export function buildPitchside() {
   }
 
   setVisit(false);
-  return { scene, camera, update, frame, setVisit, setReporter, spots, pull: garden.pull, kick };
+  return { scene, camera, update, frame, setVisit, setReporter, setChatter, headOf, spots, pull: garden.pull, kick };
 }

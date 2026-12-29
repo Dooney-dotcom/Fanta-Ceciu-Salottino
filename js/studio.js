@@ -486,16 +486,13 @@ export function buildStudio(scene, { christmas = false } = {}) {
 
   // librerie: maglia, lavagna tattica, coppe e palloni
   const ballMat = new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 });
-  const spots = { play: new THREE.Vector3(0, SCREEN.y + (0.5 - PLAY_Y - 0.1) * SCREEN.h, SCREEN.z), trophies: [], pouf: new THREE.Vector3(6.5, 0.62, -0.5), breakfast: new THREE.Vector3(TABLE.x + 0.5, 0.6, TABLE.z + 0.55), paper: new THREE.Vector3(TABLE.x - 0.45, 0.65, TABLE.z + 0.5) };
+  const spots = { play: new THREE.Vector3(0, SCREEN.y + (0.5 - PLAY_Y - 0.1) * SCREEN.h, SCREEN.z), breakfast: new THREE.Vector3(TABLE.x + 0.5, 0.6, TABLE.z + 0.55), paper: new THREE.Vector3(TABLE.x - 0.45, 0.65, TABLE.z + 0.5) };
   /** Centro di un oggetto della libreria g, in coordinate della scena. */
   const spotIn = (g, x, y, z) => {
     g.updateMatrixWorld(true);
     return g.localToWorld(new THREE.Vector3(x, y, z));
   };
-  const cup = (g, x, size) => {
-    trophy(g, x, 0.5, 0, size);
-    spots.trophies.push(spotIn(g, x, 0.5 + size * 0.26, 0));
-  };
+  const cup = (g, x, size) => trophy(g, x, 0.5, 0, size);
   bookcase(room, -1, (g) => {
     cone(g, 1.12, 2.18, 0.1);
     spots.cone = spotIn(g, 1.12, 2.55, 0.1);
@@ -504,6 +501,7 @@ export function buildStudio(scene, { christmas = false } = {}) {
     jersey(g, [0, 3.8, -0.1]);
     spots.jersey = spotIn(g, 0, 3.8, 0);
     cup(g, -0.75, 2.2);
+    spots.trophy = spotIn(g, -0.75, 1.07, 0); // si clicca solo questa, le altre coppe sono arredo
     cup(g, 0.8, 1.6);
     mesh(g, G.sphere(0.32), ballMat, { pos: [0.05, 0.82, 0.08], rot: [0.5, 0.3, 0] });
   });
@@ -517,7 +515,7 @@ export function buildStudio(scene, { christmas = false } = {}) {
   });
   if (!christmas) plant(room, CORNER.x, CORNER.z); // a Natale qui c'è l'albero
   // pallone gigante, a terra come un pouf
-  mesh(room, G.sphere(0.62, 48, 32), ballMat, { pos: spots.pouf.toArray(), rot: [0.35, 0.5, 0.2] });
+  mesh(room, G.sphere(0.62, 48, 32), ballMat, { pos: [6.5, 0.62, -0.5], rot: [0.35, 0.5, 0.2] });
 
   // tavolino con pallone, tazze e giornale rosa
   const table = new THREE.Group();

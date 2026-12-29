@@ -42,6 +42,11 @@ export const CAST = {
       pair: [{ shirt: 0x77777b, print: 'mask', belly: 0.05 }, { shirt: 0x2b2230, print: 'clown', cap: 0x8a2140, tattoo: true, belly: 0.03 }],
     },
   },
+  fanta: {
+    name: 'QUELLA DEL FANTA', color: '#a5333f', aliases: ['QUELLA DEL FANTA', 'PRONOSTICI'],
+    portrait: 'asset/fanta.webp',
+    look: { outfit: 'oracle', standing: true, skin: 0xf9d9c2, hair: 0x94704f, iris: 0x7a5238, shirt: 0x2d2c30, pants: 0x2d2c30, shoes: 0x3a2b29, brows: -0.2, mood: 1.1 },
+  },
   massimo: {
     name: 'MASSIMO', color: '#4a4d57', aliases: ['MASSIMO', 'INTERVISTATO'],
     portrait: 'asset/massimo.webp',
@@ -52,6 +57,9 @@ export const CAST = {
 // Il presentatore sta in piedi, gli ospiti in poltrona (da sinistra a destra).
 export const HOST = 'enrico';
 export const SEATS = ['antolele', 'numeri', 'stanis'];
+
+// Sta in piedi vicino all'albero, a riposo e durante le puntate: fa i pronostici della prossima giornata.
+export const ORACLE = 'fanta';
 
 // Intervista a bordo campo: chi risponde a sinistra, chi tiene il microfono a destra: reporter (che lì ha anche l'orto) o duo, una puntata per uno.
 export const PITCHSIDE = { guest: 'massimo', reporter: 'pietro', duo: 'ciccio' };

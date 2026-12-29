@@ -5,12 +5,12 @@ const PAUSE_MS = 22000; // e fra uno e l'altro
  * I battibecchi a riposo: ogni tanto due personaggi si parlano in un fumetto, senza spostare la camera.
  * idle() dice se il salotto è tranquillo: appena smette di esserlo il fumetto sparisce.
  */
-export function createBanter(bubble, stage, idle) {
+export function createBanter(bubble, stage, idle, { first = FIRST_MS, pause = PAUSE_MS } = {}) {
   let queue = [];
   let all = [];
   let lines = null; // battibecco in corso
   let at = 0;
-  let until = FIRST_MS;
+  let until = first;
 
   function say(now) {
     const line = lines[at];
@@ -25,7 +25,7 @@ export function createBanter(bubble, stage, idle) {
   function stop(now) {
     if (lines) stage.setChatter(null);
     lines = null;
-    until = now + PAUSE_MS;
+    until = now + pause;
     bubble.classList.remove('on');
   }
 
@@ -33,7 +33,7 @@ export function createBanter(bubble, stage, idle) {
     requestAnimationFrame(tick);
     if (!all.length || !idle()) {
       if (lines) stop(now);
-      until = Math.max(until, now + FIRST_MS);
+      until = Math.max(until, now + first);
       return;
     }
     if (now > until) {

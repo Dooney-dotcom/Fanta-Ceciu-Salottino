@@ -13,7 +13,7 @@ const COLUMNS = [['punti', 'Pt', 'Punti'], ['giocate', 'G', 'Giocate'], ['V', 'V
 const ROLES = [['P', 'Portieri'], ['D', 'Difensori'], ['C', 'Centrocampisti'], ['A', 'Attaccanti']];
 const num = (x) => x.toLocaleString('it-IT');
 
-/** Schermate che si aprono dagli oggetti del salotto, tutte nello stesso <dialog>: puntate, top e flop, classifica, prossima giornata, squadre, regolamento, albo d'oro, edizioni della Gazzetta, allenatore del mese. */
+/** Schermate che si aprono dagli oggetti del salotto, tutte nello stesso <dialog>: puntate, top e flop, classifica, pronostici, squadre, regolamento, albo d'oro, edizioni della Gazzetta, allenatore del mese. */
 export function createPanels(root) {
   const heading = root.querySelector('h2');
   const body = root.querySelector('.panel-body');
@@ -97,12 +97,35 @@ export function createPanels(root) {
     show(0);
   }
 
-  /** { giornata, partite: [{ casa, trasferta, precedenti: [{ giornata, casa, trasferta, risultato }] }] } */
-  function fixtures({ giornata, partite }) {
-    open(`Giornata ${giornata}`, 'fixtures', ...partite.map(({ casa, trasferta, precedenti }) => el('article', { className: 'panel-match' },
+  /** partite: [{ casa, trasferta, precedenti: [{ giornata, casa, trasferta, risultato }], pronostico: { segno, testo } }] */
+  const matches = (partite) => partite.map(({ casa, trasferta, precedenti, pronostico }) => el('article', { className: 'panel-match' },
       el('h3', {}, el('span', { textContent: casa }), el('i', { textContent: 'vs' }), el('span', { textContent: trasferta })),
       ...(precedenti.length ? precedenti.map((p) => el('p', { textContent: `Giornata ${p.giornata}: ${p.casa} – ${p.trasferta} ${p.risultato}` }))
-        : [el('p', { textContent: 'Nessun precedente in questa stagione' })]))));
+        : [el('p', { textContent: 'Nessun precedente in questa stagione' })]),
+      ...(pronostico ? [el('p', { className: 'panel-tip' }, el('b', { textContent: pronostico.segno }), pronostico.testo)] : [])));
+
+  /** I consigli di chi fa i pronostici: who = personaggio, says = cosa dice, prossima = { giornata, partite }, leoni = grafica con gli undici consigliati. */
+  function oracle({ who, says, prossima, leoni }) {
+    const content = el('div', { className: 'oracle-content' });
+    const views = [
+      prossima && [`Pronostici, giornata ${prossima.giornata}`, () => content.replaceChildren(el('div', { className: 'panel-scroll panel-list' }, ...matches(prossima.partite)))],
+      leoni && ['I miei 11 leoni', () => {
+        const board = el('div', { className: 'board' });
+        content.replaceChildren(board);
+        renderGraphic(board, leoni, leoni.title);
+        fitGraphic(board);
+      }],
+    ].filter(Boolean);
+    const tabs = el('div', { className: 'panel-tabs' }, ...views.map(([textContent, draw], i) => {
+      const b = el('button', { type: 'button', textContent });
+      b.addEventListener('click', () => {
+        [...tabs.children].forEach((t, n) => t.setAttribute('aria-pressed', n === i));
+        draw();
+      });
+      return b;
+    }));
+    open(who.name, 'oracle', el('div', { className: 'oracle-says' }, el('img', { src: who.portrait, alt: '' }), el('p', { textContent: says })), tabs, content);
+    tabs.firstChild?.click();
   }
 
   /** Tutte le partite di una giornata a scelta, ricavate dai risultati delle squadre. */
@@ -203,5 +226,5 @@ export function createPanels(root) {
   }
 
   addEventListener('resize', () => { if (root.open && root.dataset.kind === 'elevens') fitGraphic(body.querySelector('.board')); });
-  return { episodes, elevens, table, fixtures, results, squads, rules, honours, editions, awards, close: () => root.close(), get isOpen() { return root.open; } };
+  return { episodes, elevens, table, results, squads, rules, honours, editions, awards, oracle, close: () => root.close(), get isOpen() { return root.open; } };
 }
