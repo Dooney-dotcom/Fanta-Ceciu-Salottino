@@ -2,6 +2,7 @@
 // title = come lo presenta la sigla. portrait (facoltativo) = ritratto in primo piano mentre parla.
 // outfit sceglie il costume in characters.js; standing = in piedi invece che seduto; mic = microfono in mano; brows = inclinazione sopracciglia (+ arrabbiato, - allegro);
 // mono = in bianco e nero, come un vecchio film; mood = bocca (+ sorriso, - broncio); belly = pancia; gloves = colore dei guanti; fabric: 'tweed' = giacca a quadretti; iris = colore degli occhi;
+// pair = due persone affiancate con una voce sola: ognuna sovrascrive l'aspetto comune;
 // grin = sorride a denti scoperti anche quando tace; stubble (0–1), goatee, spots, wrinkles, browColor = dettagli dipinti sul viso, vedi faces.js.
 export const CAST = {
   enrico: {
@@ -33,6 +34,14 @@ export const CAST = {
     portrait: 'asset/stanis.webp',
     look: { outfit: 'star', mono: true, skin: 0xe4e1de, hair: 0x2b292c, stubble: 0.12, grin: true, shirt: 0x918e8b, pants: 0x4a4848, shoes: 0x2f2c2c, brows: -0.15, mood: 1.1 },
   },
+  ciccio: {
+    name: 'CICCIO&JOKER', color: '#8a2140', aliases: ['CICCIO&JOKER', 'JOKER&CICCIO', 'CICCIO', 'JOKER'],
+    portrait: 'asset/ciccio.webp',
+    look: {
+      outfit: 'streamer', standing: true, skin: 0xf2c09a, hair: 0x2c2320, goatee: 0x2c2320, stubble: 0.15, grin: true, pants: 0x3a3937, shoes: 0x2b2929, brows: -0.2, mood: 1.2,
+      pair: [{ shirt: 0x77777b, print: 'mask', belly: 0.05 }, { shirt: 0x2b2230, print: 'clown', cap: 0x8a2140, tattoo: true, belly: 0.03 }],
+    },
+  },
   massimo: {
     name: 'MASSIMO', color: '#4a4d57', aliases: ['MASSIMO', 'INTERVISTATO'],
     portrait: 'asset/massimo.webp',
@@ -44,8 +53,11 @@ export const CAST = {
 export const HOST = 'enrico';
 export const SEATS = ['antolele', 'numeri', 'stanis'];
 
-// Intervista a bordo campo: chi risponde a sinistra, chi tiene il microfono a destra.
-export const PITCHSIDE = { guest: 'massimo', reporter: 'pietro' };
+// Intervista a bordo campo: chi risponde a sinistra, chi tiene il microfono a destra: reporter (che lì ha anche l'orto) o duo, una puntata per uno.
+export const PITCHSIDE = { guest: 'massimo', reporter: 'pietro', duo: 'ciccio' };
+
+/** Chi fa l'intervista, dai personaggi che ci parlano. */
+export const reporterFor = (speakers) => (speakers.includes(PITCHSIDE.duo) ? PITCHSIDE.duo : PITCHSIDE.reporter);
 
 /** Chi sta in poltrona in una puntata: in quelle vecchie l'inviato parlava dallo studio, al posto dell'ultimo ospite. */
 export const seatsFor = (studioSpeakers) => (studioSpeakers.includes(PITCHSIDE.reporter) ? [...SEATS.slice(0, -1), PITCHSIDE.reporter] : SEATS);

@@ -368,5 +368,5 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
     return { x: ((tmp.x + 1) / 2) * canvas.clientWidth, y: ((1 - tmp.y) / 2) * canvas.clientHeight };
   }
 
-  return { setSpeaker, setChatter, setBreakfast, headOf, setScreen, setPitchside, setVisit, pull: field.pull, kick: field.kick, setIntro, setSeats, hotspot, get seats() { return seated; } };
+  return { setSpeaker, setChatter, setBreakfast, headOf, setScreen, setPitchside, setVisit, setReporter: field.setReporter, pull: field.pull, kick: field.kick, setIntro, setSeats, hotspot, get seats() { return seated; } };
 }

@@ -8,11 +8,14 @@ import { buildGarden } from './garden.js';
 // Lo stadio visto da bordo campo, con l'intervista. È la scena che si vede dentro la TV dello studio.
 const FOV = 32;
 const TWO_SHOT = { pos: new THREE.Vector3(0, 2.6, 9.4), look: new THREE.Vector3(0, 1.35, 0) };
-const PLACES = { guest: { x: -0.95, rotY: 0.45 }, reporter: { x: 0.95, rotY: -0.45 } };
+const PLACES = {
+  reporter: { guest: { x: -0.95, rotY: 0.45 }, reporter: { x: 0.95, rotY: -0.45 } },
+  duo: { guest: { x: -1.7, rotY: 0.45 }, duo: { x: 1.05, rotY: -0.3 } }, // sono in due: il primo ospite si fa più in là
+};
 
 // la visita dal salottino: orto e porta nella stessa inquadratura. Le x di chi c'è, al posto di PLACES
 const VISIT = { pos: new THREE.Vector3(0.6, 3.4, 13), look: new THREE.Vector3(0.6, 1.9, 0) };
-const VISIT_PLACES = { guest: { x: -3.5, z: 0, rotY: 0.3 }, reporter: { x: 5, z: 0.15, rotY: -0.95 } };
+const VISIT_PLACES = { guest: { x: -3.5, z: 0, rotY: 0.3 }, reporter: { x: 5, z: 0.15, rotY: -0.95 }, duo: { x: -1.05, z: -1, rotY: 0 } };
 const BALL = { interview: [-2.5, 0.32, 0.3], visit: [-1.3, 0.32, 1.1] };
 const GOAL = { x: -5, half: 3.4, h: 3, z: -14 };
 const KICK_SECONDS = 1;
@@ -113,14 +116,13 @@ function buildStadium(scene) {
  * frame(aspect, crop, focus): focus 0 = i due al centro come nella TV (crop = quota d'altezza visibile), 1 = chi parla.
  */
 export function buildPitchside() {
+  let onAir = 'reporter'; // chi fa l'intervista: reporter o duo
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x10245e);
   buildStadium(scene);
 
   const people = Object.entries(PITCHSIDE).map(([role, id]) => {
-    const c = makeCharacter({ ...CAST[id].look, standing: true, mic: role === 'reporter' });
-    c.group.position.set(PLACES[role].x, 0, 0);
-    c.group.rotation.y = PLACES[role].rotY;
+    const c = makeCharacter({ ...CAST[id].look, standing: true, mic: role !== 'guest' });
     scene.add(c.group);
     return { id, role, ...c };
   });
@@ -131,20 +133,30 @@ export function buildPitchside() {
   farmer.group.position.set(VISIT_PLACES.reporter.x, 0, VISIT_PLACES.reporter.z);
   scene.add(farmer.group);
   const guest = people.find((p) => p.role === 'guest');
-  const visitors = [guest, { id: PITCHSIDE.reporter, role: 'farmer', ...farmer }];
+  const duo = people.find((p) => p.role === 'duo');
+  const visitors = [guest, duo, { id: PITCHSIDE.reporter, role: 'farmer', ...farmer }];
   const ball = mesh(scene, G.sphere(0.32, 40, 26), new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 }));
   let visit = false;
   function setVisit(on) {
     visit = on;
     garden.group.visible = farmer.group.visible = on;
-    people.find((p) => p.role === 'reporter').group.visible = !on;
-    const place = (on ? VISIT_PLACES : PLACES).guest;
-    guest.group.position.set(place.x, 0, 0);
-    guest.group.rotation.y = place.rotY;
+    for (const p of people) {
+      const place = (on ? VISIT_PLACES : PLACES[onAir])[p.role];
+      p.group.visible = !!place && !(on && p.role === 'reporter'); // in visita al suo posto c'è quello che zappa
+      if (!p.group.visible) continue;
+      p.group.position.set(place.x, 0, place.z ?? 0);
+      p.group.rotation.y = place.rotY;
+    }
     shot = null;
     ball.position.set(...(on ? BALL.visit : BALL.interview));
     ball.rotation.set(0.4, 0.6, 0);
     ball.scale.setScalar(1);
+  }
+
+  /** Chi tiene il microfono nella prossima intervista. */
+  function setReporter(id) {
+    onAir = id === PITCHSIDE.duo ? 'duo' : 'reporter';
+    if (!visit) setVisit(false);
   }
 
   let shot = null; // tiro in corso: { at, to, bounce, result, done }
@@ -181,7 +193,7 @@ export function buildPitchside() {
   }
 
   const spots = () => [
-    ...visitors.map((p) => [`campo_${p.id}`, p.group.position.clone().setY(1.15), 0.7, 1.15]),
+    ...visitors.map((p) => [`campo_${p.id}`, p.group.position.clone().setY(1.15), p === duo ? 1.3 : 0.7, 1.15]),
     ...(shot ? [] : [['ball', ball.position, 0.4, 0.4]]),
     ...garden.spots(),
   ];
@@ -209,7 +221,7 @@ export function buildPitchside() {
       if (digging) tmp.set(3.4, 0, 1.5);
       p.group.worldToLocal(tmp);
       const yaw = THREE.MathUtils.clamp(Math.atan2(tmp.x, tmp.z), -0.9, 0.9);
-      const turn = p.role === 'farmer' ? (digging ? VISIT_PLACES.reporter.rotY : -0.45) : VISIT_PLACES.guest.rotY;
+      const turn = p.role === 'farmer' ? (digging ? VISIT_PLACES.reporter.rotY : -0.45) : VISIT_PLACES[p.role].rotY;
       p.group.rotation.y += (turn - p.group.rotation.y) * k;
       p.update(t, dt, { talking, speaking: talking && speaking, yaw, dig: digging });
     }
@@ -221,14 +233,15 @@ export function buildPitchside() {
     if (visit) return updateVisit(t, dt, { speaker, speaking });
     talker = people.find((p) => p.id === speaker) ?? null;
     side += (sideGoal - side) * (1 - Math.exp(-dt * 3));
-    for (const p of people) {
-      const other = people.find((o) => o !== p);
+    const present = people.filter((p) => p.group.visible);
+    for (const p of present) {
+      const other = present.find((o) => o !== p);
       // si guardano fra loro, girati di tre quarti verso la camera
       tmp.set(other.group.position.x, 0, 1.7);
       p.group.worldToLocal(tmp);
       const yaw = THREE.MathUtils.clamp(Math.atan2(tmp.x, tmp.z), -0.9, 0.9);
       const talking = p === talker;
-      p.update(t, dt, { talking, speaking: talking && speaking, yaw, offering: p.role === 'reporter' && !!talker && !talking });
+      p.update(t, dt, { talking, speaking: talking && speaking, yaw, offering: p !== guest && !!talker && !talking });
     }
   }
 
@@ -254,9 +267,10 @@ export function buildPitchside() {
       return;
     }
     // il ritratto sta a destra: i due vanno a sinistra; sul telefono c'è posto solo per chi parla
-    const closeHalf = half * (narrow ? 1.5 : 1);
+    const crowded = onAir === 'duo'; // in tre serve più spazio, e il ritratto della coppia è largo
+    const closeHalf = half * (narrow ? 1.5 : 1) * (crowded ? 1.15 : 1);
     const reach = closeHalf * aspect * TWO_SHOT.pos.z;
-    sideGoal = !talker ? 0 : narrow ? talker.group.position.x + reach * 0.5 : reach * 0.3;
+    sideGoal = !talker ? 0 : narrow ? talker.group.position.x + reach * (talker === duo ? 0.2 : 0.5) : reach * (crowded ? 0.36 : 0.3);
     const x = side * focus;
     camera.position.set(x, TWO_SHOT.pos.y, TWO_SHOT.pos.z);
     camera.lookAt(look.set(x, TWO_SHOT.look.y - 0.25 * focus, 0));
@@ -266,5 +280,5 @@ export function buildPitchside() {
   }
 
   setVisit(false);
-  return { scene, camera, update, frame, setVisit, spots, pull: garden.pull, kick };
+  return { scene, camera, update, frame, setVisit, setReporter, spots, pull: garden.pull, kick };
 }

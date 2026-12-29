@@ -27,7 +27,7 @@ All'inizio, e quando finisce una puntata, si clicca in giro (o si usano i pulsan
 - **maglia:** rosa, risultati e posizioni di ogni squadra;
 - **cornetti sul tavolino:** li offre chi è ultimo in classifica;
 - **personaggi:** una frase ciascuno, che cambia a ogni click;
-- **freccia "Vai a Bordo Campo":** si entra nella TV e si trova Pietro che zappa l'orto. Si parla con lui e Massimo, si colgono le cipolle, si tira in porta, dal tabellone si aprono i risultati;
+- **freccia "Vai a Bordo Campo":** si entra nella TV e si trova Pietro che zappa l'orto. Si parla con lui, Massimo e la coppia Ciccio&Joker, si colgono le cipolle, si tira in porta, dal tabellone si aprono i risultati;
 - **telefono rosso:** la sede della lega;
 - **giornale rosa sul tavolino:** la redazione della Gazzetta;
 - **cono:** il cantiere.
@@ -49,7 +49,7 @@ Con il login dalla tabella `gioco`, altrimenti da `demo/`:
 
 - `top11_N` (`demo/top11.json`), uno per giornata: `[{ title, rows: [{ label, chips: [{ name, detail }] }], caption }]`;
 - `studio` (`demo/studio.json`): `{ classifiche: [{ giornata, righe: [{ squadra, chi, punti, giocate, V, N, P, gf, gs, fantapunti }] }], frasi: { personaggio: [testo] }, scambi: [[{ chi, testo }]],
-  campo: { pietro, massimo, spaventapasseri, cipolle: [testo] },
+  campo: { pietro, ciccio, massimo, spaventapasseri, cipolle: [testo] },
   squadre: [{ squadra, crediti, rosa: [{ nome, ruolo, squadra, costo }], risultati: [{ giornata, avversario, casa, gf, gs, fantapunti, posizione }] }],
   prossima: { giornata, partite: [{ casa, trasferta, precedenti: [{ giornata, casa, trasferta, risultato }] }] } }`,
   dalla giornata più recente. In locale vince `data/studio.json`, se c'è (non versionato).
@@ -82,8 +82,8 @@ In locale vince `data/cantiere.json`, se c'è (non versionato).
 ## Formato di una puntata
 
 Titolo `# ...`, sezioni `## ...`, battute `NOME: testo` o `**NOME:** testo`. Esempio in `demo/`.
-Una sezione che inizia con `## Bordo campo` è l'intervista: la camera entra nella TV e in campo ci sono i due di `PITCHSIDE`
-(in `js/cast.js`). Finita la sezione si torna in studio.
+Una sezione che inizia con `## Bordo campo` è l'intervista: la camera entra nella TV e in campo ci sono l'ospite e l'inviato di `PITCHSIDE`
+(in `js/cast.js`): `PIETRO` o `CICCIO&JOKER`, secondo chi parla nella sezione. Finita la sezione si torna in studio.
 
 Le righe `> ` in una sezione sono una grafica, visibile dalla battuta dopo fino a fine sezione: `> S: Nome (dettaglio) | Nome` è una riga
 con etichetta (1–4 lettere maiuscole), senza etichetta è la didascalia. Con l'etichetta `POR` diventa un campo (`ATT`, `CEN`, `DIF`, `POR`).

@@ -215,6 +215,54 @@ const tweed = (repeat) => softMap('tweed', repeat, (g, w) => {
   }
 });
 
+const tattoo = () => softMap('tattoo', [3, 2], (g, w) => {
+  g.fillStyle = '#d9a98a';
+  g.fillRect(0, 0, w, w);
+  g.strokeStyle = '#57504f';
+  g.lineWidth = 3;
+  for (let i = 0; i < 7; i++) {
+    g.beginPath();
+    g.arc(jitter(i) * w, jitter(i + 20) * w, 6 + jitter(i + 40) * 10, i, i + 4.6);
+    g.stroke();
+  }
+});
+
+/** Stampe delle magliette: una maschera coi baffi all'insù e un pagliaccio dai capelli verdi, disegnati qui. */
+function paintFace(g, w, { hair, ink, lips, collar }) {
+  const c = w / 2;
+  const oval = (x, y, rx, ry, color) => { g.fillStyle = color; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); };
+  if (collar) { g.fillStyle = collar; g.beginPath(); g.moveTo(w * 0.1, w); g.lineTo(w * 0.32, w * 0.7); g.lineTo(w * 0.68, w * 0.7); g.lineTo(w * 0.9, w); g.fill(); }
+  oval(c, w * 0.3, w * 0.29, w * 0.27, hair);
+  oval(c, w * 0.5, w * 0.24, w * 0.35, '#f4f1ea');
+  for (const s of [-1, 1]) {
+    oval(c + s * w * 0.1, w * 0.45, w * 0.065, w * 0.05, ink);
+    oval(c + s * w * 0.1, w * 0.45, w * 0.025, w * 0.025, '#ffffff');
+    g.strokeStyle = '#1d1a1e';
+    g.lineWidth = w * 0.025;
+    g.beginPath();
+    g.moveTo(c + s * w * 0.04, w * 0.37);
+    g.lineTo(c + s * w * 0.18, w * 0.31);
+    g.stroke();
+    if (lips) continue;
+    g.beginPath(); // i baffi
+    g.moveTo(c, w * 0.62);
+    g.quadraticCurveTo(c + s * w * 0.16, w * 0.66, c + s * w * 0.17, w * 0.5);
+    g.stroke();
+  }
+  if (!lips) return oval(c, w * 0.72, w * 0.06, w * 0.015, '#1d1a1e');
+  g.fillStyle = '#ffffff';
+  g.strokeStyle = lips;
+  g.lineWidth = w * 0.03;
+  g.beginPath();
+  g.moveTo(c - w * 0.17, w * 0.6);
+  g.quadraticCurveTo(c, w * 0.7, c + w * 0.17, w * 0.6);
+  g.quadraticCurveTo(c, w * 0.88, c - w * 0.17, w * 0.6);
+  g.fill();
+  g.stroke();
+}
+const paintMask = (g, w) => paintFace(g, w, { hair: '#2a282c', ink: '#4a474d' });
+const paintClown = (g, w) => paintFace(g, w, { hair: '#3f9a45', ink: '#6b3f8f', lips: '#c3202f', collar: '#6a3a94' });
+
 const OUTFITS = {
   // Massimo: riccioli, pizzetto, completo nero
   suit(c) {
@@ -335,6 +383,30 @@ const OUTFITS = {
     mesh(torso, limb([strap(-0.08, 0.42), strap(-0.16, 0.65), [-0.17, 0.95, 0], [0, 0.98, -0.14], [0.17, 0.95, 0], strap(0.16, 0.65), strap(0.08, 0.42)], Array(7).fill(0.018), { sides: 8, rings: 36 }), soft(BLACK));
     mesh(torso, G.rbox(0.3, 0.2, 0.12, 0.03), soft(0x2b2726), { pos: strap(0, 0.38) });
     mesh(torso, G.cyl(0.075, 0.075, 0.1, 24), soft(0x9a98a3), { pos: [0, 0.37, chest.front(0, 0.38) + 0.14], rot: [Math.PI / 2, 0, 0] });
+  },
+
+  // I due streamer a bordo campo: maglietta con la stampa, pizzetto, orecchino; uno sfumato corto, l'altro col cappellino al contrario
+  streamer(c) {
+    const { torso, chest, head, arms, look } = c;
+    hair(head, look.hair, { front: 0.74, nape: 2.05, volume: look.cap ? 0.02 : 0.08, strands: 9 });
+    moustache(head, look.hair);
+    mesh(head, G.torus(0.05, 0.014), soft(0xe2b64a), { pos: [0.65, -0.22, 0.03], rot: [0, 0.6, 0], shadow: false });
+    if (look.cap) {
+      const felt = vinyl({ color: look.cap, side: THREE.DoubleSide });
+      mesh(head, headShell((phi) => 1.0 + 0.3 * Math.min(1, Math.abs(phi) / 1.4), () => 0.02, () => 0.1, { reach: Math.PI }), felt, { receive: false });
+      mesh(head, limb([onHead(0, 1.02, 1.12), onHead(0.32, 0.86, 1.125), onHead(0, 0.66, 1.125), onHead(-0.32, 0.86, 1.125), onHead(0, 1.02, 1.12)], Array(5).fill(0.02), { sides: 8, rings: 32 }), soft(shade(look.cap, 0.6)), { shadow: false }); // l'apertura sulla fronte
+      mesh(head, G.cyl(0.36, 0.36, 0.05, 36), felt, { pos: [0, 0.1, -0.74], rot: [0.3, 0, 0], scale: [1.1, 1, 0.9] }); // visiera dietro
+    }
+    const print = canvasTexture(256, 256, (g, w) => (look.print === 'clown' ? paintClown : paintMask)(g, w));
+    const m = mesh(torso, chest.patch(0.2, 0.68, () => -0.24, () => 0.24, 0.012), new THREE.MeshStandardMaterial({ map: print, transparent: true, roughness: 0.8 }), { shadow: false, receive: true });
+    m.userData.keep = true;
+    // maniche corte: sotto c'è il braccio nudo, o tatuato
+    const bare = look.tattoo ? tattoo() : soft(look.skin);
+    arms.forEach((arm, i) => {
+      const s = SIDES[i];
+      mesh(arm, limb([[s * 0.017, -0.16, -0.01], [s * 0.01, -0.27, -0.005], [0, -0.42, 0.02]], [0.128, 0.122, 0.098], { sides: 18 }), bare);
+      mesh(arm, limb([[-s * 0.05, 0.01, 0], [s * 0.02, -0.08, -0.005], [s * 0.016, -0.21, -0.013]], [0.12, 0.135, 0.15], { sides: 18 }), soft(look.shirt));
+    });
   },
 
   // Carpentiere (il cantiere): caschetto, gilet ad alta visibilità sulla maglia
@@ -617,6 +689,7 @@ function abacus(arm) {
 
 /** Personaggio animato. update(t, dt, { talking, speaking, yaw, offering, act, walk, dig }) a ogni frame. walk (0–1) = cammina (solo look.standing). dig = zappa (solo look.hoe). act (0–1) = in posa per la sigla. */
 export function makeCharacter(look) {
+  if (look.pair) return makePair(look);
   const group = new THREE.Group();
   const hipY = look.standing ? STAND_Y : HIP_Y;
   const torso = new THREE.Group();
@@ -757,4 +830,19 @@ export function makeCharacter(look) {
   }
 
   return { group, update };
+}
+
+/** Due personaggi che si muovono come uno: si dividono le battute, il microfono ce l'ha il primo. */
+function makePair({ pair, mic, ...shared }) {
+  const group = new THREE.Group();
+  const both = pair.map((own, i) => {
+    const c = makeCharacter({ ...shared, ...own, mic: mic && !i });
+    c.group.position.x = i ? 0.68 : -0.68;
+    group.add(c.group);
+    return c;
+  });
+  return { group, update(t, dt, moves) {
+    const turn = Math.floor(t / 1.8) % 2;
+    both.forEach((c, i) => c.update(t, dt, { ...moves, talking: moves.talking && i === turn, speaking: moves.speaking && i === turn }));
+  } };
 }

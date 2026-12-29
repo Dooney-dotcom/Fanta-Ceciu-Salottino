@@ -235,6 +235,9 @@ body:not(.lounge) .lounge-nav { display: none; }
   right: clamp(-76px, calc((920px - 100vw) / 2), 0px); /* sporge dal box quando c'è spazio */
   bottom: calc(100% + 4px);
   height: min(52vh, 560px);
+  max-width: min(62vw, 460px); /* i ritratti di coppia sono larghi */
+  object-fit: contain;
+  object-position: right bottom;
   animation: portrait .35s cubic-bezier(.2, .8, .2, 1);
 }
 .portrait[hidden] { display: none; }

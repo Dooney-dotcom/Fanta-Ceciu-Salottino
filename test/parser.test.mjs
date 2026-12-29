@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { parseEpisode, isPitchside } from '../js/parser.js';
-import { seatsFor } from '../js/cast.js';
+import { seatsFor, reporterFor } from '../js/cast.js';
 
 const plain = parseEpisode(`# Il Salottino – Giornata 3
 
@@ -60,6 +60,12 @@ assert.equal(games.at(-1).graphic, null);
 // L'inviato sta in poltrona solo nelle puntate vecchie, dove parla dallo studio.
 assert.deepEqual(seatsFor(['enrico', 'stanis', null]), ['antolele', 'numeri', 'stanis']);
 assert.deepEqual(seatsFor(['enrico', 'pietro']), ['antolele', 'numeri', 'pietro']);
+
+// A bordo campo l'intervista la fa chi ci parla.
+const duo = parseEpisode('## Bordo campo – Prova\nCICCIO&JOKER: Paguri!\n**MASSIMO:** Guardi.').items;
+assert.equal(reporterFor(duo.map((i) => i.speaker)), 'ciccio');
+assert.equal(reporterFor(['pietro', 'massimo']), 'pietro');
+assert.equal(reporterFor([]), 'pietro');
 
 // La demo: ogni riga parlata diventa una battuta di un personaggio noto.
 const dir = new URL('../demo/', import.meta.url);

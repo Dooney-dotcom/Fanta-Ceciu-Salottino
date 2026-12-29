@@ -6,7 +6,7 @@ import { confetti, createIntro } from './intro.js';
 import { createPanels } from './panels.js';
 import { createBanter } from './banter.js';
 import { parseEpisode, isPitchside } from './parser.js';
-import { CAST, HOST, PITCHSIDE, SEATS, seatsFor } from './cast.js';
+import { CAST, HOST, PITCHSIDE, SEATS, seatsFor, reporterFor } from './cast.js';
 import { listEpisodes, loadEpisode, listElevens, loadElevens, loadStudio, episodeLabel } from './episodes.js';
 import { signedClient, logout } from './auth.js';
 
@@ -44,6 +44,7 @@ const SPOTS = {
   pitch: { label: 'Vai a Bordo Campo', ready: () => studio?.campo, open: () => goToPitch(true) },
   // a bordo campo: parla quasi sempre Pietro, anche per le sue cipolle e il suo spaventapasseri
   campo_pietro: { label: CAST.pietro.name, talks: true, ready: () => studio?.campo?.pietro?.length, open: () => talkTo('pietro', studio.campo.pietro) },
+  campo_ciccio: { label: CAST.ciccio.name, talks: true, ready: () => studio?.campo?.ciccio?.length, open: () => talkTo('ciccio', studio.campo.ciccio) },
   campo_massimo: { label: CAST.massimo.name, talks: true, ready: () => studio?.campo?.massimo?.length, open: () => talkTo('massimo', studio.campo.massimo) },
   scarecrow: { label: 'Lo spaventapasseri', talks: true, ready: () => studio?.campo?.spaventapasseri?.length, open: () => talkTo('pietro', studio.campo.spaventapasseri) },
   onion: { label: 'Cogli la cipolla', ready: () => true, open: (index) => pullOnion(index) },
@@ -131,7 +132,7 @@ function leaveEpisode() {
   enterLounge();
 }
 
-const PITCH_SPOTS = ['campo_pietro', 'campo_massimo', 'scarecrow', 'onion', 'ball', 'board'];
+const PITCH_SPOTS = ['campo_pietro', 'campo_ciccio', 'campo_massimo', 'scarecrow', 'onion', 'ball', 'board'];
 for (const [id, spot] of Object.entries(SPOTS)) {
   const nav = $(PITCH_SPOTS.includes(id) ? '.pitch-nav' : '.home-nav');
   if (spot.talks) nav.append(Object.assign(document.createElement('button'), { type: 'button', className: 'on-focus', textContent: spot.label }));
@@ -220,6 +221,7 @@ async function open(file) {
   );
   history.replaceState(null, '', `#${encodeURIComponent(file)}`);
   stage.setSeats(seatsFor(items.filter((i) => !isPitchside(i.section)).map((i) => i.speaker)));
+  stage.setReporter(reporterFor(items.filter((i) => isPitchside(i.section)).map((i) => i.speaker)));
   stage.setScreen(screenTitle, 'Si comincia!');
   if (!reducedMotion) await intro.play(episodeLabel(file));
   player.start();
