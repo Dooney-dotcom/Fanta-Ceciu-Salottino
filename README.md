@@ -25,6 +25,16 @@ Comandi: Spazio / Invio / → / click = avanti (completa la frase se sta ancora 
 `characters` (personaggi chibi), `studio` (scenografia: maxischermo, poltrone, arredo), `pitchside` (bordo campo, dentro la TV), `scene` (luci, camera), `dialog` (box testo), `board` (grafiche),
 `intro` (sigla), `logo` (il logo che si compone), `jingle` (la musica, generata dal codice), `player` (avanti/indietro), `episodes` (elenco e caricamento puntate), `auth` (login Supabase), `login` (pagina iniziale), `main` (collega tutto il salotto).
 
+## Il cantiere (`cantiere.html`)
+
+Un piccolo RPG con gli stessi personaggi: si gira per il cantiere, si parla con la squadra, si fa una missione e si apre la sala trofei.
+Comandi: frecce o WASD, oppure tocco dove andare; Spazio / Invio / E per parlare. La partita ricomincia a ogni visita. Ci si arriva dal cono arancione sulla mensola del salottino.
+
+`js/cantiere` (movimento, camera, dialoghi), `js/yard` (scenografia), `js/quest` (condizioni e obiettivi). Personaggi, battute e missioni
+stanno in un JSON: con il login quello vero, dalla tabella `gioco` di Supabase, altrimenti la demo inventata `demo/cantiere.json`.
+In locale vince `data/cantiere.json`, se c'è (non versionato).
+`node test/cantiere.test.mjs [file.json]` controlla che la storia si possa finire.
+
 ## Formato di una puntata
 
 Titolo `# ...`, sezioni `## ...`, battute `NOME: testo` o `**NOME:** testo`. Esempio in `demo/`.

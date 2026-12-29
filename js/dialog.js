@@ -44,7 +44,7 @@ export function createDialog(root) {
     box.classList.toggle('section', isSection);
     box.classList.remove('done');
 
-    const who = item.speaker && CAST[item.speaker];
+    const who = item.who ?? (item.speaker && CAST[item.speaker]); // who: { name, color, portrait } di chi non è nel cast
     nameTag.hidden = isSection;
     nameTag.textContent = who ? who.name : item.name ?? '';
     nameTag.style.setProperty('--who', who ? who.color : '#6b6f80');

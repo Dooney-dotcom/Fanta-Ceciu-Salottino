@@ -1,0 +1,66 @@
+{
+  "title": "Il Cantiere dell'Atletico Ciabatta",
+  "finished": "Assunto! Gira pure per il cantiere",
+  "player": { "look": {} },
+  "intro": [
+    ["", "Cantiere dell'Atletico Ciabatta. È il tuo primo giorno: caschetto bianco, carpentiere in prova."],
+    ["", "Il mister ti aspetta al banco dei disegni."]
+  ],
+  "objectives": [
+    { "until": "inizio", "text": "Presentati a Massimo", "at": "mister" },
+    { "until": "muro", "text": "Porta 3 sacchi di cemento a Tramezzi", "count": ["sacco1", "sacco2", "sacco3"], "at": "difensore" },
+    { "until": "carota", "text": "Trova una carota", "at": "carota" },
+    { "until": "chiave", "text": "Offri la carota al cavallo", "at": "cavallo" },
+    { "until": "sala", "text": "Entra nella sala trofei", "at": "porta" },
+    { "until": "fine", "text": "Torna da Massimo", "at": "mister" }
+  ],
+  "npcs": [
+    { "id": "mister", "name": "MASSIMO", "cast": "massimo", "x": 0, "z": -3.4, "talk": [
+      { "if": ["fine"], "lines": ["Testa alla prossima."] },
+      { "if": ["sala"], "set": "fine", "lines": ["Hai visto la bacheca. Il gruppo è unito, le coppe meno.", "Sei assunto. Lo stipendio lo pensiamo partita per partita."] },
+      { "if": ["inizio"], "lines": ["Noi pensiamo mattone per mattone."] },
+      { "set": "inizio", "lines": ["Guardi, qui si lavora con umiltà.", "La difesa ha tre buchi. Servono tre sacchi di cemento, portali a Tramezzi."] }
+    ] },
+    { "id": "difensore", "name": "TRAMEZZI", "x": -7.3, "z": 0.6, "look": { "skin": 15846556, "hair": 4863523, "beard": true }, "talk": [
+      { "if": ["muro"], "lines": ["Di qui non passa più nessuno. Nemmeno io: ho lasciato dentro le chiavi."] },
+      { "if": ["sacco1", "sacco2", "sacco3"], "set": "muro", "lines": ["Tre sacchi, tre buchi. Finalmente una difesa a tre.", "Ora il cavallo: sta in scuderia e ha mangiato la chiave della sala trofei. Trovagli una carota."] },
+      { "lines": ["Il muro ha tre buchi. Li chiamiamo moduli."] }
+    ] },
+    { "id": "bomber", "name": "BOMBARDONI", "x": 9.6, "z": 5.4, "look": { "skin": 12945759, "hair": 1973790, "stubble": 0.4 }, "talk": [
+      { "lines": ["In panchina sono stato il migliore in campo."], "choices": [
+        { "text": "Quanti gol hai fatto?", "lines": ["Con la betoniera o senza?"] }
+      ] }
+    ] },
+    { "id": "cavallo", "kind": "cavallo", "name": "IL CAVALLO", "color": "#7a2b1e", "x": 12, "z": -6.4, "talk": [
+      { "if": ["chiave"], "lines": ["Iiih!"] },
+      { "if": ["carota"], "set": "chiave", "lines": ["Gnam. Iiih!", ["", "Il cavallo sputa la chiave della sala trofei. È un po' umida."]] },
+      { "lines": ["Prrr.", ["", "Ha qualcosa di metallico fra i denti."]] }
+    ] },
+    { "id": "rosa", "kind": "cartello", "name": "la rosa", "sign": "LA ROSA", "x": 5, "z": -6.4, "talk": [
+      { "lines": [["", "La rosa dell'Atletico Ciabatta."]], "board": { "title": "La rosa", "caption": "Tutta inventata", "rows": [
+        { "label": "D", "chips": [{ "name": "Tramezzi", "detail": "12 crediti" }] },
+        { "label": "A", "chips": [{ "name": "Bombardoni", "detail": "90 crediti" }] }
+      ] } }
+    ] }
+  ],
+  "items": [
+    { "id": "sacco1", "kind": "sacco", "x": 8.6, "z": -4.4, "if": ["inizio"], "label": "Prendi il sacco", "lines": [["", "Un sacco di cemento a presa rapida."]] },
+    { "id": "sacco2", "kind": "sacco", "x": -14.5, "z": 6.5, "if": ["inizio"], "label": "Prendi il sacco", "lines": [["", "Un sacco di cemento. Pesa quanto un attacco titolare."]] },
+    { "id": "sacco3", "kind": "sacco", "x": 14.8, "z": 7.8, "if": ["inizio"], "label": "Prendi il sacco", "lines": [["", "Un sacco di cemento usato come palo della porta."]] },
+    { "id": "carota", "kind": "carota", "x": -14.2, "z": -5, "if": ["muro"], "label": "Prendi la carota", "lines": [["", "Una carota croccante."]] }
+  ],
+  "secrets": [
+    { "id": "bagno", "kind": "bagno", "x": -16.6, "z": -4.1, "near": 2.2, "label": "Bussa", "lines": [["VOCE DAL BAGNO", "Occupato! Dal girone d'andata."]] }
+  ],
+  "secretsDone": [["", "Li hai trovati tutti. Era uno."]],
+  "door": {
+    "if": ["chiave"],
+    "locked": [["", "Chiusa a chiave. Sulla maniglia ci sono segni di denti. Denti da cavallo."]],
+    "welcome": [["", "La sala trofei. L'eco è notevole."]]
+  },
+  "trophies": [
+    { "plaque": "TORNEO DEL BAR", "kind": "coppa", "color": "bronzo", "lines": [["", "Terzo posto al torneo del bar. Le squadre erano tre."]] },
+    { "plaque": "FAIR PLAY", "kind": "pallone", "color": "oro", "lines": [["", "Premio fair play: nessun avversario colpito. Nemmeno il pallone."]] },
+    { "plaque": "SCUDETTO", "kind": "vuota", "lines": [["", "Teca vuota. Il ragno, però, è di proprietà."]] }
+  ]
+}

@@ -204,6 +204,22 @@ const OUTFITS = {
     cuffs(arms, WHITE);
   },
 
+  // Carpentiere (il cantiere): caschetto, gilet ad alta visibilità sulla maglia
+  worker(c) {
+    const { torso, head, arms, look } = c;
+    hair(head, look.hair, { nape: 1.95, volume: 0.05, strands: 11 });
+    if (look.beard) beard(head, look.hair);
+    helmet(head, look.helmet ?? 0xffc62e);
+    const wide = (points) => mesh(torso, body(points, 0.79).shape, soft(points.color));
+    wide(Object.assign([[0.36, -0.02], [0.375, 0.12], [0.36, 0.3], [0.38, 0.5], [0.395, 0.66], [0.365, 0.77], [0.25, 0.86], [0.2, 0.875]], { color: look.vest ?? 0xff7a1a }));
+    for (const y of [0.12, 0.34]) wide(Object.assign([[0.374, y], [0.386, y + 0.035], [0.374, y + 0.07]], { color: 0xf2f4d8 }));
+    cuffs(arms, look.vest ?? 0xff7a1a);
+    if (look.shovel) {
+      mesh(arms[1], G.cyl(0.028, 0.028, 1.3, 12), soft(0x9a6a3e), { pos: [0, -0.52, 0.08] });
+      mesh(arms[1], G.rbox(0.3, 0.36, 0.04, 0.03), soft(0x8b929a), { pos: [0, -1.02, 0.08] });
+    }
+  },
+
   // Enrico: ciuffo, barba, occhiali, giacca blu aperta sulla maglietta bianca
   host(c) {
     const { head, arms, torso, chest, look } = c;
@@ -392,6 +408,17 @@ const OUTFITS = {
   },
 };
 
+/** Caschetto da cantiere: calotta, costa centrale, visiera più lunga davanti. */
+function helmet(head, color) {
+  const shell = vinyl({ color, roughness: 0.35, side: THREE.DoubleSide });
+  mesh(head, headShell(() => 0, () => 1.13, () => 0.16), shell, { receive: false });
+  mesh(head, grid(56, 3, (u, v) => {
+    const phi = (0.5 - u) * 2 * Math.PI;
+    return onHead(phi, 1.1 + v * 0.03, 1.1 + v * (0.12 + 0.2 * Math.max(0, Math.cos(phi)) ** 2));
+  }, true), shell, { receive: false });
+  mesh(head, limb([-1, -0.5, 0, 0.5, 1].map((a) => onHead(a < 0 ? Math.PI : 0, Math.abs(a), 1.17)), Array(5).fill(0.05), { sides: 10, rings: 24 }), shell, { receive: false });
+}
+
 /** Occhialoni neri squadrati. */
 function glasses(head) {
   const black = soft(0x1f1d22);
@@ -433,7 +460,7 @@ function abacus(arm) {
   });
 }
 
-/** Personaggio animato. update(t, dt, { talking, speaking, yaw, offering, act }) a ogni frame. act (0–1) = in posa per la sigla. */
+/** Personaggio animato. update(t, dt, { talking, speaking, yaw, offering, act, walk }) a ogni frame. walk (0–1) = cammina (solo look.standing). act (0–1) = in posa per la sigla. */
 export function makeCharacter(look) {
   const group = new THREE.Group();
   const hipY = look.standing ? STAND_Y : HIP_Y;
@@ -451,10 +478,16 @@ export function makeCharacter(look) {
   if (!look.heads) mesh(bust, G.cyl(0.125, 0.14, 0.2, 24), soft(shade(look.skin, 0.9)), { pos: [0, 0.94, 0] });
 
   const pants = soft(look.pants);
+  const legs = []; // solo in piedi: girano sull'anca quando cammina
   for (const s of SIDES) {
     if (look.standing) {
-      mesh(group, limb([[s * 0.13, STAND_Y + 0.04, 0], [s * 0.155, 0.4, 0.015], [s * 0.17, 0.15, 0]], [0.16, 0.155, 0.15], { sides: 18 }), pants);
-      shoe(group, look, s * 0.17, 0.012, 0.03);
+      const leg = new THREE.Group();
+      leg.position.y = STAND_Y;
+      group.add(leg);
+      mesh(leg, limb([[s * 0.13, 0.04, 0], [s * 0.155, 0.4 - STAND_Y, 0.015], [s * 0.17, 0.15 - STAND_Y, 0]], [0.16, 0.155, 0.15], { sides: 18 }), pants);
+      shoe(leg, look, s * 0.17, 0.012 - STAND_Y, 0.03);
+      mergeStatic(leg);
+      legs.push(leg);
       continue;
     }
     mesh(group, limb([[s * 0.13, HIP_Y + 0.03, -0.02], [s * 0.17, HIP_Y + 0.03, 0.24], [s * 0.18, HIP_Y - 0.05, 0.43], [s * 0.18, HIP_Y - 0.2, 0.455], [s * 0.18, HIP_Y - 0.36, 0.44]], look.heads ? [0.14, 0.195, 0.175, 0.12, 0.095] : [0.165, 0.158, 0.145, 0.122, 0.112], { sides: 18, rings: 26 }), pants);
@@ -501,7 +534,7 @@ export function makeCharacter(look) {
   let gesture = 0; // 0..1, sale quando il personaggio ha la parola
   let offer = 0; // 0..1, quanto porge il microfono all'altro
 
-  function update(t, dt, { talking = false, speaking = false, yaw, offering = false, act = 0 }) {
+  function update(t, dt, { talking = false, speaking = false, yaw, offering = false, act = 0, walk = 0 }) {
     const tt = t + phase;
     const k = 1 - Math.exp(-dt * 8);
     offer += ((offering ? 1 : 0) - offer) * (1 - Math.exp(-dt * 4));
@@ -523,6 +556,13 @@ export function makeCharacter(look) {
       if (look.mic) arms[0].rotation.z = 0.1 * gesture - 0.75 * offer;
       arms[1].rotation.x = -0.1 - gesture * 0.5 - swing(2.2) * 0.7;
     }
+
+    if (walk) {
+      const step = Math.sin(t * 11) * walk;
+      legs.forEach((leg, i) => (leg.rotation.x = (i ? -step : step) * 0.75));
+      arms.forEach((arm, i) => (arm.rotation.x = (i ? step : -step) * 0.8));
+      torso.position.y += Math.abs(Math.cos(t * 11)) * 0.05 * walk;
+    } else for (const leg of legs) leg.rotation.x = 0;
 
     // la coda scodinzola piano, di più quando parla o è in posa
     if (tail) tail.rotation.y = Math.sin(tt * (3 + 9 * act)) * (0.04 + 0.08 * gesture + 0.16 * act);

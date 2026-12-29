@@ -15,7 +15,7 @@ const MIN_FRAME_MS = 1000 / 62; // tetto a 60 fps: sugli schermi a 120 Hz la GPU
 const SLOW_FRAME_MS = 30; // sotto ~33 fps di media si abbassa la risoluzione (solo se arranca davvero)
 
 /** Luci; ritorna dim(k): 1 = piene, 0 = spente. Le stesse per studio e campo, così passando da uno all'altro i personaggi non cambiano. */
-function addLights(scene, environment) {
+export function addLights(scene, environment) {
   scene.environment = environment;
   const sky = new THREE.HemisphereLight(0xfff8ee, 0x8a7a80);
   scene.add(sky);
@@ -39,6 +39,7 @@ function addLights(scene, environment) {
     rim.intensity = 0.8 * k;
   };
   dim(1);
+  dim.sun = sun;
   return dim;
 }
 
@@ -77,7 +78,7 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
   addLights(field.scene, environment);
   const live = new THREE.WebGLRenderTarget(1536, Math.round((1536 * SCREEN.h) / SCREEN.w), { type: THREE.HalfFloatType, samples: 4 });
 
-  const { seats, host, setScreen, setLive } = buildStudio(scene);
+  const { seats, host, setScreen, setLive, egg } = buildStudio(scene);
   const chars = Object.fromEntries(
     [[HOST, host], ...SEATS.map((id, i) => [id, seats[i]])].map(([id, place]) => {
       const c = makeCharacter(CAST[id].look);
@@ -269,5 +270,15 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
     renderer.render(scene, camera);
   });
 
-  return { setSpeaker, setScreen, setPitchside, setIntro };
+  /** Dove si vede il cono sulla mensola, in pixel: { x, y, r }, o null se non si vede (sigla, bordo campo). */
+  function eggOnScreen() {
+    if (intro || trip > 0) return null;
+    const dist = camera.position.distanceTo(egg);
+    tmp.copy(egg).project(camera);
+    const h = canvas.clientHeight;
+    const meter = h / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * dist);
+    return { x: ((tmp.x + 1) / 2) * canvas.clientWidth, y: ((1 - tmp.y) / 2) * h, r: Math.max(22, meter * 0.5) };
+  }
+
+  return { setSpeaker, setScreen, setPitchside, setIntro, eggOnScreen };
 }

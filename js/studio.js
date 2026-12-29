@@ -56,9 +56,9 @@ export function ballTexture() {
   });
 }
 
-function trophy(parent, x, y, z, size) {
+export function trophy(parent, x, y, z, size, color = 0xf2c14e) {
   const pts = [[0, 0], [0.18, 0], [0.18, 0.05], [0.06, 0.08], [0.05, 0.22], [0.16, 0.3], [0.2, 0.5], [0.19, 0.52]].map(([a, b]) => new THREE.Vector2(a, b));
-  const gold = std(0xf2c14e, 0.25, 0.8);
+  const gold = std(color, 0.25, 0.8);
   const cup = new THREE.Group();
   cup.position.set(x, y, z);
   cup.scale.setScalar(size);
@@ -119,6 +119,14 @@ function plant(parent, x, z) {
     }), greens[i % 3], { pos: [0, 0.98, 0] });
     leaf.rotation.y = i * 2.4;
   }
+}
+
+/** Cono da cantiere: l'easter egg sulla mensola. */
+function cone(parent, x, y, z) {
+  const orange = std(0xf0602a, 0.6);
+  mesh(parent, G.rbox(0.56, 0.07, 0.56, 0.03), orange, { pos: [x, y + 0.035, z] });
+  mesh(parent, G.cyl(0.035, 0.21, 0.72, 32), orange, { pos: [x, y + 0.42, z] });
+  for (const [h, r] of [[0.32, 0.165], [0.54, 0.115]]) mesh(parent, G.cyl(r - 0.018, r + 0.018, 0.11, 32), std(0xffffff, 0.6), { pos: [x, y + h, z] });
 }
 
 /** Maglia numero 10 appesa: sagoma estrusa più il numero. */
@@ -430,7 +438,11 @@ export function buildStudio(scene) {
 
   // librerie: maglia, lavagna tattica, coppe e palloni
   const ballMat = new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 });
+  const egg = new THREE.Vector3(1.12, 2.55, 0.1); // centro del cono
   bookcase(room, -1, (g) => {
+    cone(g, egg.x, 2.18, egg.z);
+    g.updateMatrixWorld(true);
+    g.localToWorld(egg);
     jersey(g, [0, 3.8, -0.1]);
     trophy(g, -0.75, 0.5, 0, 2.2);
     trophy(g, 0.8, 0.5, 0, 1.6);
@@ -473,5 +485,5 @@ export function buildStudio(scene) {
   mergeStatic(room, { deep: true });
   scene.add(room);
   const seats = SEATS.map((s) => ({ ...s, x: s.x + Math.sin(s.rotY) * SIT_Z, z: s.z + Math.cos(s.rotY) * SIT_Z }));
-  return { seats, host: HOST, setScreen, setLive };
+  return { seats, host: HOST, setScreen, setLive, egg };
 }

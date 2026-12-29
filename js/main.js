@@ -80,13 +80,36 @@ function showError(err) {
 }
 
 document.addEventListener('keydown', (e) => {
-  if (e.target.closest?.('select, button')) return;
+  if (e.target.closest?.('select, button, a')) return;
   if ([' ', 'Enter', 'ArrowRight'].includes(e.key)) advance();
   else if (['ArrowLeft', 'Backspace'].includes(e.key)) { if (!intro.active) player?.prev(); }
   else return;
   e.preventDefault();
 });
-$('#stage').addEventListener('click', advance);
+// easter egg: il cono sulla mensola porta al cantiere. Col mouse si illumina il cartellino, al tatto serve un secondo tocco
+const egg = $('#egg');
+function overEgg(e) {
+  const spot = stage.eggOnScreen();
+  const on = !!spot && Math.hypot(e.clientX - spot.x, e.clientY - spot.y) < spot.r;
+  if (on) {
+    const half = egg.offsetWidth / 2 + 8; // il cartellino non esce dai bordi
+    egg.style.left = `${Math.min(innerWidth - half, Math.max(half, spot.x))}px`;
+    egg.style.top = `${spot.y - spot.r * 0.6}px`;
+  }
+  return on;
+}
+const showEgg = (on) => {
+  egg.classList.toggle('on', on);
+  $('#stage').style.cursor = on ? 'pointer' : '';
+};
+$('#stage').addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') showEgg(overEgg(e)); });
+$('#stage').addEventListener('click', (e) => {
+  const shown = egg.classList.contains('on');
+  const on = overEgg(e);
+  showEgg(on);
+  if (!on) advance();
+  else if (shown) location.href = egg.href;
+});
 $('.dialog').addEventListener('click', advance);
 $('#next').addEventListener('click', advance);
 $('#prev').addEventListener('click', () => player?.prev());

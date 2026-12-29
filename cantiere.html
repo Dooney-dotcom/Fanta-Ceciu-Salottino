@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Il Cantiere</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/cantiere.css">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="toolbar">
+    <p id="goal" class="pill" role="status">Carico il cantiere…</p>
+    <button id="restart" class="pill" type="button">Ricomincia</button>
+    <a class="pill" href="salottino.html">Salottino</a>
+  </header>
+
+  <canvas id="stage" aria-label="Il cantiere: muoviti con le frecce o toccando il terreno"></canvas>
+  <div id="fade"></div>
+  <div id="board" class="board" hidden></div>
+
+  <p id="help" class="pill">Frecce o WASD, oppure tocca dove vuoi andare</p>
+  <button id="act" type="button" hidden></button>
+
+  <section class="dialog" aria-live="polite" hidden>
+    <img class="portrait" alt="" hidden>
+    <div class="dialog-name"></div>
+    <p class="dialog-text"></p>
+    <div class="choices"></div>
+    <span class="dialog-arrow" aria-hidden="true"></span>
+    <span class="dialog-counter" hidden></span>
+  </section>
+
+  <script type="module" src="js/cantiere.js"></script>
+</body>
+</html>
