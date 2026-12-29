@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { std, toon, flat, mesh, G, canvasTexture, roundRect, mergeStatic, FONT } from './toon.js';
+import { std, vinyl, flat, mesh, G, canvasTexture, roundRect, mergeStatic, FONT } from './toon.js';
+import { grid, limb } from './sculpt.js';
 
 // Il salottino: un salotto moderno dentro uno studio TV. Poltrone attorno al tavolino, tappeto a forma di campo,
 // maxischermo con lo stadio e due librerie illuminate con maglia, lavagna tattica, coppe e palloni.
@@ -85,7 +86,18 @@ function armchair(parent, { x, y, z, rotY }) {
   // la seduta finisce a z = 0.6: gli stinchi di chi siede (SIT_Z) le stanno davanti, non dentro
   mesh(g, G.rbox(1.15, 0.22, 1.1, 0.08), velvet, { pos: [0, 0.25, 0.03] });
   mesh(g, G.rbox(1.05, 0.14, 1.0, 0.07), cushion, { pos: [0, 0.39, 0.1] });
-  mesh(g, G.rbox(1.12, 0.95, 0.34, 0.14), cushion, { pos: [0, 0.92, -0.28], rot: [-0.1, 0, 0] });
+  const back = new THREE.Group();
+  back.position.set(0, 0.92, -0.28);
+  back.rotation.x = -0.1;
+  g.add(back);
+  mesh(back, G.rbox(1.12, 0.95, 0.34, 0.14), cushion);
+  // bottoni sullo schienale e cordoncino dorato lungo il bordo del guscio
+  for (const [bx, by] of [[-0.3, 0.24], [0, 0.24], [0.3, 0.24], [-0.15, 0.02], [0.15, 0.02]]) mesh(back, G.sphere(0.035, 12, 8), velvet, { pos: [bx, by, 0.168], scale: [1, 1, 0.5] });
+  const rim = Array.from({ length: 13 }, (_, i) => {
+    const a = open + (i / 12) * (Math.PI * 2 - open * 2);
+    return [Math.sin(a) * 0.77, 0.86, Math.cos(a) * 0.77];
+  });
+  mesh(g, limb(rim, rim.map(() => 0.018), { sides: 8, rings: 48 }), gold);
   for (const a of [0.8, 2.34, 3.94, 5.48]) mesh(g, G.cyl(0.045, 0.03, 0.16, 12), gold, { pos: [Math.cos(a) * 0.6, 0.08, Math.sin(a) * 0.6] });
 }
 
@@ -95,13 +107,17 @@ function plant(parent, x, z) {
   parent.add(g);
   mesh(g, G.cyl(0.55, 0.42, 1.0, 40), std(0xf1eee6, 0.6), { pos: [0, 0.5, 0] });
   mesh(g, G.cyl(0.49, 0.49, 0.02, 40), std(0x3b2a20, 1), { pos: [0, 1.005, 0] });
-  for (let i = 0; i < 11; i++) {
-    const leaf = new THREE.Group();
-    leaf.position.set(0, 0.95, 0);
-    leaf.rotation.set(0, i * 2.4, 0.18 + (i % 4) * 0.2);
-    g.add(leaf);
-    const len = 1.35 - (i % 4) * 0.17;
-    mesh(leaf, G.sphere(1, 20, 14), toon(i % 2 ? 0x3f9b5a : 0x2f8049), { pos: [0, len, 0], scale: [0.07, len, 0.3] });
+  const greens = [0x3f9b5a, 0x2f8049, 0x4fae66].map((c) => vinyl({ color: c, side: THREE.DoubleSide }));
+  for (let i = 0; i < 17; i++) {
+    const inner = i / 16; // le foglie interne stanno dritte, le esterne ricadono
+    const len = 2.5 - inner * 1.0 + (i % 3) * 0.12;
+    const bend = 0.25 + inner * 0.95;
+    const leaf = mesh(g, grid(6, 16, (u, v) => {
+      const w = 0.2 * Math.sin(Math.PI * Math.min(1, v * 0.93 + 0.07) ** 0.8) * (u * 2 - 1);
+      const lean = v * v * bend;
+      return [w, v * len * (1 - lean * 0.38), v * len * lean * 0.75 + 0.05 - Math.abs(w) * 0.35];
+    }), greens[i % 3], { pos: [0, 0.98, 0] });
+    leaf.rotation.y = i * 2.4;
   }
 }
 

@@ -21,7 +21,7 @@ Comandi: Spazio / Invio / → / click = avanti (completa la frase se sta ancora 
 
 ## Moduli in `js/`
 
-`parser` (md → battute), `cast` (personaggi, alias, colori), `toon` (materiali, contorni, texture),
+`parser` (md → battute), `cast` (personaggi, alias, colori), `toon` (materiali, texture), `sculpt` (superfici scolpite: capelli, vestiti, mani), `faces` (volti dipinti),
 `characters` (personaggi chibi), `studio` (scenografia: maxischermo, poltrone, arredo), `pitchside` (bordo campo, dentro la TV), `scene` (luci, camera), `dialog` (box testo), `board` (grafiche),
 `player` (avanti/indietro), `episodes` (elenco e caricamento puntate), `auth` (login Supabase), `login` (pagina iniziale), `main` (collega tutto il salotto).
 

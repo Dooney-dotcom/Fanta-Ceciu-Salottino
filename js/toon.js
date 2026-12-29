@@ -4,25 +4,31 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const FONT = '"Barlow Condensed", "Arial Narrow", system-ui, sans-serif';
 
-// 3 bande di luce: ombra morbida, mezzatinta, luce piena (look da cartone).
-const gradientMap = new THREE.DataTexture(
-  new Uint8Array([165, 165, 165, 255, 215, 215, 215, 255, 255, 255, 255, 255]), 3, 1,
-);
-gradientMap.minFilter = gradientMap.magFilter = THREE.NearestFilter;
-gradientMap.needsUpdate = true;
-
 const cache = new Map();
 const cached = (key, make) => cache.get(key) ?? cache.set(key, make()).get(key);
 
-/** Materiale toon per i personaggi. */
-export const toon = (color) => cached(`t${color}`, () => new THREE.MeshToonMaterial({ color, gradientMap }));
+/**
+ * Materiale da giocattolo in vinile: luce morbida, un filo di colore anche in ombra e un bordo chiaro
+ * dove la superficie gira via (stacca le sagome senza bisogno di contorni).
+ */
+export function vinyl(params) {
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.6, ...params });
+  m.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      float rim = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.6);
+      totalEmissiveRadiance += diffuseColor.rgb * (0.1 + 0.5 * rim) + vec3(0.03) * rim;`);
+  };
+  return m;
+}
+/** Come sopra, un materiale solo per colore. */
+export const soft = (color) => cached(`v${color}`, () => vinyl({ color }));
+/** Vinile con un disegno sopra (stoffe). repeat = quante volte si ripete. */
+export const softMap = (key, repeat, draw) => cached(`m${key}-${repeat}`, () => vinyl({ roughness: 0.85, map: canvasTexture(64, 64, draw, { repeat }) }));
 /** Materiale PBR morbido per la scenografia. */
 export const std = (color, roughness = 0.75, metalness = 0) =>
   cached(`s${color}-${roughness}-${metalness}`, () => new THREE.MeshStandardMaterial({ color, roughness, metalness }));
 /** Colore pieno, non toccato dalle luci (occhi, luci, schermi). */
 export const flat = (color) => cached(`f${color}`, () => new THREE.MeshBasicMaterial({ color, toneMapped: false }));
-
-const OUTLINE = new THREE.MeshBasicMaterial({ color: 0x2b2233, side: THREE.BackSide });
 
 export const G = {
   sphere: (r, w = 32, h = 20) => new THREE.SphereGeometry(r, w, h),
@@ -32,22 +38,14 @@ export const G = {
   torus: (r, t, arc = Math.PI * 2) => new THREE.TorusGeometry(r, t, 12, 48, arc),
 };
 
-/**
- * Aggiunge una mesh a parent. outline = spessore del contorno (inverted hull) in unità mondo.
- * Le geometrie sono tutte centrate nell'origine, quindi scalare l'hull dal centro funziona.
- */
-export function mesh(parent, geometry, material, { pos, rot, scale, outline = 0, shadow = true } = {}) {
+/** Aggiunge una mesh a parent. receive = false: non riceve ombre (sui visi farebbero macchie). */
+export function mesh(parent, geometry, material, { pos, rot, scale, shadow = true, receive = shadow } = {}) {
   const m = new THREE.Mesh(geometry, material);
   if (pos) m.position.set(...pos);
   if (rot) m.rotation.set(...rot);
   if (scale) m.scale.set(...scale);
-  m.castShadow = m.receiveShadow = shadow;
-  if (outline) {
-    geometry.computeBoundingSphere();
-    const hull = new THREE.Mesh(geometry, OUTLINE);
-    hull.scale.setScalar(1 + outline / geometry.boundingSphere.radius);
-    m.add(hull);
-  }
+  m.castShadow = shadow;
+  m.receiveShadow = receive;
   parent.add(m);
   return m;
 }
@@ -104,10 +102,7 @@ export function mergeStatic(root, { deep = false } = {}) {
     }
   })(root);
 
-  for (const m of taken) {
-    add(m, m.castShadow, m.receiveShadow);
-    for (const hull of m.children) if (hull.isMesh) add(hull, false, false);
-  }
+  for (const m of taken) add(m, m.castShadow, m.receiveShadow);
   for (const { material, cast, receive, geos } of buckets.values()) {
     const merged = mergeGeometries(geos);
     if (!merged) throw new Error('mergeStatic: geometrie incompatibili');
