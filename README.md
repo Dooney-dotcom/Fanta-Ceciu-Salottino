@@ -16,19 +16,32 @@ python3 -m http.server 8000   # poi apri http://localhost:8000/
 node test/parser.test.mjs     # test del parser
 ```
 
-Comandi: Spazio / Invio / → / click = avanti (completa la frase se sta ancora scrivendo),
-← / Backspace = indietro. Il menu "Tema" salta a una sezione. `#giornata_1_demo.md` nell'URL apre quella puntata.
+## Il salotto a riposo
+
+All'inizio, e quando finisce una puntata, si clicca in giro (o si usano i pulsanti in basso):
+
+- **tasto play sullo schermo:** elenco delle puntate. `#giornata_1_demo.md` nell'URL apre l'elenco già su quella;
+- **lavagna:** top e flop 11 di una giornata a scelta;
+- **coppe:** classifica attuale o dopo una giornata a scelta;
+- **personaggi:** una frase ciascuno, che cambia a ogni click;
+- **cono:** il cantiere.
+
+Durante la puntata: Spazio / Invio / → / click = avanti (completa la frase se sta ancora scrivendo), ← / Backspace = indietro.
+Il menu "Tema" salta a una sezione, "Salottino" torna al salotto.
 
 ## Moduli in `js/`
 
 `parser` (md → battute), `cast` (personaggi, alias, colori), `toon` (materiali, texture), `sculpt` (superfici scolpite: capelli, vestiti, mani), `faces` (volti dipinti),
-`characters` (personaggi chibi), `studio` (scenografia: maxischermo, poltrone, arredo), `pitchside` (bordo campo, dentro la TV), `scene` (luci, camera), `dialog` (box testo), `board` (grafiche),
+`characters` (personaggi chibi), `studio` (scenografia: maxischermo, poltrone, arredo), `pitchside` (bordo campo, dentro la TV), `scene` (luci, camera), `dialog` (box testo), `board` (grafiche), `panels` (schermate: puntate, top e flop, classifica),
 `intro` (sigla), `logo` (il logo che si compone), `jingle` (la musica, generata dal codice), `player` (avanti/indietro), `episodes` (elenco e caricamento puntate), `auth` (login Supabase), `login` (pagina iniziale), `main` (collega tutto il salotto).
 
-## La lavagna
+## Dati di lavagna, coppe e personaggi
 
-Cliccando la lavagna tattica nella libreria a destra si vedono top 11 e flop 11 della giornata: con il login dalla tabella `gioco`
-(`id` = `top11_N`), altrimenti da `demo/top11.json`. Formato: `[{ title, rows: [{ label, chips: [{ name, detail }] }], caption }]`.
+Con il login dalla tabella `gioco`, altrimenti da `demo/`:
+
+- `top11_N` (`demo/top11.json`), uno per giornata: `[{ title, rows: [{ label, chips: [{ name, detail }] }], caption }]`;
+- `studio` (`demo/studio.json`): `{ classifiche: [{ giornata, righe: [{ squadra, chi, punti, giocate, V, N, P, gf, gs, fantapunti }] }], frasi: { personaggio: [testo] } }`,
+  dalla giornata più recente. In locale vince `data/studio.json`, se c'è (non versionato).
 
 ## Il cantiere (`cantiere.html`)
 

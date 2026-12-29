@@ -22,8 +22,14 @@ const shade = (color, k) => new THREE.Color(color).multiplyScalar(k).getHex();
 const jitter = (i) => ((Math.sin(i * 127.1) * 43758.5453) % 1 + 1) % 1;
 
 /** Disegno steso sulla pelle, trasparente dove non si dipinge. */
-function decal(head, [phi, elev, w, h], k, px, draw) {
-  const map = canvasTexture(px, Math.round((px * h) / w), draw);
+function decal(head, [phi, elev, w, h], k, px, draw, mono) {
+  const map = canvasTexture(px, Math.round((px * h) / w), (g, cw, ch) => {
+    draw(g, cw, ch);
+    if (!mono) return;
+    const img = g.getImageData(0, 0, cw, ch); // g.filter su Safari non c'è
+    for (let i = 0; i < img.data.length; i += 4) img.data.fill(img.data[i] * 0.3 + img.data[i + 1] * 0.59 + img.data[i + 2] * 0.11, i, i + 3);
+    g.putImageData(img, 0, 0);
+  });
   const m = mesh(head, skinPatch(phi, elev, w, h, k), new THREE.MeshStandardMaterial({ map, transparent: true, depthWrite: false, roughness: 0.5 }), { shadow: false, receive: false });
   m.userData.keep = true;
   return m;
@@ -37,11 +43,11 @@ function face(head, look) {
     mesh(head, G.sphere(0.07, 14, 10), soft(shade(look.skin, 0.8)), { pos: [s * 0.612, -0.065, 0.02], scale: [0.4, 1, 0.75], shadow: false });
   }
   mesh(head, G.sphere(0.042, 16, 12), skin, { pos: onHead(0, Math.PI / 2 + 0.24, 1.0), scale: [1.1, 0.8, 0.8], receive: false });
-  decal(head, [0, -0.1, 2.7, 2], 1.007, 1024, (g, w, h) => paintSkin(g, w, h, look));
+  decal(head, [0, -0.1, 2.7, 2], 1.007, 1024, (g, w, h) => paintSkin(g, w, h, look), look.mono);
 
   // occhi aperti/chiusi e bocca chiusa/socchiusa/aperta: disegni diversi, se ne vede uno alla volta
-  const eyes = SIDES.map((s) => [true, false].map((open) => decal(head, [s * 0.4, -0.06, 0.5, 0.64], 1.012, 256, (g, w, h) => paintEye(g, w, h, { ...look, side: s, open }))));
-  const mouths = [0, 0.55, 1].map((open) => decal(head, [0, -0.47, 0.54, 0.4], 1.014, 256, (g, w, h) => paintMouth(g, w, h, { ...look, open })));
+  const eyes = SIDES.map((s) => [true, false].map((open) => decal(head, [s * 0.4, -0.06, 0.5, 0.64], 1.012, 256, (g, w, h) => paintEye(g, w, h, { ...look, side: s, open }), look.mono)));
+  const mouths = [0, 0.55, 1].map((open) => decal(head, [0, -0.47, 0.54, 0.4], 1.014, 256, (g, w, h) => paintMouth(g, w, h, { ...look, open }), look.mono));
   return { eyes, mouths };
 }
 
@@ -57,11 +63,15 @@ function hair(head, color, { front, nape, volume = 0.09, strands = 17 } = {}) {
 
 const locks = (head, color, list) => list.forEach((l) => mesh(head, lock(...l), soft(color)));
 
+const moustache = (head, color, r = [0.03, 0.036, 0.012]) => {
+  for (const s of SIDES) mesh(head, limb([onHead(0, 1.86, 1.02), onHead(s * 0.17, 1.86, 1.03), onHead(s * 0.36, 1.98, 1.02)], r, { sides: 10, rings: 10 }), soft(color), { shadow: false });
+};
+
 /** Barba piena dalle basette al mento, con i baffi. */
 function beard(head, color) {
   const top = smooth([[0, 2.28], [0.18, 2.25], [0.42, 2.0], [0.8, 1.88], [1.2, 1.66], [1.4, 1.5]]);
   mesh(head, headShell(top, () => 2.9, (phi, v) => 0.05 + 0.04 * Math.sin(v * Math.PI), { reach: 1.42, open: true }), soft(color), { receive: false });
-  for (const s of SIDES) mesh(head, limb([onHead(0, 1.86, 1.02), onHead(s * 0.17, 1.86, 1.03), onHead(s * 0.36, 1.98, 1.02)], [0.03, 0.036, 0.012], { sides: 10, rings: 10 }), soft(color), { shadow: false });
+  moustache(head, color);
 }
 
 // --- vestiti -----------------------------------------------------------------
@@ -378,6 +388,26 @@ const OUTFITS = {
       mesh(arm, G.torus(0.112, 0.012), bright, { pos: [0, -0.27, 0.005], rot: [Math.PI / 2, 0, 0], shadow: false });
     }
     abacus(arms[1]);
+  },
+
+  // Stanis: divo in bianco e nero, trench aperto sul cardigan, baffi e stetoscopio di scena
+  star(c) {
+    const { group, torso, chest, head, arms, look } = c;
+    const coat = soft(look.shirt);
+    const tube = soft(BLACK);
+    hair(head, look.hair, { front: 0.74, volume: 0.075, strands: 15 });
+    locks(head, look.hair, [[-0.62, 0.74, 0.25, -0.24, 0.1, 0.16], [-0.3, 0.7, 0.2, -0.26, 0.13, 0.17], [0.02, 0.7, 0.16, -0.27, 0.14, 0.17], [0.34, 0.72, 0.12, -0.25, 0.13, 0.17], [0.64, 0.78, 0.1, -0.22, 0.1, 0.15]]);
+    moustache(head, look.hair, [0.045, 0.052, 0.014]);
+    jacket(c, { shirt: 0xf0eeec, vest: 0x3d3b3d, tie: 0x232124, stripes: 0x4b484b, bottom: -0.05, open: 0.15, buttons: false });
+    cuffs(arms, shade(look.shirt, 0.82));
+    for (const y of [0.1, 0.24, 0.38]) mesh(torso, G.sphere(0.02, 12, 8), tube, { pos: [0.02, y, chest.front(0, y) + 0.026], scale: [1, 1, 0.5], shadow: false });
+    // falde del trench, che da seduto scendono ai lati delle gambe
+    for (const s of SIDES) mesh(group, limb([[s * 0.27, HIP_Y + 0.1, 0.02], [s * 0.34, HIP_Y - 0.02, 0.2], [s * 0.35, HIP_Y - 0.16, 0.34]], [0.1, 0.13, 0.11], { sides: 14, rings: 16, flat: 0.5 }), coat);
+    // stetoscopio al collo
+    const at = (x, y) => [x, y, chest.front(x, Math.min(y, 0.87)) + 0.06];
+    mesh(torso, limb([at(-0.2, 0.42), at(-0.22, 0.6), at(-0.19, 0.8), [-0.17, 0.95, 0], [0, 0.98, -0.14], [0.17, 0.95, 0], at(0.19, 0.8), at(0.22, 0.6), at(0.2, 0.46)], Array(9).fill(0.02), { sides: 8, rings: 40 }), tube);
+    mesh(torso, G.cyl(0.058, 0.05, 0.035, 24), soft(0xd3d3d6), { pos: at(0.2, 0.42), rot: [Math.PI / 2, 0, 0] });
+    mesh(torso, G.torus(0.05, 0.011), tube, { pos: [0.2, 0.42, chest.front(0.2, 0.42) + 0.08], shadow: false });
   },
 
   // Pietro: capelli bianchi, cuffie, giacca di tweed sul maglioncino

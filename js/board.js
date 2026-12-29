@@ -24,19 +24,46 @@ function chip({ name, detail }, path) {
   return li;
 }
 
-/** Grafica (tier list, formazioni) sopra lo studio, finché dura la sezione che la contiene. */
+/** Disegna una grafica (tier list o formazione) dentro root. */
+export function renderGraphic(root, { rows, caption }, title = '') {
+  const pitch = rows.some((r) => r.label === 'POR');
+  const flop = /bidon/i.test(title);
+  root.className = `board ${pitch ? 'pitch' : 'tiers'}${flop ? ' flop' : ''}`;
+
+  const head = el('header', 'board-head');
+  head.append(el('h2', '', title.replace(/^.*? – /, '')), el('p', '', caption));
+  const body = el('div', 'board-body');
+  body.append(...rows.map((r, i) => {
+    const row = el('div', 'board-row');
+    row.dataset.label = r.label;
+    row.style.setProperty('--i', i);
+    const chips = el('ul', 'board-chips');
+    chips.append(...r.chips.map((c) => chip(c, pitch && (flop ? BIN : SHIRT))));
+    row.append(el('b', 'board-label', r.label), chips);
+    return row;
+  }));
+  root.replaceChildren(head, body);
+}
+
+/** Rimpicciolisce la grafica finché ci sta tutta. */
+export function fitGraphic(root) {
+  const body = root.querySelector('.board-body');
+  if (!body) return;
+  for (let zoom = 1; zoom >= 0.5; zoom -= 0.05) {
+    body.style.zoom = zoom;
+    if (body.scrollHeight <= body.clientHeight + 2) break;
+  }
+}
+
+/** Grafica sopra lo studio, finché dura la sezione che la contiene. */
 export function createBoard(root, dialogBox) {
   let current = null;
 
-  /** Si ferma sopra il box di dialogo (che cresce con la battuta) e rimpicciolisce finché ci sta tutta. */
+  /** Si ferma sopra il box di dialogo, che cresce con la battuta. */
   function fit() {
     if (!current) return;
     root.style.bottom = `${innerHeight - dialogBox.offsetTop + 32}px`; // 32: la targhetta sporge dal box
-    const body = root.querySelector('.board-body');
-    for (let zoom = 1; zoom >= 0.5; zoom -= 0.05) {
-      body.style.zoom = zoom;
-      if (body.scrollHeight <= body.clientHeight + 2) break;
-    }
+    fitGraphic(root);
   }
   new ResizeObserver(fit).observe(dialogBox);
   addEventListener('resize', fit);
@@ -47,23 +74,7 @@ export function createBoard(root, dialogBox) {
     root.hidden = !graphic;
     document.body.classList.toggle('has-board', !!graphic);
     if (!graphic) return;
-    const pitch = graphic.rows.some((r) => r.label === 'POR');
-    const flop = /bidon/i.test(section);
-    root.className = `board ${pitch ? 'pitch' : 'tiers'}${flop ? ' flop' : ''}`;
-
-    const head = el('header', 'board-head');
-    head.append(el('h2', '', section.replace(/^.*? – /, '')), el('p', '', graphic.caption));
-    const body = el('div', 'board-body');
-    body.append(...graphic.rows.map((r, i) => {
-      const row = el('div', 'board-row');
-      row.dataset.label = r.label;
-      row.style.setProperty('--i', i);
-      const chips = el('ul', 'board-chips');
-      chips.append(...r.chips.map((c) => chip(c, pitch && (flop ? BIN : SHIRT))));
-      row.append(el('b', 'board-label', r.label), chips);
-      return row;
-    }));
-    root.replaceChildren(head, body);
+    renderGraphic(root, graphic, section);
     fit();
   }
   return { show };

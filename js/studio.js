@@ -6,6 +6,7 @@ import { grid, limb } from './sculpt.js';
 // maxischermo con lo stadio e due librerie illuminate con maglia, lavagna tattica, coppe e palloni.
 const WALL_Z = -5.8;
 export const SCREEN = { w: 10, h: 4.5, y: 3.35, z: WALL_Z + 0.56 };
+const PLAY_Y = 0.36; // centro del tasto play, in quota di altezza dello schermo
 const NAVY = 0x14265c;
 const NIGHT = 0x0c1638;
 const GOLD = 0xd9ab45;
@@ -290,6 +291,35 @@ function drawScreen(g, w, h, backdrop, title, subtitle) {
   g.fillText(title, w / 2, y, w - 500);
 }
 
+/** Schermo a riposo: il tasto play da cui si sceglie la puntata. */
+function drawPlay(g, w, h, backdrop) {
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(backdrop, 0, 0, w, h);
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  const [x, y, r] = [w / 2, h * PLAY_Y, 165];
+  g.beginPath();
+  g.arc(x, y, r, 0, Math.PI * 2);
+  g.fillStyle = '#ffcf5c';
+  g.fill();
+  g.lineWidth = 16;
+  g.strokeStyle = '#0c1638';
+  g.stroke();
+  g.beginPath(); // il triangolo è spostato a destra: così sembra centrato
+  g.moveTo(x - 50, y - 85);
+  g.lineTo(x + 95, y);
+  g.lineTo(x - 50, y + 85);
+  g.closePath();
+  g.fillStyle = '#0c1638';
+  g.fill();
+  g.font = heading(96);
+  g.lineJoin = 'round';
+  g.lineWidth = 22;
+  g.strokeText('Scegli la puntata', x, h * 0.67);
+  g.fillStyle = '#ffffff';
+  g.fillText('Scegli la puntata', x, h * 0.67);
+}
+
 /** Lavagna tattica: campo dall'alto, 4-3-3 e frecce. Nessun nome né dato: è solo scenografia. */
 function drawTactics(g, w, h) {
   const [x, y, pw, ph] = [24, 24, w - 48, h - 48];
@@ -387,7 +417,7 @@ const wallTexture = () => canvasTexture(2048, 1024, (g, w, h) => {
   }
 });
 
-/** Costruisce lo studio: posti degli ospiti, posto del presentatore, setScreen(title, subtitle), setLive(texture). */
+/** Costruisce lo studio: posti degli ospiti, posto del presentatore, setScreen(title, subtitle) o setScreen() per il tasto play, setLive(texture), spots = centri degli oggetti cliccabili. */
 export function buildStudio(scene) {
   const room = new THREE.Group();
   const gold = std(GOLD, 0.3, 0.7);
@@ -414,7 +444,9 @@ export function buildStudio(scene) {
   screenTex.colorSpace = THREE.SRGBColorSpace;
   screenTex.anisotropy = 8;
   function setScreen(title, subtitle) {
-    drawScreen(screenCanvas.getContext('2d'), screenCanvas.width, screenCanvas.height, backdrop, title, subtitle);
+    const target = [screenCanvas.getContext('2d'), screenCanvas.width, screenCanvas.height, backdrop];
+    if (title) drawScreen(...target, title, subtitle);
+    else drawPlay(...target);
     screenTex.needsUpdate = true;
   }
   mesh(room, G.rbox(10.9, 5.4, 0.3, 0.12), wood, { pos: [0, 3.3, WALL_Z + 0.2] });
@@ -438,24 +470,30 @@ export function buildStudio(scene) {
 
   // librerie: maglia, lavagna tattica, coppe e palloni
   const ballMat = new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 });
-  const egg = new THREE.Vector3(1.12, 2.55, 0.1); // centro del cono
-  bookcase(room, -1, (g) => {
-    cone(g, egg.x, 2.18, egg.z);
+  const spots = { play: new THREE.Vector3(0, SCREEN.y + (0.5 - PLAY_Y - 0.1) * SCREEN.h, SCREEN.z), trophies: [] };
+  /** Centro di un oggetto della libreria g, in coordinate della scena. */
+  const spotIn = (g, x, y, z) => {
     g.updateMatrixWorld(true);
-    g.localToWorld(egg);
+    return g.localToWorld(new THREE.Vector3(x, y, z));
+  };
+  const cup = (g, x, size) => {
+    trophy(g, x, 0.5, 0, size);
+    spots.trophies.push(spotIn(g, x, 0.5 + size * 0.26, 0));
+  };
+  bookcase(room, -1, (g) => {
+    cone(g, 1.12, 2.18, 0.1);
+    spots.cone = spotIn(g, 1.12, 2.55, 0.1);
     jersey(g, [0, 3.8, -0.1]);
-    trophy(g, -0.75, 0.5, 0, 2.2);
-    trophy(g, 0.8, 0.5, 0, 1.6);
+    cup(g, -0.75, 2.2);
+    cup(g, 0.8, 1.6);
     mesh(g, G.sphere(0.32), ballMat, { pos: [0.05, 0.82, 0.08], rot: [0.5, 0.3, 0] });
   });
-  const tactics = new THREE.Vector3(0, 3.85, 0); // centro della lavagna
   bookcase(room, 1, (g) => {
-    g.updateMatrixWorld(true);
-    g.localToWorld(tactics);
+    spots.tactics = spotIn(g, 0, 3.85, 0);
     mesh(g, G.rbox(2.25, 2.95, 0.1, 0.04), std(NIGHT, 0.5), { pos: [0, 3.85, -0.12] });
     mesh(g, new THREE.PlaneGeometry(2.1, 2.8), new THREE.MeshBasicMaterial({ map: canvasTexture(576, 768, drawTactics), toneMapped: false }), { pos: [0, 3.85, -0.055], shadow: false });
     mesh(g, G.sphere(0.42), ballMat, { pos: [-0.8, 0.92, 0], rot: [0.4, 1, 0] });
-    trophy(g, 0.1, 0.5, 0, 2.2);
+    cup(g, 0.1, 2.2);
     mesh(g, G.sphere(0.32), ballMat, { pos: [0.95, 0.82, 0.05], rot: [1, 0.2, 0.4] });
   });
   plant(room, -10.6, WALL_Z + 1.3);
@@ -488,5 +526,5 @@ export function buildStudio(scene) {
   mergeStatic(room, { deep: true });
   scene.add(room);
   const seats = SEATS.map((s) => ({ ...s, x: s.x + Math.sin(s.rotY) * SIT_Z, z: s.z + Math.cos(s.rotY) * SIT_Z }));
-  return { seats, host: HOST, setScreen, setLive, egg, tactics };
+  return { seats, host: HOST, setScreen, setLive, spots };
 }

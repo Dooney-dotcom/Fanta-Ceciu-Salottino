@@ -6,7 +6,7 @@
 
 PRESENTATORE: MOOOSICA! Buonasera e benvenuti al Salottino, io sono Enrico! Questa è una puntata dimostrativa: squadre, giocatori e numeri sono inventati. Il mio entusiasmo, purtroppo, è vero.
 PRESENTATORE: Si parte forte: Real Divano batte Atletico Ciabatta 3-2, mentre Dinamo Lasagna e Sporting Pennichella non vanno oltre lo 0-0.
-PRESENTATORE: I nostri concorrenti: Anto&Lele, due teste, quattro zampe, un solo gettone di presenza. Il Dottor Noomeri, che per me è il notaio. E Pietro, che è già in piedi col foglietto. Regia, l'applauso! ...Regia?
+PRESENTATORE: I nostri concorrenti: Anto&Lele, due teste, quattro zampe, un solo gettone di presenza. Il Dottor Noomeri, che per me è il notaio. E Stanis, che è convinto di girare una serie. A bordo campo c'è Pietro, col foglietto. Regia, l'applauso! ...Regia?
 
 ## Tema 1 – La partita: Real Divano – Atletico Ciabatta 3-2
 
@@ -14,9 +14,9 @@ PRESENTATORE: Real Divano 78, Atletico Ciabatta 77.5. Ha perso di MEZZO punto. M
 ANTO&LELE: Fermi tutti, mister, prima una domanda: chi sono i 5 giocatori più forti che tu hai giocato? ...Ecco. In questa partita pultroppo non ce n'era nemmeno uno, e se ci sarebbe stato l'avrei visto.
 ANTO&LELE: Anto, ma non senti il popolo? Mezzo punto! Questa è garra charrua, è barrio, è la vita! E FACCIAMO CALCIO! ...Balla anche tu, che la coda è in comune.
 DOTTOR NOOMERI: Mezzo punto su 77.5 è lo 0,6 per cento. In statistica si chiama inezia. Nel fantacalcio si chiama lunedì rovinato.
-PIETRO: Mezzo punto! Maremma, qui qualcuno ha soffiato sulla palla! E chi ce l'ha tutto codesto fiato? Uno che urla dietro a un bancone. I' vero mostro di Firenze l'è quello delle schiacciate!
-DOTTOR NOOMERI: Pietro, le schiacciate non compaiono nel mio foglio di calcolo.
-PIETRO: E allora aggiunga una colonna! E la fila? Chi la spiega, la FILA?!
+STANIS: Fermi. Rifacciamola. Un uomo perde di mezzo punto, piove, primo piano su di me. È "Titanic", ma con la panchina corta.
+DOTTOR NOOMERI: Stanis, lei in questa partita non c'era.
+STANIS: Infatti il pubblico se n'è accorto.
 
 ## Tema 2 – Il rimpianto: il bomber in panchina
 
@@ -24,7 +24,7 @@ PRESENTATORE: Atletico Ciabatta schiera Spaesati, che prende 5. E cosa c'era nel
 DOTTOR NOOMERI: Differenza: 8.5 punti. Con Bombardoni titolare il totale sarebbe stato 86. Il gatto avrebbe fatto meglio.
 ANTO&LELE: Spaesati è scarso, te lo dico io che ho giocato. Se io sarei il mister, a me mi giocava Bombardoni, che è più meglio.
 ANTO&LELE: Se io FOSSI, Anto! Però Spaesati ci ha messo il cuore! E Bombardoni in panchina col pranzo al sacco, madre de Dios!
-PIETRO: Bombardoni in panchina fa 13.5... BADA HOME LA FUMAAAA! Ora vi leggo una poesia: se n'immondo esistesse un po' di bene, un tu lasciavi in panca chi conviene.
+STANIS: Io lo so cosa prova Bombardoni. Pronto, truccato, bravissimo. E nessuno che dica azione. ...Scusate. Era vero, questo. L'abbiamo ripreso?
 
 ## Bordo campo – L'intervista di Pietro
 
@@ -43,7 +43,7 @@ PRESENTATORE: Dinamo Lasagna 64, Sporting Pennichella 61. Fermi, la riconosco co
 DOTTOR NOOMERI: Sì: la partita è finita.
 ANTO&LELE: Zero a zero. Io mi sono propio addormentato, come in ritiro. Speravo che vinceva qualcuno, così andavamo a cena.
 ANTO&LELE: Perché anche lo 0-0 è poesia! Con la lasagna nel nome, poi, la fame è un dovere. E facciamo calcio!
-PIETRO: Si son messi d'accordo! L'è tutto scritto qui, sul foglietto! ...No, codesta l'è la lista della spesa. Ma io sono un agnelluccio!
+STANIS: Zero a zero è un finale aperto. Significa che ci hanno già rinnovato la stagione.
 
 ## Chiusura
 

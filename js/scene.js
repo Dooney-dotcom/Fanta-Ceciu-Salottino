@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { CAST, HOST, SEATS } from './cast.js';
+import { CAST, HOST, PITCHSIDE, SEATS } from './cast.js';
 import { makeCharacter } from './characters.js';
 import { ballTexture, buildStudio, SCREEN } from './studio.js';
 import { buildPitchside } from './pitchside.js';
@@ -13,6 +13,11 @@ const TV_SECONDS = 1.7;
 const MAX_DPR = 2;
 const MIN_FRAME_MS = 1000 / 62; // tetto a 60 fps: sugli schermi a 120 Hz la GPU lavora la metà
 const SLOW_FRAME_MS = 30; // sotto ~33 fps di media si abbassa la risoluzione (solo se arranca davvero)
+
+// a riposo l'inviato aspetta in salotto: cammina avanti e indietro davanti alle poltrone, a destra
+// (sugli schermi stretti più al centro e più avanti, o resterebbe fuori)
+const PACING = { x: 5.9, z: 2.6 };
+const PACING_NARROW = { x: 2, z: 7.2 };
 
 /** Luci; ritorna dim(k): 1 = piene, 0 = spente. Le stesse per studio e campo, così passando da uno all'altro i personaggi non cambiano. */
 export function addLights(scene, environment) {
@@ -46,6 +51,7 @@ export function addLights(scene, environment) {
 /**
  * Scena 3D: lo studio e, dentro la sua TV, il bordo campo.
  * setSpeaker(id|null): sposta camera e faro su chi parla. setPitchside(bool): entra nella TV o ne esce.
+ * setSeats(ids, lounge): chi sta in poltrona; lounge = puntata non in corso, c'è anche l'inviato e ogni tanto qualcuno si mette in posa.
  * setIntro(shot|null): la sigla prende camera, luci e gesti; shot() dice cosa inquadrare (vedi intro.js).
  * isSpeaking(): la bocca si muove solo se true.
  */
@@ -78,16 +84,43 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
   addLights(field.scene, environment);
   const live = new THREE.WebGLRenderTarget(1536, Math.round((1536 * SCREEN.h) / SCREEN.w), { type: THREE.HalfFloatType, samples: 4 });
 
-  const { seats, host, setScreen, setLive, egg, tactics } = buildStudio(scene);
-  const chars = Object.fromEntries(
-    [[HOST, host], ...SEATS.map((id, i) => [id, seats[i]])].map(([id, place]) => {
-      const c = makeCharacter(CAST[id].look);
+  const { seats, host, setScreen, setLive, spots } = buildStudio(scene);
+  const made = {}; // personaggi già costruiti: si fanno solo quando servono
+  let chars = {}; // chi è in studio adesso
+  let seated = SEATS;
+  let lounge = false;
+  let pace = 0; // a che punto è la camminata dell'inviato
+  /** Chi sta in poltrona, da sinistra a destra. */
+  function setSeats(ids, idle = false) {
+    seated = ids;
+    lounge = idle;
+    for (const c of Object.values(chars)) scene.remove(c.group);
+    chars = Object.fromEntries([[HOST, host], ...ids.map((id, i) => [id, seats[i]])].map(([id, place]) => {
+      const c = (made[id] ??= makeCharacter(CAST[id].look));
       c.group.position.set(place.x, place.y, place.z);
       c.group.rotation.y = place.rotY;
       scene.add(c.group);
       return [id, c];
-    }),
-  );
+    }));
+    if (!lounge) return;
+    const c = (made.standingReporter ??= makeCharacter({ ...CAST[PITCHSIDE.reporter].look, standing: true }));
+    scene.add(c.group);
+    chars[PITCHSIDE.reporter] = c;
+  }
+  setSeats(SEATS, true);
+
+  /** Cosa fa ognuno a riposo: l'inviato cammina, gli altri a turno si mettono in posa. Chi parla sta fermo. */
+  function idleMoves(id, c, i, t, dt, still) {
+    if (id !== PITCHSIDE.reporter) return { act: still || reducedMotion ? 0 : THREE.MathUtils.smoothstep(Math.sin(t * 0.4 + i * 1.6), 0.94, 0.98) };
+    const moving = !still && !reducedMotion;
+    if (moving) pace += dt * 0.7;
+    const speed = Math.cos(pace);
+    const { x, z } = camera.aspect < 1 ? PACING_NARROW : PACING;
+    c.group.position.set(x + Math.sin(pace) * 0.7, 0, z);
+    const heading = moving ? Math.sign(speed) * 1.25 : -0.3;
+    c.group.rotation.y += (heading - c.group.rotation.y) * (1 - Math.exp(-dt * 5));
+    return { walk: moving ? Math.min(1, Math.abs(speed) * 1.5) * 0.45 : 0 };
+  }
 
   // il pallone che apre la sigla
   const ball = new THREE.Mesh(new THREE.SphereGeometry(0.45, 40, 28), new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 }));
@@ -252,13 +285,13 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
     spot.intensity += (goal.spot - spot.intensity) * k;
     spot.position.lerp(tmp.set(spot.target.position.x, 8, spot.target.position.z + 4), k);
 
-    for (const [id, c] of Object.entries(chars)) {
+    for (const [i, [id, c]] of Object.entries(chars).entries()) {
       const talking = id === speaker;
       // chi parla guarda la camera, gli altri guardano chi parla
       tmp.copy(talking || !speaker ? camera.position : chars[speaker].group.position);
       c.group.worldToLocal(tmp);
       const yaw = THREE.MathUtils.clamp(Math.atan2(tmp.x, tmp.z), -0.9, 0.9);
-      c.update(t, dt, { talking, speaking: talking && speaking, yaw });
+      c.update(t, dt, { talking, speaking: talking && speaking, yaw, ...(lounge && idleMoves(id, c, i, t, dt, !!speaker)) });
     }
     setLive(trip > 0 ? live.texture : null);
     if (trip > 0) {
@@ -270,15 +303,22 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
     renderer.render(scene, camera);
   });
 
-  // oggetti dello studio su cui si può cliccare: centro, mezza larghezza e mezza altezza in metri
-  const HOTSPOTS = { cone: [egg, 0.45, 0.5], tactics: [tactics, 1.1, 1.45] };
-  /** Cosa c'è nel punto (px, py) dello schermo: { id, x, top } con il bordo alto in pixel, o null. Durante sigla e bordo campo niente. */
+  // cosa si può cliccare: [id, centro, mezza larghezza, mezza altezza] in metri
+  const OBJECTS = [['cone', spots.cone, 0.45, 0.5], ['tactics', spots.tactics, 1.1, 1.45], ...spots.trophies.map((at) => ['trophy', at, 0.5, 0.65])];
+  const PLAY = ['play', spots.play, 2.1, 1.25];
+  const chest = new THREE.Vector3();
+  /** Cosa c'è nel punto (px, py) dello schermo: { id, x, top } con il bordo alto in pixel, o null. Personaggi e play solo a riposo; durante sigla e bordo campo niente. */
   function hotspot(px, py) {
     if (intro || trip > 0) return null;
     const [w, h] = [canvas.clientWidth, canvas.clientHeight];
-    for (const [id, [at, halfW, halfH]] of Object.entries(HOTSPOTS)) {
+    const people = lounge ? Object.entries(chars).map(([id, c]) => [id, c.group.position, 0.7, 1.15]) : [];
+    // i personaggi stanno davanti agli oggetti: si guardano per primi, dal più vicino
+    people.sort((a, b) => b[1].z - a[1].z);
+    for (const [id, base, halfW, halfH] of [...people, ...OBJECTS, ...(lounge ? [PLAY] : [])]) {
+      const at = people.some((p) => p[0] === id) ? chest.copy(base).setY(base.y + halfH) : base;
       const meter = h / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.distanceTo(at));
       tmp.copy(at).project(camera);
+      if (tmp.z > 1) continue; // dietro la camera
       const [x, y] = [((tmp.x + 1) / 2) * w, ((1 - tmp.y) / 2) * h];
       const [rx, ry] = [Math.max(22, halfW * meter), Math.max(22, halfH * meter)]; // mai più piccolo di un dito
       if (Math.abs(px - x) < rx && Math.abs(py - y) < ry) return { id, x, top: y - ry };
@@ -286,5 +326,5 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
     return null;
   }
 
-  return { setSpeaker, setScreen, setPitchside, setIntro, hotspot };
+  return { setSpeaker, setScreen, setPitchside, setIntro, setSeats, hotspot, get seats() { return seated; } };
 }

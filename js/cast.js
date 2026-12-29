@@ -1,7 +1,7 @@
 // Anagrafica dei personaggi: alias usati nelle puntate, colore della targhetta, aspetto.
 // title = come lo presenta la sigla. portrait (facoltativo) = ritratto in primo piano mentre parla.
 // outfit sceglie il costume in characters.js; standing = in piedi invece che seduto; mic = microfono in mano; brows = inclinazione sopracciglia (+ arrabbiato, - allegro);
-// mood = bocca (+ sorriso, - broncio); belly = pancia; gloves = colore dei guanti; fabric: 'tweed' = giacca a quadretti; iris = colore degli occhi;
+// mono = in bianco e nero, come un vecchio film; mood = bocca (+ sorriso, - broncio); belly = pancia; gloves = colore dei guanti; fabric: 'tweed' = giacca a quadretti; iris = colore degli occhi;
 // grin = sorride a denti scoperti anche quando tace; stubble (0–1), goatee, spots, wrinkles, browColor = dettagli dipinti sul viso, vedi faces.js.
 export const CAST = {
   enrico: {
@@ -28,6 +28,11 @@ export const CAST = {
     portrait: 'asset/pietro.webp',
     look: { outfit: 'polemic', skin: 0xf5c5a0, hair: 0xe2dfda, browColor: 0xa9a49d, iris: 0x5f7486, wrinkles: true, shirt: 0x857638, pants: 0x4d3c32, shoes: 0x3a2a22, fabric: 'tweed', brows: 0.6, mood: -0.8, belly: 0.05 },
   },
+  stanis: {
+    name: 'STANIS', title: 'La star di una serie tutta sua', color: '#6d6875', aliases: ['STANIS', 'ATTORE'],
+    portrait: 'asset/stanis.webp',
+    look: { outfit: 'star', mono: true, skin: 0xe4e1de, hair: 0x2b292c, stubble: 0.12, grin: true, shirt: 0x918e8b, pants: 0x4a4848, shoes: 0x2f2c2c, brows: -0.15, mood: 1.1 },
+  },
   massimo: {
     name: 'MASSIMO', color: '#4a4d57', aliases: ['MASSIMO', 'INTERVISTATO'],
     portrait: 'asset/massimo.webp',
@@ -37,10 +42,13 @@ export const CAST = {
 
 // Il presentatore sta in piedi, gli ospiti in poltrona (da sinistra a destra).
 export const HOST = 'enrico';
-export const SEATS = ['antolele', 'numeri', 'pietro'];
+export const SEATS = ['antolele', 'numeri', 'stanis'];
 
 // Intervista a bordo campo: chi risponde a sinistra, chi tiene il microfono a destra.
 export const PITCHSIDE = { guest: 'massimo', reporter: 'pietro' };
+
+/** Chi sta in poltrona in una puntata: in quelle vecchie l'inviato parlava dallo studio, al posto dell'ultimo ospite. */
+export const seatsFor = (studioSpeakers) => (studioSpeakers.includes(PITCHSIDE.reporter) ? [...SEATS.slice(0, -1), PITCHSIDE.reporter] : SEATS);
 
 const BY_ALIAS = Object.fromEntries(
   Object.entries(CAST).flatMap(([id, c]) => c.aliases.map((a) => [a, id])),

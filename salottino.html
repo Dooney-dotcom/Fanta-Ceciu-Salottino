@@ -8,11 +8,12 @@
   <!-- three.js è il file più pesante: lo scarichiamo subito, in parallelo ai nostri moduli -->
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="asset/fonts/barlow-condensed-800-italic.woff2" crossorigin>
-  <link rel="preload" as="image" href="asset/enrico.webp">
-  <link rel="preload" as="image" href="asset/antolele.webp">
-  <link rel="preload" as="image" href="asset/noomeri.webp">
-  <link rel="preload" as="image" href="asset/pietro.webp">
-  <link rel="preload" as="image" href="asset/massimo.webp">
+  <link rel="prefetch" as="image" href="asset/enrico.webp">
+  <link rel="prefetch" as="image" href="asset/antolele.webp">
+  <link rel="prefetch" as="image" href="asset/noomeri.webp">
+  <link rel="prefetch" as="image" href="asset/stanis.webp">
+  <link rel="prefetch" as="image" href="asset/pietro.webp">
+  <link rel="prefetch" as="image" href="asset/massimo.webp">
   <script type="importmap">
     {
       "imports": {
@@ -22,9 +23,9 @@
     }
   </script>
 </head>
-<body>
+<body class="lounge">
   <header class="toolbar">
-    <label class="pill"><span>Puntata</span><select id="episode"></select></label>
+    <button id="back" class="pill" type="button">◀ Salottino</button>
     <label class="pill"><span>Tema</span><select id="section"></select></label>
     <p id="live" class="pill" hidden>In diretta da bordo campo</p>
     <button id="auth" class="pill" type="button">Accedi</button>
@@ -32,8 +33,7 @@
   </header>
 
   <canvas id="stage" aria-label="Studio del salottino"></canvas>
-  <a id="cone" class="tag" href="cantiere.html">Visita il Cantiere di Mapello</a>
-  <button id="tactics" class="tag" type="button" hidden>Top 11 e flop 11</button>
+  <span id="tag" class="tag" aria-hidden="true"></span>
 
   <div id="board" class="board" hidden></div>
 
@@ -51,6 +51,21 @@
     <span class="dialog-counter"></span>
     <button id="next" aria-label="Battuta successiva">▶</button>
   </nav>
+
+  <!-- le stesse cose che si cliccano in scena, per la tastiera e per gli schermi stretti; main.js aggiunge i personaggi -->
+  <nav class="lounge-nav" aria-label="Salottino">
+    <button type="button" data-spot="play" hidden>▶ Puntate</button>
+    <button type="button" data-spot="tactics" hidden>Top e flop</button>
+    <button type="button" data-spot="trophy" hidden>Classifica</button>
+    <button type="button" data-spot="cone" class="on-focus">Il Cantiere</button>
+  </nav>
+
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="panel-box">
+      <header class="panel-head"><h2 id="panel-title"></h2><button type="button" class="panel-close" aria-label="Chiudi">✕</button></header>
+      <div class="panel-body"></div>
+    </div>
+  </dialog>
 
   <script type="module" src="js/main.js"></script>
 </body>

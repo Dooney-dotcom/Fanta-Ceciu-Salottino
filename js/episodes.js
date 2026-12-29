@@ -24,15 +24,38 @@ export async function loadEpisode(db, file) {
   return res.text();
 }
 
-/** Top e flop 11 della giornata, per la lavagna: [{ title, rows, caption }], vuoto se non ci sono. */
-export async function loadElevens(db, file) {
-  if (db) {
-    const { data, error } = await db.from('gioco').select('dati').eq('id', `top11_${giornata(file)}`).maybeSingle();
-    if (error) throw error;
-    return data?.dati ?? [];
+/** Giornate che hanno top e flop 11, dalla più recente. */
+export async function listElevens(db) {
+  if (!db) return [1];
+  const { data, error } = await db.from('gioco').select('id').like('id', 'top11%');
+  if (error) throw error;
+  return data.map((r) => Number(r.id.split('_')[1])).sort((a, b) => b - a);
+}
+
+/** Top e flop 11 di una giornata: [{ title, rows, caption }], vuoto se non ci sono. */
+export const loadElevens = async (db, n) => (await gameData(db, `top11_${n}`, 'demo/top11.json')) ?? [];
+
+/**
+ * Classifiche e frasi dei personaggi: { classifiche: [{ giornata, righe }], frasi: { personaggio: [testo] } }, o null se non ci sono.
+ * In locale vince data/studio.json (non versionato), per provare quelle vere.
+ */
+export async function loadStudio(db) {
+  if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+    const local = await fetch('data/studio.json');
+    if (local.ok) return local.json();
   }
-  const res = await fetch('demo/top11.json');
-  return res.ok ? res.json() : [];
+  return gameData(db, 'studio', 'demo/studio.json');
+}
+
+async function gameData(db, id, demo) {
+  if (db) {
+    const { data, error } = await db.from('gioco').select('dati').eq('id', id).maybeSingle();
+    if (error) throw error;
+    return data?.dati ?? null;
+  }
+  const res = await fetch(demo);
+  if (!res.ok) throw new Error(`${demo} non trovato (${res.status})`);
+  return res.json();
 }
 
 /** Etichetta leggibile per il menu: "Giornata 11 · chat". */

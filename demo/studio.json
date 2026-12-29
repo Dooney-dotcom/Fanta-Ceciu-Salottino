@@ -1,0 +1,75 @@
+{
+ "classifiche": [
+  {
+   "giornata": 1,
+   "righe": [
+    {
+     "squadra": "Real Divano",
+     "punti": 3,
+     "giocate": 1,
+     "V": 1,
+     "N": 0,
+     "P": 0,
+     "gf": 3,
+     "gs": 2,
+     "fantapunti": 78
+    },
+    {
+     "squadra": "Dinamo Lasagna",
+     "punti": 1,
+     "giocate": 1,
+     "V": 0,
+     "N": 1,
+     "P": 0,
+     "gf": 0,
+     "gs": 0,
+     "fantapunti": 64
+    },
+    {
+     "squadra": "Sporting Pennichella",
+     "punti": 1,
+     "giocate": 1,
+     "V": 0,
+     "N": 1,
+     "P": 0,
+     "gf": 0,
+     "gs": 0,
+     "fantapunti": 61
+    },
+    {
+     "squadra": "Atletico Ciabatta",
+     "punti": 0,
+     "giocate": 1,
+     "V": 0,
+     "N": 0,
+     "P": 1,
+     "gf": 2,
+     "gs": 3,
+     "fantapunti": 77.5
+    }
+   ]
+  }
+ ],
+ "frasi": {
+  "enrico": [
+   "MOOOSICA! Real Divano in testa! Atletico Ciabatta, una domanda così, senza motivo: vuoi sapere quanto vale la tua auto?",
+   "La riconosco con UNA nota! ...È uno 0-0. È Lasagna-Pennichella. Accendiamola?"
+  ],
+  "pietro": [
+   "L'Atletico Ciabatta ha perso di mezzo punto! L'è tutto scritto qui! ...Uova, latte, pan grattato.",
+   "E la fila? Chi la spiega, la fila?! Più lunga della panchina del Real Divano, l'è!"
+  ],
+  "stanis": [
+   "Dinamo Lasagna, zero a zero. Troppo italiano. La rifacciamo?",
+   "Mezzo punto fra Divano e Ciabatta. Questo nella mia serie non succede. O succede a me."
+  ],
+  "antolele": [
+   "Lo Sporting Pennichella è scarso, te lo dico io. Se io sarei il mister, dormivo pure io.",
+   "Il Real Divano vince di mezzo punto! È garra charrua, Anto! E FACCIAMO CALCIO!"
+  ],
+  "numeri": [
+   "Real Divano 78, Atletico Ciabatta 77,5. INCHINATEVI ALLA MEDIA!",
+   "Dinamo Lasagna e Sporting Pennichella: zero gol in due. Tutto procede secondo la tabella."
+  ]
+ }
+}

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { parseEpisode, isPitchside } from '../js/parser.js';
+import { seatsFor } from '../js/cast.js';
 
 const plain = parseEpisode(`# Il Salottino – Giornata 3
 
@@ -55,6 +56,10 @@ assert.deepEqual(games[2].graphic, {
   caption: 'Punti medi.',
 });
 assert.equal(games.at(-1).graphic, null);
+
+// L'inviato sta in poltrona solo nelle puntate vecchie, dove parla dallo studio.
+assert.deepEqual(seatsFor(['enrico', 'stanis', null]), ['antolele', 'numeri', 'stanis']);
+assert.deepEqual(seatsFor(['enrico', 'pietro']), ['antolele', 'numeri', 'pietro']);
 
 // La demo: ogni riga parlata diventa una battuta di un personaggio noto.
 const dir = new URL('../demo/', import.meta.url);

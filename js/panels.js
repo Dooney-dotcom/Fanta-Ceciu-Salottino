@@ -1,0 +1,99 @@
+import { renderGraphic, fitGraphic } from './board.js';
+import { episodeLabel } from './episodes.js';
+
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
+
+const COLUMNS = [['punti', 'Pt', 'Punti'], ['giocate', 'G', 'Giocate'], ['V', 'V', 'Vinte'], ['N', 'N', 'Pareggiate'], ['P', 'P', 'Perse'],
+  ['gf', 'GF', 'Gol fatti'], ['gs', 'GS', 'Gol subiti'], ['fantapunti', 'FP', 'Fantapunti']];
+
+/** Schermate che si aprono dagli oggetti del salotto, tutte nello stesso <dialog>: puntate, top e flop, classifica. */
+export function createPanels(root) {
+  const heading = root.querySelector('h2');
+  const body = root.querySelector('.panel-body');
+  // il contenuto copre tutto il <dialog>: se il click arriva proprio a lui, era fuori
+  root.addEventListener('click', (e) => { if (e.target === root || e.target.closest('.panel-close')) root.close(); });
+
+  function open(title, kind, ...nodes) {
+    heading.textContent = title;
+    root.dataset.kind = kind;
+    body.replaceChildren(...nodes);
+    if (!root.open) root.showModal();
+  }
+
+  const picker = (options, onChange) => {
+    const select = el('select', {}, ...options);
+    select.addEventListener('change', () => onChange(select.value));
+    return el('label', { className: 'pill' }, el('span', { textContent: 'Giornata' }), select);
+  };
+
+  function episodes(files, onPick, wanted) {
+    const buttons = files.map((file) => {
+      const b = el('button', { type: 'button', className: 'panel-episode', textContent: episodeLabel(file) });
+      b.addEventListener('click', () => { root.close(); onPick(file); });
+      return b;
+    });
+    open('Scegli la puntata', 'episodes', ...buttons);
+    buttons[Math.max(0, files.indexOf(wanted))]?.focus();
+  }
+
+  /** giornate: dalla più recente. load(giornata) → [{ title, rows, caption }]. */
+  function elevens(giornate, load) {
+    const tabs = el('div', { className: 'panel-tabs' });
+    const board = el('div', { className: 'board' });
+    let shown = 0; // top o flop: resta quella scelta anche cambiando giornata
+    let asked;
+
+    function show(list) {
+      const draw = (i) => {
+        shown = i;
+        [...tabs.children].forEach((b, n) => b.setAttribute('aria-pressed', n === i));
+        renderGraphic(board, list[i], list[i].title);
+        fitGraphic(board);
+      };
+      tabs.replaceChildren(...list.map((g, i) => {
+        const b = el('button', { type: 'button', textContent: g.title.split(' – ')[0] });
+        b.addEventListener('click', () => draw(i));
+        return b;
+      }));
+      if (list.length) draw(Math.min(shown, list.length - 1));
+      else board.replaceChildren(el('p', { className: 'panel-empty', textContent: 'Per questa giornata non ci sono top e flop.' }));
+    }
+    async function pick(giornata) {
+      asked = giornata;
+      try {
+        const list = await load(giornata);
+        if (asked === giornata) show(list); // intanto se ne può essere scelta un'altra
+      } catch (err) {
+        console.error(err);
+        if (asked !== giornata) return;
+        tabs.replaceChildren();
+        board.replaceChildren(el('p', { className: 'panel-empty', textContent: 'Top e flop non raggiungibili, riprova tra poco.' }));
+      }
+    }
+    const options = giornate.map((n) => new Option(n, n));
+    open('Top e flop', 'elevens', el('div', { className: 'panel-bar' }, picker(options, pick), tabs), board);
+    pick(String(giornate[0]));
+  }
+
+  /** classifiche: [{ giornata, righe }] dalla più recente; la prima è quella attuale. */
+  function table(classifiche) {
+    const rows = el('tbody');
+    const show = (i) => rows.replaceChildren(...classifiche[i].righe.map((r, n) => el('tr', {},
+      el('td', { textContent: n + 1 }),
+      el('th', { scope: 'row', textContent: r.squadra }, el('small', { textContent: r.chi ?? '' })),
+      ...COLUMNS.map(([key]) => el('td', { textContent: r[key].toLocaleString('it-IT') })))));
+    const head = el('tr', {}, el('th', { scope: 'col', textContent: '#' }), el('th', { scope: 'col', textContent: 'Squadra' }),
+      ...COLUMNS.map(([, short, title]) => el('th', { scope: 'col', title, textContent: short })));
+    const options = classifiche.map(({ giornata }, i) => new Option(i ? giornata : `Attuale (dopo la ${giornata}ª)`, i));
+    open('Classifica', 'table', el('div', { className: 'panel-bar' }, picker(options, show)),
+      el('div', { className: 'panel-scroll' }, el('table', {}, el('thead', {}, head), rows)));
+    show(0);
+  }
+
+  addEventListener('resize', () => { if (root.open && root.dataset.kind === 'elevens') fitGraphic(body.querySelector('.board')); });
+  return { episodes, elevens, table, close: () => root.close(), get isOpen() { return root.open; } };
+}
