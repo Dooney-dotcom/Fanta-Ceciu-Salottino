@@ -38,7 +38,7 @@ function decal(head, [phi, elev, w, h], k, px, draw, mono) {
 function face(head, look) {
   const skin = soft(look.skin);
   mesh(head, skull(), skin, { receive: false });
-  for (const s of SIDES) {
+  if (!look.earless) for (const s of SIDES) {
     mesh(head, G.sphere(0.12, 20, 14), skin, { pos: [s * 0.575, -0.07, -0.02], rot: [0, s * -0.35, s * -0.12], scale: [0.5, 1, 0.8], receive: false });
     mesh(head, G.sphere(0.07, 14, 10), soft(shade(look.skin, 0.8)), { pos: [s * 0.612, -0.065, 0.02], scale: [0.4, 1, 0.75], shadow: false });
   }
@@ -206,6 +206,14 @@ function sheet(arm, { pos, rot, w = 0.3, h = 0.4, board }) {
   mesh(g, G.rbox(w, h, 0.012, 0.005), soft(0xfbfaf5));
   for (let i = 0; i < 6; i++) mesh(g, new THREE.BoxGeometry(w * (0.75 - 0.2 * jitter(i)), 0.012, 0.004), flat(0x7d7a86), { pos: [-w * 0.05, h * (0.34 - i * 0.13), 0.009], shadow: false });
   if (board) mesh(g, G.rbox(0.12, 0.035, 0.03, 0.01), soft(0x9aa0a6), { pos: [0, h / 2 + 0.005, 0.01] });
+}
+
+/** Boccale di birra: vetro ambrato, schiuma e manico. */
+export function pint(parent, [x, y, z], k = 1) {
+  mesh(parent, G.cyl(0.1 * k, 0.085 * k, 0.25 * k, 24), soft(0xf0a21e), { pos: [x, y, z] });
+  mesh(parent, G.cyl(0.108 * k, 0.102 * k, 0.07 * k, 24), soft(0xfff6e2), { pos: [x, y + 0.15 * k, z] });
+  mesh(parent, G.sphere(0.1 * k, 20, 12), soft(0xfff6e2), { pos: [x, y + 0.18 * k, z], scale: [1, 0.45, 1] });
+  mesh(parent, G.torus(0.075 * k, 0.018 * k), soft(0xffd98a), { pos: [x + 0.12 * k, y, z], scale: [0.8, 1.1, 1] });
 }
 
 const tweed = (repeat) => softMap('tweed', repeat, (g, w) => {
@@ -429,6 +437,136 @@ const OUTFITS = {
     for (const [r, y, h, color] of [[0.085, 0.02, 0.2, 0x1f1f24], [0.105, 0.2, 0.2, 0x2a2a30], [0.112, 0.29, 0.03, 0xd9ab45], [0.092, -0.08, 0.03, 0xd9ab45]])
       mesh(scope, G.cyl(r, r, h, 28), soft(color), { pos: [0, y, 0.05] });
     mesh(scope, G.cyl(0.085, 0.085, 0.01, 28), flat(0x8fc7e8), { pos: [0, 0.31, 0.05], shadow: false });
+  },
+
+  // Il barista: capelli brizzolati ai lati, barba folta, cardigan aperto e lo straccio sulla spalla
+  barman(c) {
+    const { torso, head, arms, look } = c;
+    hair(head, look.temples, { front: 0.86, volume: 0.05, strands: 9 });
+    mesh(head, headShell(() => 0, smooth([[0, 0.8], [0.5, 0.86], [0.95, 1.02], [1.6, 1.12], [Math.PI, 1.5]]), (phi, v) => 0.1 + 0.012 * Math.sin(phi * 13 + v * 3)), soft(look.hair));
+    locks(head, look.hair, [[-0.6, 0.78, 0.2, -0.34, 0.1, 0.16], [-0.25, 0.76, 0.24, -0.38, 0.14, 0.18], [0.12, 0.76, 0.24, -0.38, 0.15, 0.18], [0.5, 0.78, 0.2, -0.34, 0.12, 0.16]]);
+    beard(head, look.temples);
+    mesh(head, headShell((a) => 2.27 + a * a * 0.3, () => 2.95, (phi, v) => 0.11 + 0.015 * Math.sin(v * Math.PI), { reach: 0.62, open: true }), soft(look.hair), { shadow: false });
+    moustache(head, look.hair, [0.046, 0.052, 0.03]);
+    jacket(c, { shirt: look.tee, bottom: -0.05, open: 0.12, collar: false, buttons: false });
+    for (const y of [0.04, 0.17, 0.3]) mesh(torso, G.sphere(0.024, 12, 8), soft(BLACK), { pos: [-0.16, y, c.chest.front(-0.16, y) + 0.03], scale: [1, 1, 0.5], shadow: false });
+    cuffs(arms, shade(look.shirt, 0.8));
+    const rag = vinyl({ color: 0xf1ece0, side: THREE.DoubleSide });
+    const drape = smooth([[0, 0.42], [0.42, 0.885], [0.6, 0.885], [1, 0.5]]);
+    mesh(torso, grid(10, 24, (u, v) => [0.15 + u * 0.19 + 0.012 * Math.sin(v * 9), drape(v) - u * 0.05, 0.34 - v * 0.7 + 0.02 * Math.sin(u * 9 + v * 4)]), rag);
+  },
+
+  // Il mister: capelli con la riga, completo, camicia chiara e cravatta
+  manager(c) {
+    const { head, arms, look } = c;
+    hair(head, look.hair, { front: 0.82, volume: 0.07, strands: 11 });
+    locks(head, look.hair, [[-0.62, 0.78, 0.5, -0.3, 0.09, 0.16], [-0.3, 0.72, 0.6, -0.28, 0.14, 0.19], [0.1, 0.7, 0.6, -0.24, 0.16, 0.2], [0.48, 0.74, 0.42, -0.16, 0.12, 0.17]]);
+    jacket(c, { shirt: look.tee, tie: look.tie, bottom: 0.12, open: 0.05 });
+    cuffs(arms, look.tee);
+  },
+
+  // Calciatore in divisa: maglia col numero, maniche corte, pantaloncini, calzettoni. Solo in piedi; look.pants = colore della pelle. cut = taglio di capelli
+  player(c) {
+    const { group, torso, chest, head, arms, look } = c;
+    const long = look.cut === 'long';
+    if (look.cut !== 'bald') hair(head, look.hair, { front: 0.78, nape: long ? 2.55 : 2.1, volume: look.cut === 'fade' ? 0.035 : 0.075, strands: 11 });
+    if (long) longHair(head, look.hair);
+    if (look.cut === 'curly') curls(head, look.hair, 2.1);
+    if (look.cut === 'quiff') locks(head, look.hair, [[-0.55, 0.78, 0.22, -0.32, 0.14, 0.17], [-0.2, 0.74, 0.22, -0.36, 0.2, 0.19], [0.15, 0.74, 0.18, -0.36, 0.2, 0.19], [0.5, 0.78, 0.14, -0.32, 0.14, 0.17]]);
+    if (look.beard) beard(head, look.beard);
+    const trim = soft(look.trim);
+    mesh(torso, G.torus(0.15, 0.03), trim, { pos: [0, 0.9, 0.01], rot: [Math.PI / 2 + 0.12, 0, 0], shadow: false });
+    const number = canvasTexture(256, 256, (g, w) => {
+      g.fillStyle = `#${look.trim.toString(16).padStart(6, '0')}`;
+      g.font = '900 190px "Arial Black", Arial, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(look.number, w / 2, w / 2 + 10, w - 20);
+    });
+    mesh(torso, chest.patch(0.26, 0.68, () => -0.2, () => 0.2, 0.012), new THREE.MeshStandardMaterial({ map: number, transparent: true, roughness: 0.8 }), { shadow: false, receive: true }).userData.keep = true;
+    arms.forEach((arm, i) => {
+      const s = SIDES[i];
+      mesh(arm, limb([[s * 0.017, -0.16, -0.01], [s * 0.01, -0.27, -0.005], [0, -0.43, 0.02]], [0.13, 0.126, 0.11], { sides: 18 }), soft(look.skin));
+      mesh(arm, limb([[-s * 0.05, 0.01, 0], [s * 0.02, -0.08, -0.005], [s * 0.016, -0.21, -0.013]], [0.12, 0.135, 0.15], { sides: 18 }), soft(look.shirt));
+      mesh(arm, G.torus(0.142, 0.02), trim, { pos: [s * 0.016, -0.24, -0.013], rot: [Math.PI / 2, 0, 0], shadow: false });
+    });
+    if (look.armband) mesh(arms[1], limb([[0.017, -0.1, -0.007], [0.016, -0.17, -0.012]], [0.153, 0.158], { sides: 18, rings: 4 }), soft(0xffffff));
+    for (const s of SIDES) {
+      mesh(group, limb([[s * 0.12, 0.68, 0], [s * 0.15, 0.54, 0.01], [s * 0.165, 0.42, 0.015]], [0.17, 0.185, 0.19], { sides: 18 }), trim);
+      mesh(group, limb([[s * 0.165, 0.28, 0.005], [s * 0.17, 0.14, 0]], [0.162, 0.158], { sides: 18, rings: 6 }), soft(look.shirt));
+    }
+    if (look.beer) pint(arms[1], [0, -0.53, 0.12]);
+    if (look.suitcase) {
+      const leather = soft(0x8a4f2a);
+      mesh(arms[0], G.rbox(0.62, 0.44, 0.2, 0.05), leather, { pos: [0, -0.83, 0.05] });
+      mesh(arms[0], G.torus(0.09, 0.022, Math.PI), leather, { pos: [0, -0.6, 0.05] });
+      for (const x of [-0.2, 0.2]) mesh(arms[0], G.rbox(0.06, 0.46, 0.215, 0.01), soft(0x5a321c), { pos: [x, -0.83, 0.05], shadow: false });
+    }
+  },
+
+  // Tartaruga ninja: benda colorata, guscio, piastrone, cintura e la sua arma
+  turtle(c) {
+    const { torso, chest, head, arms, look } = c;
+    const band = soft(look.band);
+    const strap = soft(0x6a4326);
+    mesh(head, headShell(() => 1.3, () => 1.88, () => 0.0085, { open: true }), band, { shadow: false, receive: false });
+    for (const s of SIDES) mesh(head, limb([[0, 0.05, -0.56], [s * 0.12, -0.08, -0.72], [s * 0.2, -0.3, -0.78]], [0.05, 0.065, 0.02], { sides: 10, flat: 0.5 }), band);
+    mesh(torso, G.sphere(0.5, 36, 24), soft(0x5d4a26), { pos: [0, 0.42, -0.2], scale: [0.98, 1.08, 0.62] });
+    mesh(torso, G.torus(0.47, 0.06), soft(0xc9a55a), { pos: [0, 0.42, -0.12], scale: [1, 1.1, 0.8] });
+    const plate = soft(0xe3c778);
+    const wide = smooth([[0.05, 0.2], [0.4, 0.27], [0.8, 0.19]]);
+    mesh(torso, chest.patch(0.05, 0.82, (y) => -wide(y), wide, 0.016), plate, { shadow: false, receive: true });
+    const seam = soft(0xb4934a);
+    for (const y of [0.3, 0.52]) mesh(torso, chest.patch(y, y + 0.014, () => -wide(y), () => wide(y), 0.02), seam, { shadow: false });
+    mesh(torso, chest.patch(0.12, 0.8, () => -0.006, () => 0.006, 0.02), seam, { shadow: false });
+    mesh(torso, body([[0.372, 0.03], [0.385, 0.08], [0.372, 0.13]], 0.8).shape, strap);
+    mesh(torso, G.cyl(0.08, 0.08, 0.04, 24), band, { pos: [0, 0.08, 0.32], rot: [Math.PI / 2, 0, 0] });
+    for (const arm of arms) mesh(arm, limb([[0, -0.31, 0.01], [0, -0.4, 0.02]], [0.118, 0.113], { sides: 18, rings: 4 }), band);
+    const steel = soft(0xc4ccd4);
+    if (look.weapon === 'katana') for (const s of SIDES) {
+      mesh(torso, limb([[s * 0.1, 0.55, -0.5], [s * 0.42, 1.12, -0.44]], [0.035, 0.035], { sides: 8, rings: 4 }), strap);
+      mesh(torso, G.cyl(0.075, 0.075, 0.02, 20), steel, { pos: [s * 0.4, 1.09, -0.44], rot: [0, 0, s * -0.5] });
+      mesh(torso, limb([[s * 0.42, 1.12, -0.44], [s * 0.56, 1.38, -0.42]], [0.032, 0.032], { sides: 8, rings: 4 }), band);
+    }
+    if (look.weapon === 'sai') for (const arm of arms) {
+      mesh(arm, limb([[0, -0.52, -0.1], [0, -0.52, 0.12]], [0.03, 0.03], { sides: 8, rings: 4 }), band);
+      mesh(arm, limb([[0, -0.52, 0.12], [0, -0.52, 0.6]], [0.024, 0.006], { sides: 8, rings: 6 }), steel);
+      for (const s of SIDES) mesh(arm, limb([[0, -0.52, 0.13], [s * 0.1, -0.52, 0.16], [s * 0.11, -0.52, 0.32]], [0.018, 0.018, 0.006], { sides: 8, rings: 10 }), steel);
+    }
+    if (look.weapon === 'staff') mesh(arms[1], limb([[0, 0.75, 0.13], [0, -0.52, 0.1], [0, -1.12, 0.09]], [0.036, 0.036, 0.036], { sides: 10 }), soft(0x9a6a3e));
+    if (look.weapon === 'nunchaku') {
+      mesh(arms[1], limb([[0, -0.52, -0.06], [0, -0.52, 0.34]], [0.036, 0.036], { sides: 10, rings: 4 }), soft(0x9a6a3e));
+      mesh(arms[1], limb([[0, -0.52, 0.34], [0.06, -0.58, 0.42], [0.08, -0.68, 0.42]], [0.012, 0.012, 0.012], { sides: 6 }), steel);
+      mesh(arms[1], limb([[0.08, -0.68, 0.42], [0.1, -1.04, 0.42]], [0.036, 0.036], { sides: 10, rings: 4 }), soft(0x9a6a3e));
+    }
+    if (look.pizza) {
+      const slice = new THREE.Shape();
+      slice.moveTo(0, -0.24);
+      slice.lineTo(0.15, 0.12);
+      slice.quadraticCurveTo(0, 0.19, -0.15, 0.12);
+      const at = [0, -0.55, 0.24];
+      mesh(arms[0], new THREE.ExtrudeGeometry(slice, { depth: 0.03, bevelEnabled: false }), soft(0xf0b93c), { pos: at, rot: [-0.5, 0, 0] });
+      for (const [x, y] of [[-0.05, 0.03], [0.06, 0.06], [0, -0.09]]) mesh(arms[0], G.cyl(0.034, 0.034, 0.02, 16), soft(0xb3302a), { pos: [at[0] + x, at[1] + y + 0.02, at[2] + 0.04 - y * 0.5], rot: [Math.PI / 2 - 0.5, 0, 0], shadow: false });
+    }
+  },
+
+  // Il maestro delle fogne: un vecchio topo in kimono, col bastone
+  rat(c) {
+    const { group, head, arms, look } = c;
+    const fur = soft(look.skin);
+    for (const s of SIDES) {
+      mesh(head, G.sphere(0.23, 24, 18), fur, { pos: [s * 0.47, 0.48, -0.06], rot: [0, s * 0.3, 0], scale: [1, 1.1, 0.35] });
+      mesh(head, G.sphere(0.16, 20, 14), soft(0xd99a8c), { pos: [s * 0.475, 0.475, 0], rot: [0, s * 0.3, 0], scale: [1, 1.1, 0.25], shadow: false });
+      for (const k of [-1, 0, 1]) mesh(head, limb([[s * 0.08, -0.17 + k * 0.02, 0.76], [s * 0.44, -0.15 + k * 0.1, 0.7]], [0.008, 0.003], { sides: 5, rings: 4 }), soft(0xe9e4da), { shadow: false });
+      mesh(head, limb([onHead(s * 0.3, 2.45, 1), [s * 0.2, -0.62, 0.46], [s * 0.16, -0.86, 0.44]], [0.06, 0.05, 0.006], { sides: 8, rings: 10 }), soft(look.hair));
+    }
+    mesh(head, limb([[0, -0.12, 0.46], [0, -0.16, 0.64], [0, -0.17, 0.78]], [0.2, 0.15, 0.09], { sides: 20 }), soft(shade(look.skin, 1.12)));
+    mesh(head, G.sphere(0.06, 18, 12), soft(BLACK), { pos: [0, -0.14, 0.87], shadow: false });
+    jacket(c, { shirt: look.tee, bottom: 0.16, collar: false, buttons: false, lapel: shade(look.shirt, 0.7) });
+    mesh(c.torso, body([[0.36, 0.04], [0.374, 0.1], [0.36, 0.16]], 0.8).shape, soft(BLACK));
+    mesh(group, limb([[0, 0.66, 0], [0, 0.42, 0.01], [0, 0.2, 0.01]], [0.29, 0.33, 0.35], { sides: 28, flat: 0.8 }), soft(look.shirt));
+    mesh(group, limb([[0, 0.5, -0.26], [0.25, 0.2, -0.5], [0.62, 0.07, -0.3], [0.95, 0.12, -0.05], [1.05, 0.34, 0]], [0.07, 0.06, 0.05, 0.035, 0.012], { sides: 10, rings: 30 }), soft(0xd99a8c));
+    mesh(arms[1], limb([[0, -0.38, 0.1], [0.02, -0.7, 0.08], [0, -1.12, 0.09]], [0.045, 0.035, 0.03], { sides: 10 }), soft(0x7a5232));
   },
 
   // Carpentiere (il cantiere): caschetto, gilet ad alta visibilità sulla maglia

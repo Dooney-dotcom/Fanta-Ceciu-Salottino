@@ -1,0 +1,45 @@
+/* Solo quello che il bar ha di diverso dal salottino (style.css): carta crema, bordeaux dell'insegna, legno */
+.bar { --ink: #2f1a14; --soft: #6d4a3c; --paper: #fdf4de; --mist: #f3e3bf; --line: #dcc394; --accent: #8e1b2e; --on-accent: #fff; --ring: #8e1b2e; --backdrop: rgba(28, 14, 8, .6); background: #141a30; }
+.bar a.pill { margin-left: 0; }
+.bar #panel { max-width: 640px; }
+
+/* si scende dal tombino, o si risale */
+#stage { transition: opacity .8s ease-in; }
+.leaving #stage { opacity: 0; }
+.leaving :is(.lounge-nav, .tag) { visibility: hidden; }
+
+[data-kind="menu"] .panel-body { color: #f4f1e6; background: #26302c; border-radius: 12px; }
+[data-kind="menu"] ul { margin: 0; padding: 6px 12px; list-style: none; }
+[data-kind="menu"] li { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 14px 0; }
+[data-kind="menu"] li + li { border-top: 1px dashed rgba(244, 241, 230, .28); }
+[data-kind="menu"] b { font-size: 21px; font-weight: 800; line-height: 1.2; }
+[data-kind="menu"] span { color: #ffd98a; font-size: 19px; font-weight: 750; }
+[data-kind="menu"] small { grid-column: 1 / -1; font-size: 16px; line-height: 1.4; color: #cfd6cd; }
+
+.tab-note { margin: 0; color: var(--soft); font-size: 16px; line-height: 1.45; }
+[data-kind="tab"] ol { margin: 0; padding: 0; list-style: none; }
+[data-kind="tab"] li { display: grid; grid-template-columns: 190px 1fr auto; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+[data-kind="tab"] h3 { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.2; }
+[data-kind="tab"] h3 small { display: block; font-size: 14px; font-weight: 500; color: var(--soft); }
+[data-kind="tab"] li b { font-size: 24px; font-weight: 850; font-variant-numeric: tabular-nums; color: var(--accent); }
+.tally { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+/* stanghette: --n in fila, la quinta di traverso */
+.tally i { position: relative; width: calc(var(--n) * 7px); height: 22px; background: repeating-linear-gradient(90deg, var(--ink) 0 2.5px, transparent 2.5px 7px); }
+.tally .five::after { content: ""; position: absolute; left: -4px; right: -1px; top: 10px; height: 2.5px; background: var(--accent); rotate: -24deg; }
+
+[data-kind="trades"] .panel-match { padding: 6px 0 14px; }
+[data-kind="trades"] h3 { display: block; font-size: 23px; }
+[data-kind="trades"] p { text-align: left; font-size: 16px; line-height: 1.45; }
+.trade { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+.trade section { padding: 14px 16px; border-radius: 12px; background: var(--mist); }
+.trade h4 { display: block; margin: 0 0 8px; font-size: 16px; font-weight: 800; }
+.trade h4::before { content: none !important; }
+.trade ul { margin: 0; padding: 0; list-style: none; }
+.trade li { padding: 3px 0; font-size: 18px; font-weight: 600; }
+
+@media (max-width: 600px) {
+  .bar .lounge-nav:not(.home-nav) button { min-width: 0; flex: 1; padding-inline: 6px; } /* ci stanno tutti e quattro */
+  [data-kind="tab"] li { grid-template-columns: 1fr auto; }
+  .tally { grid-row: 2; grid-column: 1 / -1; }
+  .trade { grid-template-columns: 1fr; }
+}

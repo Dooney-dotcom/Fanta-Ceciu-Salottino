@@ -1,0 +1,12 @@
+/* Solo quello che le fogne hanno di diverso dal salottino (style.css): verde melma e carta umida */
+.fogne { --ink: #1b2a20; --soft: #4d6152; --paper: #f1f5e4; --mist: #dfe8cc; --line: #bccaa6; --accent: #7ddc4a; --on-accent: #14200f; --ring: #2f7a3f; --backdrop: rgba(6, 14, 9, .66); background: #0a120d; }
+.fogne a.pill { margin-left: 0; }
+.fogne #panel { max-width: 620px; }
+.fogne::after { content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 50%, rgba(3, 10, 5, .6)); }
+#stage { transition: opacity .8s ease-in; }
+.leaving #stage { opacity: 0; }
+.leaving :is(.lounge-nav, .tag) { visibility: hidden; }
+.panel-pages h3 { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 2px solid var(--ink); font-size: 22px; font-weight: 800; line-height: 1.2; }
+.panel-pages section { margin-bottom: 24px; }
+.panel-pages ol { margin: 0; padding-left: 2em; }
+.panel-pages li { margin-bottom: 10px; font-size: 17px; line-height: 1.5; text-wrap: pretty; }

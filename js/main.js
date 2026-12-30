@@ -50,6 +50,7 @@ const SPOTS = {
   board: { label: 'I risultati', ready: () => studio?.squadre?.length, open: () => panels.results(studio.squadre) },
   sede: { label: 'Linea diretta con la Sede', leaves: true, ready: () => studio?.sede, open: () => { location.href = 'sede.html'; } },
   gazzetta: { label: 'La redazione della Gazzetta', leaves: true, ready: () => studio?.gazzetta, open: () => { location.href = 'gazzetta.html'; } },
+  bar: { label: 'Ci vediamo al bar', leaves: true, ready: () => studio?.bar, open: () => { location.href = 'bar.html'; } },
   cone: { label: 'Visita il Cantiere di Mapello', leaves: true, ready: () => true, open: () => { location.href = 'cantiere.html'; } },
   ...Object.fromEntries([HOST, ...SEATS, PITCHSIDE.reporter].map((id) => [id, {
     label: CAST[id].name, talks: true, ready: () => studio?.frasi?.[id]?.length, open: () => talkTo(id, studio.frasi[id]),

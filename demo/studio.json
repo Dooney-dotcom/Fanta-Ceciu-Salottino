@@ -606,5 +606,165 @@
    }
   ],
   "caption": "Consigliati per la giornata 2"
+ },
+ "bar": {
+  "insegna": "Bar Sport",
+  "menu": [
+   {
+    "nome": "Spuma al fischio",
+    "prezzo": "1 punto",
+    "nota": "Si beve entro il novantesimo."
+   },
+   {
+    "nome": "Gazzosa del mezzo punto",
+    "prezzo": "0,5",
+    "nota": "Lascia l'amaro in bocca."
+   },
+   {
+    "nome": "Lasagna del giorno",
+    "prezzo": "ultimo posto",
+    "nota": "La offre chi è in fondo."
+   }
+  ],
+  "conto": {
+   "giornata": 2,
+   "nota": "Una spuma per ogni gol subito.",
+   "righe": [
+    {
+     "chi": "Atletico Ciabatta",
+     "squadra": "Demo",
+     "birre": 7
+    },
+    {
+     "chi": "Real Divano",
+     "squadra": "Demo",
+     "birre": 4
+    },
+    {
+     "chi": "Dinamo Lasagna",
+     "squadra": "Demo",
+     "birre": 2
+    }
+   ]
+  },
+  "scambi": [
+   {
+    "data": "2002-12-24",
+    "titolo": "Il baratto del panettone",
+    "parti": [
+     {
+      "squadra": "Real Divano",
+      "prende": [
+       "Un terzino stanco"
+      ]
+     },
+     {
+      "squadra": "Atletico Ciabatta",
+      "prende": [
+       "Due portieri",
+       "Un panettone"
+      ]
+     }
+    ],
+    "nota": "Firmato su un tovagliolo."
+   }
+  ],
+  "gente": {
+   "barista": {
+    "nome": "GINO",
+    "ruolo": "Il gestore",
+    "frasi": [
+     "Consumazione obbligatoria. Il lamento è gratis."
+    ]
+   },
+   "mister": {
+    "nome": "IL MISTER",
+    "ruolo": "Tratta tutto",
+    "frasi": [
+     "Il mercato si fa al bar. Il resto è burocrazia."
+    ]
+   },
+   "stella": {
+    "nome": "IL DIECI",
+    "ruolo": "La stella",
+    "frasi": [
+     "Il tavolo è riservato. Anch'io."
+    ]
+   },
+   "mezzala": {
+    "nome": "LA MEZZALA",
+    "ruolo": "Offre da bere",
+    "frasi": [
+     "Corro tanto, quindi bevo tanto. Spuma."
+    ]
+   },
+   "vice": {
+    "nome": "IL VICE",
+    "ruolo": "Non sta fermo",
+    "frasi": [
+     "Mi scaldo. Dal 1998."
+    ]
+   },
+   "partente": {
+    "nome": "L'EX",
+    "ruolo": "In partenza",
+    "frasi": [
+     "Ho la valigia pronta. Dentro c'è solo una sciarpa."
+    ]
+   }
+  }
+ },
+ "fogne": {
+  "cartello": "SOTTO AL BAR",
+  "scheda": {
+   "titolo": "La scheda",
+   "capitoli": [
+    {
+     "titolo": "Allenamento",
+     "articoli": [
+      "Corsa lungo il canale.",
+      "Pizza.",
+      "Ripetere dal punto due."
+     ]
+    }
+   ]
+  },
+  "gente": {
+   "arancio": {
+    "nome": "TARTA UNO",
+    "ruolo": "",
+    "frasi": [
+     "Hai portato la pizza?"
+    ]
+   },
+   "rosso": {
+    "nome": "TARTA DUE",
+    "ruolo": "",
+    "frasi": [
+     "Qui sotto si gioca duro."
+    ]
+   },
+   "blu": {
+    "nome": "TARTA TRE",
+    "ruolo": "",
+    "frasi": [
+     "Prima la disciplina, poi la pizza."
+    ]
+   },
+   "viola": {
+    "nome": "TARTA QUATTRO",
+    "ruolo": "",
+    "frasi": [
+     "Di me si dimenticano sempre."
+    ]
+   },
+   "maestro": {
+    "nome": "IL MAESTRO",
+    "ruolo": "",
+    "frasi": [
+     "Il saggio mette la formazione il venerdì."
+    ]
+   }
+  }
  }
 }

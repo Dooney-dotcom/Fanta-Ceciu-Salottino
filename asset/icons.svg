@@ -15,4 +15,6 @@
   <symbol id="back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
   <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
   <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="beer" viewBox="0 0 24 24"><path d="M5 9h11v10.500a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM16 11.500h2a2.500 2.500 0 0 1 2.500 2.500v2a2.500 2.500 0 0 1-2.500 2.500h-2M4.500 9a3 3 0 0 1 2.500-4.500 4 4 0 0 1 7 0A3 3 0 0 1 16.500 9M8.500 12.500v5.500M12.500 12.500v5.500"/></symbol>
+  <symbol id="hatch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.500"/><path d="M7.500 9h9M6.500 12h11M7.500 15h9"/></symbol>
 </svg>

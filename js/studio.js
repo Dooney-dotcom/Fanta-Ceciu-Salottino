@@ -465,7 +465,7 @@ export function buildStudio(scene, { christmas = false } = {}) {
 
   // librerie: maglia, lavagna tattica, coppe e palloni
   const ballMat = new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 });
-  const spots = { play: new THREE.Vector3(0, SCREEN.y + (0.5 - PLAY_Y - 0.1) * SCREEN.h, SCREEN.z), breakfast: new THREE.Vector3(TABLE.x + 0.5, 0.6, TABLE.z + 0.55), paper: new THREE.Vector3(TABLE.x - 0.45, 0.65, TABLE.z + 0.5) };
+  const spots = { play: new THREE.Vector3(0, SCREEN.y + (0.5 - PLAY_Y - 0.1) * SCREEN.h, SCREEN.z), breakfast: new THREE.Vector3(TABLE.x + 0.5, 0.6, TABLE.z + 0.55), paper: new THREE.Vector3(TABLE.x - 0.45, 0.65, TABLE.z + 0.5), beer: new THREE.Vector3(TABLE.x - 0.8, 0.82, TABLE.z - 0.2) };
   /** Centro di un oggetto della libreria g, in coordinate della scena. */
   const spotIn = (g, x, y, z) => {
     g.updateMatrixWorld(true);
@@ -505,10 +505,15 @@ export function buildStudio(scene, { christmas = false } = {}) {
   mesh(table, G.cyl(1.14, 1.14, 0.09, 72), std(0xf7f6f2, 0.3), { pos: [0, 0.475, 0] });
   mesh(table, G.torus(0.13, 0.03), ink, { pos: [0, 0.55, -0.1], rot: [Math.PI / 2, 0, 0] });
   mesh(table, G.sphere(0.25), ballMat, { pos: [0, 0.77, -0.1], rot: [0.5, 0.4, 0] });
-  for (const [x, z, color] of [[-0.75, -0.25, 0xc93a20], [0.4, -0.7, 0xffffff], [0.8, 0, GOLD]]) {
+  for (const [x, z, color] of [[0.4, -0.7, 0xffffff], [0.8, 0, GOLD]]) {
     mesh(table, G.cyl(0.1, 0.085, 0.2, 24), std(color, 0.4), { pos: [x, 0.62, z] });
     mesh(table, G.torus(0.055, 0.016), std(color, 0.4), { pos: [x + 0.12, 0.63, z] });
   }
+  // il boccale: porta al bar
+  mesh(table, G.cyl(0.17, 0.17, 0.015, 32), std(0x7a1f2b, 0.9), { pos: [-0.78, 0.528, -0.2] });
+  mesh(table, G.cyl(0.115, 0.1, 0.32, 28), std(0xf0a21e, 0.25), { pos: [-0.78, 0.69, -0.2] });
+  mesh(table, G.cyl(0.122, 0.118, 0.07, 28), std(0xfff6e2, 0.8), { pos: [-0.78, 0.87, -0.2] });
+  mesh(table, G.torus(0.09, 0.02), std(0xffd98a, 0.3), { pos: [-0.92, 0.69, -0.2] });
   // il giornale: porta alla redazione
   mesh(table, G.rbox(0.62, 0.06, 0.76, 0.01), std(0xf6c6d0, 0.9), { pos: [-0.45, 0.55, 0.5], rot: [0, 0.3, 0] });
   const front = canvasTexture(186, 228, (c, w, h) => {

@@ -21,7 +21,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
  * build(scene, data) → { spots, shots, update(t) }: spots e shots come in hq.js, update (facoltativo) muove la scenografia.
  * people(data) → [{ id, name, color, lines, portrait, x, y, z, turn, patrol, look }]: y = altezza da terra, turn = dove guarda quando non parla
  * view (facoltativo) = inquadratura larga: fov, pos, look, drift (metri di cui la camera segue il mouse), reach (fin dove si può trascinare di lato, se non ci sta tutto)
- * objects(data, { panels, look, db }) → { id: { label, ready, open } }: label e open ricevono l'indice dello spot; look(shot, show) avvicina la camera e apre una schermata.
+ * objects(data, { panels, look, leave, db }) → { id: { label, ready, open } }: label e open ricevono l'indice dello spot; look(shot, show) avvicina la camera e apre una schermata; leave(shot, href) si avvicina e cambia pagina.
  */
 async function enter({ key, closed, background, sun, light, build, people, objects, view }) {
   const wide = { ...VIEW, ...view };
@@ -78,8 +78,16 @@ async function enter({ key, closed, background, sun, light, build, people, objec
     show();
   }
   $('#panel').addEventListener('close', () => { shot = null; });
+  function leave(id, href) {
+    look(id, () => mode.add('leaving'));
+    setTimeout(() => { location.href = href; }, reducedMotion ? 0 : 900);
+  }
+  addEventListener('pageshow', () => { // si può tornare con "indietro" e ritrovare la pagina com'era
+    shot = null;
+    mode.remove('leaving');
+  });
   const SPOTS = {
-    ...objects(data, { panels, look, db }),
+    ...objects(data, { panels, look, leave, db }),
     ...Object.fromEntries(actors.map((a) => [a.id, { label: a.name, ready: a.lines?.length, open: () => talk(a) }])),
   };
   for (const [id, spot] of Object.entries(SPOTS)) {
@@ -132,6 +140,7 @@ async function enter({ key, closed, background, sun, light, build, people, objec
   canvas.addEventListener('click', (e) => {
     if (drag?.moved) return; // era un trascinamento
     const spot = find(e);
+    if (mode.contains('leaving')) return;
     if (spot) SPOTS[spot.id].open(spot.index);
     else advance();
   });

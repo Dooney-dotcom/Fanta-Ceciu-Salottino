@@ -348,7 +348,7 @@ export function createScene(canvas, { isSpeaking = () => false } = {}) {
   });
 
   // cosa si può cliccare: [id, centro, mezza larghezza, mezza altezza] in metri
-  const OBJECTS = [['cone', spots.cone, 0.45, 0.5], ['sede', spots.phone, 0.45, 0.35], ['gazzetta', spots.paper, 0.38, 0.2], ['tactics', spots.tactics, 1.1, 1.45], ['jersey', spots.jersey, 1, 1], ['trophy', spots.trophy, 0.5, 0.65]];
+  const OBJECTS = [['cone', spots.cone, 0.45, 0.5], ['sede', spots.phone, 0.45, 0.35], ['gazzetta', spots.paper, 0.38, 0.2], ['bar', spots.beer, 0.2, 0.26], ['tactics', spots.tactics, 1.1, 1.45], ['jersey', spots.jersey, 1, 1], ['trophy', spots.trophy, 0.5, 0.65]];
   const PLAY = ['play', spots.play, 2.1, 1.25];
   const BREAKFAST = ['breakfast', spots.breakfast, 0.42, 0.3];
   let breakfast = false;

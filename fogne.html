@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a120d">
+  <title>Le Fogne</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/fogne.css">
+  <link rel="preload" as="font" type="font/woff2" href="asset/fonts/archivo.woff2" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="lounge fogne">
+  <header class="toolbar">
+    <a class="pill" href="bar.html"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#back"/></svg>Risali</a>
+    <p id="notice" class="pill" role="status" hidden></p>
+  </header>
+
+  <canvas id="stage" aria-label="Le fogne sotto al bar: il covo e la scaletta per risalire"></canvas>
+  <span id="tag" class="tag" aria-hidden="true"></span>
+
+  <section class="dialog" aria-live="polite">
+    <img class="portrait" alt="" hidden>
+    <div class="dialog-name"></div>
+    <p class="dialog-text"></p>
+    <span class="dialog-arrow" aria-hidden="true"></span>
+    <span class="dialog-counter" hidden></span>
+  </section>
+
+  <!-- le stesse cose che si cliccano in scena; room.js aggiunge i personaggi, per la tastiera -->
+  <nav class="lounge-nav" aria-label="Fogne">
+    <button type="button" data-spot="plan" hidden class="main"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#ticket"/></svg>La scheda</button>
+    <button type="button" data-spot="ladder" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#hatch"/></svg>Risali al bar</button>
+  </nav>
+
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="panel-box">
+      <header class="panel-head"><h2 id="panel-title"></h2><button type="button" class="panel-close" aria-label="Chiudi"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#close"/></svg></button></header>
+      <div class="panel-body"></div>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/fogne.js"></script>
+</body>
+</html>

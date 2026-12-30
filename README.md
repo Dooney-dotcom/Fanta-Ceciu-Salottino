@@ -30,6 +30,7 @@ All'inizio, e quando finisce una puntata, si clicca in giro (o si usano i pulsan
 - **freccia "Vai a Bordo Campo":** si entra nella TV e si trova Pietro che zappa l'orto. Si parla con lui e con la coppia Ciccio&Joker, che sullo sfondo chiacchiera per conto suo, si colgono le cipolle, si tira in porta, dal tabellone si aprono i risultati;
 - **telefono rosso:** la sede della lega;
 - **giornale rosa sul tavolino:** la redazione della Gazzetta;
+- **boccale sul tavolino:** il bar;
 - **cono:** il cantiere.
 
 Se nessuno clicca, ogni tanto due personaggi battibeccano da soli. Dall'8 dicembre al 6 gennaio ci sono albero e lucine; se il primo in classifica è cambiato, all'ingresso piovono coriandoli.
@@ -74,6 +75,17 @@ Ci si arriva dal giornale rosa sul tavolino. `js/gazzetta` (ruoli e aspetto), `j
 `{ testata, edizioni: [{ giornata, data, titolo }], premi: [{ mese, mister, squadra, chi, giornata, nota }], redazione: { direttore, vice, tuttofare, illustratore, inviata: { nome, ruolo, frasi: [testo], ritratto } } }`, con edizioni e premi (allenatore del mese) dal più recente;
 `ritratto` è facoltativo ed è l'immagine stessa (`data:image/...`).
 Le pagine stanno nella tabella `gioco`, una riga `gazzetta_N` per edizione (`demo/gazzetta.json`): `{ pagine: [indirizzo dell'immagine] }`. In locale vince `data/gazzetta_N.json`.
+
+## Il bar (`bar.html`) e le fogne (`fogne.html`)
+
+Il bar della lega: il gestore al bancone, un mister che tratta, i calciatori fra i tavoli, il menù, il conto (una birra per ogni gol subito) e il registro degli scambi. Ci si arriva dal boccale sul tavolino.
+Dal tombino, da cui ogni tanto esce un braccio, si scende nelle fogne; dalla scaletta si risale.
+`js/bar` e `js/fogne` (chi c'è e cosa si clicca), `js/barroom` e `js/sewer` (scenografia), `js/room`. I testi stanno in `studio`:
+
+- `bar`: `{ insegna, menu: [{ nome, prezzo, nota }], conto: { giornata, nota, righe: [{ chi, squadra, birre }] }, scambi: [{ data, titolo, parti: [{ squadra, prende: [nome] }], nota }], gente: { barista, mister, stella, mezzala, terzino, vice, partente: { nome, ruolo, frasi: [testo], ritratto } } }`;
+- `fogne`: `{ cartello, scheda: { titolo, capitoli: [{ titolo, articoli: [testo] }] }, gente: { arancio, rosso, blu, viola, maestro: { nome, ruolo, frasi } } }`.
+
+Chi manca in `gente` non compare in scena; `ritratto` è facoltativo.
 
 ## Il cantiere (`cantiere.html`)
 

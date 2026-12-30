@@ -187,9 +187,9 @@ export function createPanels(root) {
   }
 
   /** Il librone. capitoli: [{ titolo, articoli: [testo] }]; gli articoli si numerano di seguito. */
-  function rules(capitoli) {
+  function rules(capitoli, title = 'Regolamento') {
     let n = 0;
-    open('Regolamento', 'rules', el('div', { className: 'panel-pages' }, ...capitoli.map(({ titolo, articoli }) => {
+    open(title, 'rules', el('div', { className: 'panel-pages' }, ...capitoli.map(({ titolo, articoli }) => {
       const list = el('ol', { start: n + 1 }, ...articoli.map((textContent) => el('li', { textContent })));
       n += articoli.length;
       return el('section', {}, el('h3', { textContent: titolo }), list);
@@ -249,6 +249,33 @@ export function createPanels(root) {
     body.scrollTop = 0;
   }
 
+  /** La lavagna del bar. voci: [{ nome, prezzo, nota }]. */
+  function menu(voci) {
+    open('Il menù', 'menu', el('ul', {}, ...voci.map(({ nome, prezzo, nota }) => el('li', {}, el('b', { textContent: nome }), el('span', { textContent: prezzo }), el('small', { textContent: nota })))));
+    body.scrollTop = 0;
+  }
+
+  /** Il quaderno dei debiti: una birra per ogni gol subito. righe: [{ chi, squadra, birre }] da chi ne deve di più. */
+  function tab({ giornata, nota, righe }) {
+    open('Il conto', 'tab', el('p', { className: 'tab-note', textContent: `${nota} Aggiornato alla giornata ${giornata}.` }),
+      el('ol', {}, ...righe.map(({ chi, squadra, birre }) => {
+        const marks = el('span', { className: 'tally', role: 'img', ariaLabel: `${birre} birre` });
+        for (let n = birre; n > 0; n -= 5) marks.append(el('i', { className: n >= 5 ? 'five' : '', style: `--n:${Math.min(4, n)}` }));
+        return el('li', {}, el('h3', {}, chi, el('small', { textContent: squadra })), marks, el('b', { textContent: birre }));
+      })));
+    body.scrollTop = 0;
+  }
+
+  /** Il registro degli scambi chiusi al bar, dal più recente: [{ data, titolo, parti: [{ squadra, prende: [nome] }], nota }]. */
+  function trades(scambi) {
+    open('Il registro degli scambi', 'trades', ...scambi.map(({ data, titolo, parti, nota }) => el('article', { className: 'panel-match' },
+      el('p', { className: 'panel-month', textContent: new Date(data).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) }),
+      el('h3', { textContent: titolo }),
+      el('div', { className: 'trade' }, ...parti.map(({ squadra, prende }) => el('section', {}, el('h4', { textContent: `${squadra} prende` }), el('ul', {}, ...prende.map((textContent) => el('li', { textContent })))))),
+      el('p', { textContent: nota }))));
+    body.scrollTop = 0;
+  }
+
   addEventListener('resize', () => { if (root.open && root.dataset.kind === 'elevens') fitGraphic(body.querySelector('.board')); });
-  return { episodes, elevens, table, results, squads, rules, honours, editions, awards, oracle, close: () => root.close(), get isOpen() { return root.open; } };
+  return { episodes, elevens, table, results, squads, rules, honours, editions, awards, menu, tab, trades, oracle, close: () => root.close(), get isOpen() { return root.open; } };
 }
