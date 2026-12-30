@@ -8,8 +8,9 @@ import { createPanels } from './panels.js';
 import { addLights, pickSpot } from './scene.js';
 
 // Una stanza che si visita da soli (la sede della lega, la redazione della Gazzetta): camera, oggetti da cliccare, personaggi che parlano.
-const FOV = 32;
-const WIDE = { pos: new THREE.Vector3(0, 5.2, 21), look: new THREE.Vector3(0, 2.75, -1.5) };
+const BASE_FOV = 32; // le distanze di shots e dialoghi sono pensate per questo; con un altro angolo si adattano
+const VIEW = { fov: BASE_FOV, pos: new THREE.Vector3(0, 5.2, 21), look: new THREE.Vector3(0, 2.75, -1.5), drift: 0, reach: 0 };
+const half = (fov) => Math.tan(THREE.MathUtils.degToRad(fov / 2));
 const MAX_DPR = 2;
 
 const $ = (s) => document.querySelector(s);
@@ -18,10 +19,13 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /**
  * key = la voce di "studio" con i testi; closed = cosa dire se manca.
  * build(scene, data) → { spots, shots, update(t) }: spots e shots come in hq.js, update (facoltativo) muove la scenografia.
- * people(data) → [{ id, name, color, lines, portrait, x, z, patrol, look }]
+ * people(data) → [{ id, name, color, lines, portrait, x, y, z, turn, patrol, look }]: y = altezza da terra, turn = dove guarda quando non parla
+ * view (facoltativo) = inquadratura larga: fov, pos, look, drift (metri di cui la camera segue il mouse), reach (fin dove si può trascinare di lato, se non ci sta tutto)
  * objects(data, { panels, look, db }) → { id: { label, ready, open } }: label e open ricevono l'indice dello spot; look(shot, show) avvicina la camera e apre una schermata.
  */
-async function enter({ key, closed, background, sun, light, build, people, objects }) {
+async function enter({ key, closed, background, sun, light, build, people, objects, view }) {
+  const wide = { ...VIEW, ...view };
+  const near = half(BASE_FOV) / half(wide.fov);
   const db = await signedClient().catch((err) => { console.error(err); return null; }); // Supabase non raggiungibile: si vede la demo
   const [studio] = await Promise.all([loadStudio(db), document.fonts.load('800 20px "Archivo Scena"').catch(console.error)]);
   const data = studio?.[key];
@@ -38,12 +42,12 @@ async function enter({ key, closed, background, sun, light, build, people, objec
   const dim = addLights(scene, new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture);
   dim(light);
   dim.sun.color.set(sun);
-  const camera = new THREE.PerspectiveCamera(FOV, 1, 1, 70);
+  const camera = new THREE.PerspectiveCamera(wide.fov, 1, 1, 70);
   const { spots, shots, update } = build(scene, data);
 
   const actors = people(data).map((a) => {
     const actor = makeCharacter(a.look);
-    actor.group.position.set(a.x, 0, a.z);
+    actor.group.position.set(a.x, a.y ?? 0, a.z);
     scene.add(actor.group);
     return { ...a, ...actor };
   });
@@ -96,10 +100,24 @@ async function enter({ key, closed, background, sun, light, build, people, objec
     if (!found) return null;
     const { label } = SPOTS[found.id];
     tag.textContent = typeof label === 'function' ? label(found.index) : label;
-    const half = tag.offsetWidth / 2 + 8;
-    tag.style.left = `${Math.min(innerWidth - half, Math.max(half, found.x))}px`;
+    const side = tag.offsetWidth / 2 + 8;
+    tag.style.left = `${Math.min(innerWidth - side, Math.max(side, found.x))}px`;
     tag.style.top = `${Math.max(110, found.top)}px`;
     return found;
+  }
+  // trascinando ci si sposta di lato: sui telefoni la stanza non ci sta tutta
+  let pan = 0;
+  let drag = null; // { x, from, moved }
+  const maxPan = () => Math.max(0, wide.reach - slope() * wide.pos.z);
+  if (wide.reach) {
+    canvas.style.touchAction = 'none';
+    canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, from: pan, moved: false }; });
+    addEventListener('pointermove', (e) => {
+      if (!drag || !e.buttons || speaker || shot) return;
+      const dx = e.clientX - drag.x;
+      drag.moved ||= Math.abs(dx) > 8;
+      if (drag.moved) pan = THREE.MathUtils.clamp(drag.from - (dx / innerWidth) * 2 * slope() * wide.pos.z, -maxPan(), maxPan());
+    });
   }
   canvas.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
@@ -112,6 +130,7 @@ async function enter({ key, closed, background, sun, light, build, people, objec
   });
   const advance = () => (dialog.typing ? dialog.finish() : hush());
   canvas.addEventListener('click', (e) => {
+    if (drag?.moved) return; // era un trascinamento
     const spot = find(e);
     if (spot) SPOTS[spot.id].open(spot.index);
     else advance();
@@ -128,14 +147,14 @@ async function enter({ key, closed, background, sun, light, build, people, objec
     renderer.setPixelRatio(Math.min(devicePixelRatio, MAX_DPR));
     renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
     camera.aspect = canvas.clientWidth / canvas.clientHeight;
-    camera.fov = FOV * Math.min(1.7, Math.max(1, 1.75 / camera.aspect)); // sugli schermi stretti si allarga
+    camera.fov = wide.fov * Math.min(1.7, Math.max(1, 1.75 / camera.aspect)); // sugli schermi stretti si allarga
     camera.updateProjectionMatrix();
   }
   new ResizeObserver(resize).observe(canvas);
   resize();
 
-  const eye = WIDE.pos.clone();
-  const aim = WIDE.look.clone();
+  const eye = wide.pos.clone();
+  const aim = wide.look.clone();
   const eyeGoal = new THREE.Vector3();
   const aimGoal = new THREE.Vector3();
   const tmp = new THREE.Vector3();
@@ -145,16 +164,18 @@ async function enter({ key, closed, background, sun, light, build, people, objec
   function frame(t, dt) {
     if (speaker) {
       const p = speaker.group.position;
-      const x = p.x + (speaker.portrait ? Math.min(1.7, slope() * 9.5 * 0.5) : 0); // il ritratto sta a destra: chi parla va a sinistra
-      eyeGoal.set(x * 0.85, 3, p.z + 9.5);
+      const x = p.x + (speaker.portrait ? Math.min(1.7, slope() * 9.5 * near * 0.5) : 0); // il ritratto sta a destra: chi parla va a sinistra
+      eyeGoal.set(x * 0.85, 0.75 + 2.25 * near, p.z + 9.5 * near);
       aimGoal.set(x, 0.75, p.z); // in basso c'è il box
     } else if (shot) {
       aimGoal.copy(shot.look);
-      const far = Math.max(1, shot.half / slope() / shot.pos.distanceTo(shot.look)); // se non ci sta tutto, ci si allontana
+      const far = Math.max(near, shot.half / slope() / shot.pos.distanceTo(shot.look)); // se non ci sta tutto, ci si allontana
       eyeGoal.copy(shot.pos).sub(shot.look).multiplyScalar(far).add(shot.look);
     } else {
-      eyeGoal.copy(WIDE.pos);
-      aimGoal.copy(WIDE.look);
+      const x = THREE.MathUtils.clamp(pan, -maxPan(), maxPan());
+      const drift = reducedMotion ? 0 : wide.drift * (pointer ?? Math.sin(t * 0.25) * 0.6);
+      eyeGoal.copy(wide.pos).setX(x + drift);
+      aimGoal.copy(wide.look).setX(x);
     }
     const k = reducedMotion ? 1 : 1 - Math.exp(-dt * 3);
     camera.position.copy(eye.lerp(eyeGoal, k));
@@ -164,7 +185,7 @@ async function enter({ key, closed, background, sun, light, build, people, objec
     const gaze = speaker ? camera.position.x : aim.x + (pointer ?? (reducedMotion ? 0 : Math.sin(t * 0.5) * 0.8)) * slope() * eye.distanceTo(aim);
     for (const a of actors) {
       let walk = 0;
-      let turn = 0;
+      let turn = speaker === a ? 0 : a.turn ?? 0;
       if (a.patrol && !reducedMotion && speaker !== a) {
         pace += dt * 0.45;
         const speed = Math.cos(pace);

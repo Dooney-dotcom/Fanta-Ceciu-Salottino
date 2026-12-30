@@ -11,7 +11,10 @@ const WALL_Z = -6;
 const PAGE = { w: 2.7, h: 3.05, y: 4.7 }; // l'ultima uscita, incorniciata al centro
 const CLIP = { w: 1.95, h: 1.42, xs: [-4.85, -2.65, 2.65, 4.85], ys: [5.4, 3.8] }; // le altre, stese ai fili
 const PRESS = { x: 9.1, z: -3.6 };
-const DESK = { x: -8.7, z: -2.6 };
+const DESK = { x: -8, z: -1.9, turn: 0.3 };
+const BOMB_X = -8.7;
+const BENCH_Z = -2.3;
+const SIDE = 12.6; // le pareti laterali
 const CASE = { x: 9, y: 6.4, w: 4.5, h: 3, cols: 4, rows: 2 };
 const INK = '#1d1a18';
 const ROSA = '#f8cfd6';
@@ -29,6 +32,7 @@ const PAPER = std(0xf6c6d0, 0.95);
 const CRIMSON = std(0x9e1c2c, 0.5);
 const GREEN = std(0x1f6b4c, 0.35);
 const GLOW = flat(0xffe2a8);
+const SHADE = new THREE.MeshStandardMaterial({ color: 0x1f6b4c, roughness: 0.35, side: THREE.DoubleSide });
 
 const noise = (i) => ((Math.sin(i * 127.1) * 43758.5453) % 1 + 1) % 1;
 
@@ -78,6 +82,15 @@ const sign = (w, h, text, { bg, fg, size }) => canvasTexture(w, h, (g) => {
 /** Carta stampata: prende la luce della stanza (plate no, resterebbe accesa). */
 const printed = (map) => new THREE.MeshStandardMaterial({ map, roughness: 0.95 });
 const sheet = (parent, material, w, h, pos, rot) => mesh(parent, new THREE.PlaneGeometry(w, h), material, { pos, rot, shadow: false, receive: true });
+
+/** Un gruppo posato sul pavimento e girato: dentro si lavora come se fosse al centro. */
+function place(parent, x, z, turn) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  g.rotation.y = turn;
+  parent.add(g);
+  return g;
+}
 
 /** Colonne di testo finto: righe giustificate, capoversi e filetti fra una colonna e l'altra. */
 function columns(g, x, y, w, h, n, line) {
@@ -176,7 +189,7 @@ const wallpaper = () => canvasTexture(256, 256, (g, w, h) => {
     g.lineTo(x - r, y + dy);
     g.fill();
   }
-}, { repeat: [28, 10] });
+}, { repeat: [1, 10] });
 
 /** Parquet a spina: otto listelli per colonna, poi si ripete. */
 const parquet = () => canvasTexture(1024, 1024, (g, w) => {
@@ -309,7 +322,7 @@ function pictureLamp(parent, x, y, w) {
 
 /** L'archivio: le annate rilegate, dal pavimento in su. */
 function archive(parent) {
-  const [x, z, w, h] = [-12.55, WALL_Z + 0.45, 2.7, 7];
+  const [x, z, w, h] = [0, 0, 2.7, 7];
   mesh(parent, G.rbox(w, h, 0.08, 0.01), DARKWOOD, { pos: [x, h / 2, z - 0.36] });
   for (const s of [-1, 1]) mesh(parent, G.rbox(0.14, h, 0.8, 0.03), WALNUT, { pos: [x + s * w / 2, h / 2, z] });
   mesh(parent, G.rbox(w + 0.4, 0.16, 0.95, 0.04), WALNUT, { pos: [x, h, z] });
@@ -380,26 +393,30 @@ function plant(parent, x, z) {
 }
 
 function directorDesk(parent, front) {
-  const { x, z } = DESK;
+  const [x, z] = [0, 0];
   mesh(parent, G.rbox(4, 0.12, 1.5, 0.03), WALNUT, { pos: [x, 1.12, z] });
   mesh(parent, G.rbox(3.5, 0.02, 1.1, 0.01), std(0x28493d, 0.7), { pos: [x, 1.185, z] }); // il piano in pelle
   mesh(parent, G.rbox(3.8, 1.06, 1.2, 0.03), WALNUT, { pos: [x, 0.53, z] });
   for (const s of [-1, 0, 1]) mesh(parent, G.rbox(1.1, 0.8, 0.05, 0.03), DARKWOOD, { pos: [x + s * 1.22, 0.55, z + 0.6] });
-  plate(parent, sign(420, 150, 'Il direttore', { bg: OTTONE, fg: INK, size: 74 }), 1, 0.36, [x - 1.22, 0.62, z + 0.635]);
+  plate(parent, sign(420, 150, 'Il direttore', { bg: OTTONE, fg: INK, size: 74 }), 1, 0.36, [x, 0.62, z + 0.635]);
   // macchina da scrivere
-  mesh(parent, G.rbox(0.95, 0.2, 0.7, 0.06), IRON, { pos: [x + 0.1, 1.28, z + 0.15] });
-  mesh(parent, G.rbox(0.9, 0.24, 0.3, 0.06), IRON, { pos: [x + 0.1, 1.42, z - 0.08] });
-  mesh(parent, G.cyl(0.08, 0.08, 1.15, 20), BLACK, { pos: [x + 0.1, 1.6, z - 0.08], rot: [0, 0, Math.PI / 2] });
-  mesh(parent, G.rbox(0.6, 0.6, 0.015, 0.005), PAPER, { pos: [x + 0.1, 1.88, z - 0.14], rot: [-0.2, 0, 0] });
-  for (let r = 0; r < 3; r++) for (let k = 0; k < 8; k++) mesh(parent, G.cyl(0.035, 0.035, 0.03, 10), STEEL, { pos: [x - 0.22 + k * 0.095, 1.4 - r * 0.012, z + 0.22 + r * 0.09], shadow: false });
-  pile(parent, front, x - 1.5, 1.18, z, 6, 0.2);
-  lamp(parent, x - 0.78, 1.18, z - 0.2);
+  mesh(parent, G.rbox(0.95, 0.2, 0.7, 0.06), IRON, { pos: [x + 1.35, 1.28, z + 0.15] });
+  mesh(parent, G.rbox(0.9, 0.24, 0.3, 0.06), IRON, { pos: [x + 1.35, 1.42, z - 0.08] });
+  mesh(parent, G.cyl(0.08, 0.08, 1.15, 20), BLACK, { pos: [x + 1.35, 1.6, z - 0.08], rot: [0, 0, Math.PI / 2] });
+  mesh(parent, G.rbox(0.6, 0.6, 0.015, 0.005), PAPER, { pos: [x + 1.35, 1.88, z - 0.14], rot: [-0.2, 0, 0] });
+  for (let r = 0; r < 3; r++) for (let k = 0; k < 8; k++) mesh(parent, G.cyl(0.035, 0.035, 0.03, 10), STEEL, { pos: [x + 1.03 + k * 0.095, 1.4 - r * 0.012, z + 0.22 + r * 0.09], shadow: false });
+  pile(parent, front, x - 0.62, 1.18, z + 0.2, 2, 0.2);
+  lamp(parent, x - 1.5, 1.18, z - 0.2);
+}
 
-  // il ricordo della bomba: bruciatura, assi inchiodate e un cartello
+/** Il ricordo della bomba: bruciatura, assi inchiodate e un cartello. */
+function bomb(parent) {
+  const x = BOMB_X;
   const wall = WALL_Z + 0.03;
   mesh(parent, new THREE.PlaneGeometry(3.9, 3.9), new THREE.MeshBasicMaterial({ map: scorch(), transparent: true, depthWrite: false }), { pos: [x, 5, wall], shadow: false });
   for (const [dy, tilt] of [[0.75, 0.16], [-0.75, -0.12]]) mesh(parent, G.rbox(3, 0.34, 0.1, 0.02), std(0xa8764a, 0.85), { pos: [x, 5 + dy, wall + 0.08], rot: [0, 0, tilt] });
   sheet(parent, printed(sign(640, 230, 'Non ci avete\nfermato', { bg: ROSA, fg: ROSSO, size: 96 })), 2.2, 0.79, [x, 5, wall + 0.16], [0, 0, -0.05]);
+
 }
 
 /** La rotativa: i rulli girano (turn), la carta rosa ci passa in mezzo e finisce in pila. */
@@ -454,7 +471,7 @@ function awards(parent, premi) {
 
 /** Il banco di composizione: bozza da correggere sul leggio, cassa dei caratteri di piombo, matite e caffè. */
 function workbench(parent, proof, front) {
-  const z = -3.1;
+  const z = BENCH_Z;
   mesh(parent, G.rbox(9.4, 0.14, 1.4, 0.03), WALNUT, { pos: [0, 1.07, z] });
   mesh(parent, G.rbox(9, 0.98, 1.05, 0.02), DARKWOOD, { pos: [0, 0.51, z] });
   for (let i = 0; i < 8; i++) for (const y of [0.32, 0.72]) { // i cassetti dei caratteri
@@ -463,8 +480,8 @@ function workbench(parent, proof, front) {
     mesh(parent, G.rbox(0.26, 0.05, 0.06, 0.02), BRASS, { pos: [x, y, z + 0.58], shadow: false });
   }
   const tilt = -0.5;
-  mesh(parent, G.rbox(1.7, 1.35, 0.06, 0.02), DARKWOOD, { pos: [-2, 1.72, z - 0.1], rot: [tilt, 0, 0] });
-  sheet(parent, proof, PAGE.w * 0.4, PAGE.h * 0.4, [-2, 1.739, z - 0.065], [tilt, 0, 0]);
+  mesh(parent, G.rbox(1.7, 1.35, 0.06, 0.02), DARKWOOD, { pos: [-3.1, 1.72, z - 0.1], rot: [tilt, 0, 0] });
+  sheet(parent, proof, PAGE.w * 0.4, PAGE.h * 0.4, [-3.1, 1.739, z - 0.065], [tilt, 0, 0]);
   const types = canvasTexture(560, 360, (g, w, h) => {
     g.fillStyle = '#4c2d1c';
     g.fillRect(0, 0, w, h);
@@ -478,28 +495,144 @@ function workbench(parent, proof, front) {
       fitted(g, c, x + 42, y + 40, 50, 50);
     });
   });
-  mesh(parent, G.rbox(1.75, 1.14, 0.12, 0.02), WALNUT, { pos: [2.15, 1.6, z - 0.05], rot: [-0.62, 0, 0] });
-  sheet(parent, printed(types), 1.65, 1.06, [2.15, 1.641, z + 0.007], [-0.62, 0, 0]);
-  lamp(parent, 0.6, 1.14, z - 0.2);
-  pile(parent, front, -0.5, 1.14, z, 5, -0.15);
-  pile(parent, front, -4.1, 1.14, z, 3, 0.1);
+  mesh(parent, G.rbox(1.75, 1.14, 0.12, 0.02), WALNUT, { pos: [1.2, 1.6, z - 0.05], rot: [-0.62, 0, 0] });
+  sheet(parent, printed(types), 1.65, 1.06, [1.2, 1.641, z + 0.007], [-0.62, 0, 0]);
+  lamp(parent, 2.7, 1.14, z - 0.2);
+  pile(parent, front, -1.6, 1.14, z + 0.1, 2, -0.15);
+  pile(parent, front, 3.7, 1.14, z, 3, 0.1);
   // matite e tazza di caffè
-  mesh(parent, G.cyl(0.15, 0.13, 0.32, 24), BRASS, { pos: [3.35, 1.3, z] });
-  [0xb3122b, 0xf2c14e, 0x3b82c4, 0x35a06a].forEach((c, i) => mesh(parent, G.cyl(0.025, 0.025, 0.5, 8), std(c, 0.6), { pos: [3.27 + i * 0.05, 1.55, z + (i % 2) * 0.05], rot: [0, 0, 0.25 - i * 0.16] }));
+  mesh(parent, G.cyl(0.15, 0.13, 0.32, 24), BRASS, { pos: [-0.1, 1.3, z + 0.3] });
+  [0xb3122b, 0xf2c14e, 0x3b82c4, 0x35a06a].forEach((c, i) => mesh(parent, G.cyl(0.025, 0.025, 0.5, 8), std(c, 0.6), { pos: [-0.18 + i * 0.05, 1.55, z + 0.3 + (i % 2) * 0.05], rot: [0, 0, 0.25 - i * 0.16] }));
   mesh(parent, G.cyl(0.13, 0.11, 0.24, 24), std(0xfff4e2, 0.4), { pos: [4.35, 1.26, z + 0.2] });
   mesh(parent, G.torus(0.07, 0.02), std(0xfff4e2, 0.4), { pos: [4.5, 1.26, z + 0.2] });
+}
+
+/** Il cavalletto dell'illustratore, con la vignetta di domani. */
+function easel(parent, x, z, turn) {
+  const g = place(parent, x, z, turn);
+  const leg = (from, to) => mesh(g, limb([from, from.map((v, i) => (v + to[i]) / 2), to], [0.045, 0.045, 0.045], { sides: 8 }), WALNUT);
+  leg([-0.75, 0, 0.3], [-0.1, 3, -0.15]);
+  leg([0.75, 0, 0.3], [0.1, 3, -0.15]);
+  leg([0, 0, -0.9], [0, 2.9, -0.2]);
+  mesh(g, G.rbox(1.7, 0.08, 0.24, 0.02), WALNUT, { pos: [0, 0.98, 0.2] });
+  mesh(g, G.rbox(1.6, 1.75, 0.05, 0.02), DARKWOOD, { pos: [0, 1.88, 0.1], rot: [-0.15, 0, 0] });
+  const cartoon = canvasTexture(560, 620, (c, w, h) => { // un portiere che guarda passare il pallone
+    c.fillStyle = '#fff1ea';
+    c.fillRect(0, 0, w, h);
+    c.strokeStyle = c.fillStyle = INK;
+    c.lineWidth = 9;
+    c.lineCap = c.lineJoin = 'round';
+    const line = (...pts) => { c.beginPath(); pts.forEach((p) => c.lineTo(...p)); c.stroke(); };
+    const circle = (cx, cy, r, fill) => { c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); if (fill) c.fill(); else c.stroke(); };
+    c.save();
+    c.globalAlpha = 0.25;
+    c.lineWidth = 4;
+    for (let i = 0; i < 9; i++) { line([50 + i * 58, 60], [50 + i * 58, 480]); line([50, 60 + i * 52], [514, 60 + i * 52]); }
+    c.restore();
+    line([50, 490], [50, 60], [514, 60], [514, 490]);
+    c.fillStyle = ROSSO;
+    c.beginPath();
+    c.roundRect(190, 270, 130, 140, 24);
+    c.fill();
+    c.stroke();
+    c.fillStyle = '#fff1ea';
+    circle(255, 205, 62, true);
+    circle(255, 205, 62);
+    c.fillStyle = INK;
+    circle(270, 188, 8, true);
+    circle(300, 188, 8, true);
+    circle(290, 232, 13);
+    line([195, 300], [130, 390]);
+    line([315, 300], [385, 385]);
+    line([225, 410], [215, 485]);
+    line([285, 410], [300, 485]);
+    circle(425, 150, 36);
+    circle(425, 150, 12, true);
+    for (const y of [130, 152, 174]) line([468, y], [500, y - 8]);
+    fitted(c, 'Era parabile', w / 2, 555, w - 60, 72);
+  });
+  sheet(g, printed(cartoon), 1.36, 1.5, [0, 1.9, 0.135], [-0.15, 0, 0]);
+}
+
+/** Poltrona di cuoio, con il giornale lasciato aperto. */
+function armchair(parent, front, x, z, turn) {
+  const g = place(parent, x, z, turn);
+  const leather = std(0x8f4f2a, 0.5);
+  const cushion = std(0xa35f36, 0.55);
+  mesh(g, G.rbox(1.9, 0.5, 1.6, 0.14), leather, { pos: [0, 0.42, 0] });
+  mesh(g, G.rbox(1.3, 0.3, 1.35, 0.13), cushion, { pos: [0, 0.76, 0.12] });
+  mesh(g, G.rbox(1.9, 1.5, 0.42, 0.2), leather, { pos: [0, 1.15, -0.65], rot: [-0.12, 0, 0] });
+  mesh(g, G.rbox(1.25, 0.9, 0.24, 0.12), cushion, { pos: [0, 1.32, -0.42], rot: [-0.12, 0, 0] });
+  for (const s of [-1, 1]) {
+    mesh(g, G.rbox(0.36, 0.85, 1.55, 0.17), leather, { pos: [s * 0.8, 0.78, 0.08] });
+    for (const dz of [-0.6, 0.6]) mesh(g, G.cyl(0.06, 0.04, 0.2, 12), BRASS, { pos: [s * 0.75, 0.1, dz] });
+  }
+  sheet(g, front, 0.7, 0.92, [0.05, 0.925, 0.2], [-Math.PI / 2, 0, 0.35]);
+}
+
+/** Lampada a sospensione, smaltata di verde. */
+function pendant(parent, x, y, z) {
+  mesh(parent, G.cyl(0.02, 0.02, 9, 8), BLACK, { pos: [x, y + 4.9, z], shadow: false });
+  mesh(parent, new THREE.LatheGeometry([[0.1, 0.5], [0.16, 0.36], [0.55, 0.18], [0.72, 0]].map((p) => new THREE.Vector2(...p)), 40), SHADE, { pos: [x, y, z], shadow: false });
+  mesh(parent, G.cyl(0.1, 0.1, 0.16, 20), BRASS, { pos: [x, y + 0.54, z], shadow: false });
+  mesh(parent, G.sphere(0.2), GLOW, { pos: [x, y + 0.08, z], shadow: false });
+  const light = new THREE.PointLight(0xffc98a, 14, 11);
+  light.position.set(x, y - 0.4, z);
+  parent.add(light);
+}
+
+/** Finestra sulla notte: luna, tetti e qualche luce ancora accesa. */
+function nightWindow(parent, x, y) {
+  const [w, h] = [2, 3.6];
+  const view = canvasTexture(300, 540, (g, W, H) => {
+    const sky = g.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#142a52');
+    sky.addColorStop(1, '#5a6fa0');
+    g.fillStyle = sky;
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = '#fff0cf';
+    g.beginPath();
+    g.arc(95, 105, 34, 0, Math.PI * 2);
+    g.fill();
+    for (let i = 0; i < 5; i++) {
+      const top = 300 + noise(i) * 110;
+      g.fillStyle = i % 2 ? '#1d2438' : '#262e47';
+      g.fillRect(i * 62 - 6, top, 74, H);
+      g.fillStyle = '#ffcf7a';
+      for (let k = 0; k < 6; k++) if (noise(i * 7 + k) > 0.45) g.fillRect(i * 62 + 8 + (k % 2) * 28, top + 22 + Math.floor(k / 2) * 44, 14, 20);
+    }
+  });
+  plate(parent, view, w, h, [x, y, 0.06]);
+  for (const s of [-1, 0, 1]) mesh(parent, G.rbox(s ? 0.18 : 0.08, h + 0.2, 0.16, 0.02), WALNUT, { pos: [x + s * w / 2, y, 0.1] });
+  for (const s of [-1, 0, 1]) mesh(parent, G.rbox(w + (s ? 0.4 : 0), s ? 0.18 : 0.08, s ? 0.24 : 0.14, 0.02), WALNUT, { pos: [x, y + s * h / 2, 0.1] });
+}
+
+/** Una parete con tappezzeria e boiserie, larga w, da girare come serve. */
+function wall(parent, paper, w, x, z, turn) {
+  const g = place(parent, x, z, turn);
+  const plane = new THREE.PlaneGeometry(w, 20);
+  const uv = plane.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * w * 0.61); // la stessa trama su ogni parete
+  mesh(g, plane, paper, { pos: [0, 10, 0] }).castShadow = false;
+  mesh(g, G.rbox(w, 2.6, 0.1, 0.02), WALNUT, { pos: [0, 1.3, 0.05] }).castShadow = false;
+  mesh(g, G.rbox(w, 0.12, 0.22, 0.03), WALNUT, { pos: [0, 2.62, 0.1] }).castShadow = false;
+  const n = Math.floor(w / 1.5);
+  for (let i = 0; i < n; i++) mesh(g, G.rbox(1.2, 1.9, 0.04, 0.02), DARKWOOD, { pos: [(i - (n - 1) / 2) * 1.5, 1.45, 0.1] }).castShadow = false;
+  return g;
 }
 
 /** Costruisce la stanza; ritorna spots, shots (come in hq.js) e update(t). */
 export function buildNewsroom(scene, { testata, edizioni, premi = [] }) {
   const room = new THREE.Group();
   mesh(room, new THREE.PlaneGeometry(54, 36), new THREE.MeshStandardMaterial({ map: parquet(), roughness: 0.8 }), { rot: [-Math.PI / 2, 0, 0], pos: [0, 0, 8] }).castShadow = false;
-  sheet(room, printed(carpet()), 18, 4.9, [0, 0.015, 1.1], [-Math.PI / 2, 0, 0]);
-  mesh(room, new THREE.PlaneGeometry(46, 20), new THREE.MeshStandardMaterial({ map: wallpaper(), roughness: 0.95 }), { pos: [0, 10, WALL_Z] }).castShadow = false;
-  // boiserie
-  mesh(room, G.rbox(46, 2.6, 0.1, 0.02), WALNUT, { pos: [0, 1.3, WALL_Z + 0.05] });
-  mesh(room, G.rbox(46, 0.12, 0.22, 0.03), WALNUT, { pos: [0, 2.62, WALL_Z + 0.1] });
-  for (let i = -15; i <= 15; i++) mesh(room, G.rbox(1.2, 1.9, 0.04, 0.02), DARKWOOD, { pos: [i * 1.5, 1.45, WALL_Z + 0.1] });
+  sheet(room, printed(carpet()), 15.5, 6.2, [0, 0.015, 1.7], [-Math.PI / 2, 0, 0]);
+  const paper = new THREE.MeshStandardMaterial({ map: wallpaper(), roughness: 0.95 });
+  wall(room, paper, SIDE * 2, 0, WALL_Z, 0);
+  const depth = 18;
+  const left = wall(room, paper, depth, -SIDE, WALL_Z + depth / 2, Math.PI / 2);
+  const right = wall(room, paper, depth, SIDE, WALL_Z + depth / 2, -Math.PI / 2);
+  archive(place(left, depth / 2 - 1.6, 0.45, 0));
+  nightWindow(right, -depth / 2 + 1.7, 5.4);
 
   // la testata, come in cima alla prima pagina
   mesh(room, G.rbox(12.7, 1.5, 0.2, 0.05), WALNUT, { pos: [0, 7.8, WALL_Z + 0.12] });
@@ -553,12 +686,19 @@ export function buildNewsroom(scene, { testata, edizioni, premi = [] }) {
     for (const s of [-1, 1]) mesh(room, limb([[s * 1.55, top + 0.04, WALL_Z + 0.13], [s * 3.75, top - 0.01, WALL_Z + 0.13], [s * 6.1, top + 0.04, WALL_Z + 0.13]], [0.014, 0.014, 0.014], { sides: 6 }), BLACK);
   });
 
-  archive(room);
-  clock(room, DESK.x, 8.15);
-  directorDesk(room, front);
-  basket(room, -5.4, -2.2);
+  clock(room, BOMB_X, 8.15);
+  bomb(room);
+  directorDesk(place(room, DESK.x, DESK.z, DESK.turn), front);
+  mesh(room, G.rbox(2.4, 0.45, 1.6, 0.03), DARKWOOD, { pos: [-8.6, 0.225, -3.6] }); // pedane: dietro i mobili si vede chi ci lavora
+  mesh(room, G.rbox(2.4, 0.4, 1.4, 0.03), DARKWOOD, { pos: [-1, 0.2, -3.85] });
+  basket(room, 0.8, 0.9);
+  easel(room, 2.35, 1.2, 0.3);
+  armchair(room, front, 8.3, 3.1, -0.6);
+  pile(room, front, -7.3, 0, 2.9, 7, 0.4);
+  pile(room, front, -6.5, 0, 3.4, 4, -0.2);
+  for (const x of [-7, 7]) pendant(room, x, 7.55, 1.5);
   workbench(room, shown[0]?.page ?? front, front);
-  plant(room, 12.4, -4.6);
+  plant(room, 11.8, -1.7);
   if (premi.length) awards(room, premi);
   const spin = press(room, scene, front);
   mergeStatic(room, { deep: true });
