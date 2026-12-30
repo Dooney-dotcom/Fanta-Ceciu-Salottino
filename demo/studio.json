@@ -766,5 +766,157 @@
     ]
    }
   }
+ },
+ "borgo": {
+  "nome": "Il Borgo",
+  "insegna": "BORGO",
+  "motto": "Comune gemellato con se stesso",
+  "tv": "TeleBorgo",
+  "bar": "Pasticceria",
+  "esonero": "2002-10-01",
+  "zerbino": "PULIRSI I TACCHETTI",
+  "candidato": {
+   "nome": "L'EX MISTER",
+   "slogan": "Ridatemi\nla panchina"
+  },
+  "vetrina": {
+   "nota": "Il ripieno si scopre dopo il primo morso.",
+   "pupilli": [
+    {
+     "nome": "Bombardoni",
+     "costo": 210,
+     "nota": "Crema doppia."
+    }
+   ],
+   "bidoni": [
+    {
+     "nome": "Fuorigioco",
+     "costo": 95,
+     "nota": "Vuoto. Ma lucidissimo."
+    }
+   ],
+   "forno": [
+    {
+     "nome": "Regista",
+     "costo": 60,
+     "nota": ""
+    },
+    {
+     "nome": "Sosta",
+     "costo": 33,
+     "nota": ""
+    },
+    {
+     "nome": "Cemento",
+     "costo": 12,
+     "nota": ""
+    }
+   ]
+  },
+  "bilancio": {
+   "crediti": 7,
+   "valore": 410,
+   "cari": [
+    {
+     "nome": "Bombardoni",
+     "costo": 210,
+     "nota": ""
+    },
+    {
+     "nome": "Fuorigioco",
+     "costo": 95,
+     "nota": ""
+    },
+    {
+     "nome": "Regista",
+     "costo": 60,
+     "nota": ""
+    }
+   ]
+  },
+  "comunicati": [
+   {
+    "data": "2002-10-01",
+    "titolo": "Cambio in panchina",
+    "testo": "La direzione ringrazia il mister uscente. Il mister uscente non è ancora uscito."
+   }
+  ],
+  "manifesti": [
+   {
+    "titolo": "Meno tattica, più merenda",
+    "testo": "Allenamento alle cinque, pasticcini alle cinque e dieci."
+   }
+  ],
+  "incantesimi": [
+   {
+    "titolo": "Il palo benedetto",
+    "testo": "Doveva respingere i tiri avversari.",
+    "esito": "Respinge anche i nostri."
+   }
+  ],
+  "risultati": [
+   {
+    "giornata": 2,
+    "avversario": "Dinamo Lasagna",
+    "casa": false,
+    "gf": 1,
+    "gs": 1,
+    "fantapunti": 68,
+    "posizione": 2
+   },
+   {
+    "giornata": 1,
+    "avversario": "Atletico Ciabatta",
+    "casa": true,
+    "gf": 3,
+    "gs": 2,
+    "fantapunti": 78,
+    "posizione": 1
+   }
+  ],
+  "gente": {
+   "presidente": {
+    "nome": "IL PRESIDENTE",
+    "ruolo": "Sta sul balcone",
+    "frasi": [
+     "Cittadini! Il bilancio è in ordine. Alfabetico."
+    ]
+   },
+   "mister": {
+    "nome": "IL MISTER",
+    "ruolo": "In carica",
+    "frasi": [
+     "La formazione la decide la macchinetta del caffè. Io metto la monetina."
+    ]
+   },
+   "candidato": {
+    "nome": "L'EX MISTER",
+    "ruolo": "In campagna elettorale",
+    "frasi": [
+     "Se torno io, si gioca in dodici. Il dodicesimo sono io."
+    ]
+   },
+   "fantasista": {
+    "nome": "IL FANTASISTA",
+    "ruolo": "Tira tutto lui",
+    "frasi": [
+     "Punizioni, rigori, le tende."
+    ]
+   },
+   "ala": {
+    "nome": "L'ALA",
+    "ruolo": "Si scalda",
+    "frasi": [
+     "Corro sulla fascia. Quella del marciapiede."
+    ]
+   },
+   "lungo": {
+    "nome": "IL LUNGO",
+    "ruolo": "Svita le lampadine",
+    "frasi": [
+     "Mi hanno preso per i colpi di testa. E per le luminarie."
+    ]
+   }
+  }
  }
 }

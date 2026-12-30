@@ -160,25 +160,30 @@ export function createPanels(root) {
     show(giornate[0]);
   }
 
+  /** Le partite di una squadra, dalla più recente, con la posizione dopo ognuna. */
+  function resultsTable(risultati) {
+    const head = el('tr', {}, ...[['G', 'Giornata'], ['Avversario', ''], ['Ris.', 'Risultato'], ['FP', 'Fantapunti'], ['Pos.', 'Posizione in classifica dopo la giornata']]
+      .map(([textContent, title]) => el('th', { scope: 'col', title, textContent })));
+    const rows = risultati.map((r) => {
+      const row = el('tr', {}, el('td', { textContent: r.giornata }), el('th', { scope: 'row', textContent: r.avversario }, el('small', { textContent: r.casa ? 'in casa' : 'in trasferta' })),
+        el('td', {}, el('b', { textContent: `${r.gf}-${r.gs}` })), el('td', { textContent: num(r.fantapunti) }), el('td', { textContent: `${r.posizione}°` }));
+      row.dataset.esito = r.gf > r.gs ? 'V' : r.gf < r.gs ? 'P' : 'N';
+      return row;
+    });
+    return el('table', {}, el('thead', {}, head), el('tbody', {}, ...rows));
+  }
+
   /** squadre: [{ squadra, crediti, rosa, risultati }], nell'ordine della classifica. */
   function squads(squadre) {
     const card = el('div', { className: 'panel-scroll' });
     const show = (i) => {
       const { crediti, rosa, risultati } = squadre[i];
-      const head = el('tr', {}, ...[['G', 'Giornata'], ['Avversario', ''], ['Ris.', 'Risultato'], ['FP', 'Fantapunti'], ['Pos.', 'Posizione in classifica dopo la giornata']]
-        .map(([textContent, title]) => el('th', { scope: 'col', title, textContent })));
-      const rows = risultati.map((r) => {
-        const row = el('tr', {}, el('td', { textContent: r.giornata }), el('th', { scope: 'row', textContent: r.avversario }, el('small', { textContent: r.casa ? 'in casa' : 'in trasferta' })),
-          el('td', {}, el('b', { textContent: `${r.gf}-${r.gs}` })), el('td', { textContent: num(r.fantapunti) }), el('td', { textContent: `${r.posizione}°` }));
-        row.dataset.esito = r.gf > r.gs ? 'V' : r.gf < r.gs ? 'P' : 'N';
-        return row;
-      });
       const spent = rosa.reduce((sum, g) => sum + g.costo, 0);
       card.replaceChildren(
         el('h3', { textContent: 'Rosa' }), el('p', { textContent: `${num(spent)} crediti spesi, ${num(crediti)} rimasti` }),
         ...ROLES.map(([role, title]) => el('section', { className: 'panel-role' }, roleTitle(role, title),
           el('ul', {}, ...rosa.filter((g) => g.ruolo === role).sort((a, b) => b.costo - a.costo).map((g) => el('li', {}, `${g.nome} `, el('small', { textContent: g.squadra }), el('b', { textContent: g.costo })))))),
-        el('h3', { textContent: 'Risultati' }), el('table', {}, el('thead', {}, head), el('tbody', {}, ...rows)),
+        el('h3', { textContent: 'Risultati' }), resultsTable(risultati),
       );
       card.scrollTop = 0;
     };
@@ -276,6 +281,34 @@ export function createPanels(root) {
     body.scrollTop = 0;
   }
 
+  /** Schede in fila: comunicati, manifesti, incantesimi. voci: [{ titolo, testo, data, esito }], data ed esito facoltativi; extra = altro da mettere in cima. */
+  function cards(title, kind, voci, ...extra) {
+    open(title, kind, ...extra, ...voci.map(({ titolo, testo, data, esito }) => el('article', { className: 'panel-card' },
+      ...(data ? [el('p', { className: 'panel-month', textContent: new Date(data).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) })] : []),
+      el('h3', { textContent: titolo }), el('p', { textContent: testo }), ...(esito ? [el('p', { className: 'panel-outcome', textContent: esito })] : []))));
+    body.scrollTop = 0;
+  }
+
+  /** Le carte del palazzo: bilancio { crediti, valore, cari: [{ nome, costo }] } e comunicati. */
+  function palace(comunicati, { crediti, valore, cari }) {
+    cards('La direzione comunica', 'palace', comunicati, el('section', { className: 'palace-sums' },
+      el('p', {}, el('b', { textContent: num(valore) }), 'valore della rosa'), el('p', {}, el('b', { textContent: num(crediti) }), 'crediti in cassa'),
+      el('p', { className: 'palace-top', textContent: `I più cari: ${cari.map(({ nome, costo }) => `${nome} (${costo})`).join(', ')}` })));
+  }
+
+  /** La vetrina: la rosa come pasticcini. { nota, pupilli, bidoni, forno }, ognuno [{ nome, costo, nota }]. */
+  function pastries({ nota, pupilli, bidoni, forno }) {
+    const tray = (title, className, voci) => el('section', { className: `tray ${className}` }, el('h3', { textContent: title }),
+      el('ul', {}, ...voci.map((g) => el('li', {}, el('b', { textContent: g.nome }), el('span', { textContent: num(g.costo) }), ...(g.nota ? [el('small', { textContent: g.nota })] : [])))));
+    open('La vetrina', 'pastries', el('p', { className: 'tab-note', textContent: nota }), tray('Pupilli', 'full', pupilli), tray('Bidoni', 'empty', bidoni), tray('Ancora in forno', 'oven', forno));
+    body.scrollTop = 0;
+  }
+
+  /** I risultati di una squadra sola. */
+  function season(title, risultati) {
+    open(title, 'season', el('div', { className: 'panel-scroll' }, resultsTable(risultati)));
+  }
+
   addEventListener('resize', () => { if (root.open && root.dataset.kind === 'elevens') fitGraphic(body.querySelector('.board')); });
-  return { episodes, elevens, table, results, squads, rules, honours, editions, awards, menu, tab, trades, oracle, close: () => root.close(), get isOpen() { return root.open; } };
+  return { episodes, elevens, table, results, squads, rules, honours, editions, awards, menu, tab, trades, oracle, cards, palace, pastries, season, close: () => root.close(), get isOpen() { return root.open; } };
 }

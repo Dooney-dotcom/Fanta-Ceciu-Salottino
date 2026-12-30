@@ -114,7 +114,7 @@ function jacket({ torso, chest, look }, { shirt = WHITE, vest, tie, stripes, bot
   if (tie) {
     const w = smooth([[bottom, 0.012], [bottom + 0.07, 0.055], [0.7, 0.034], [0.8, 0.03]]);
     cloth(Math.max(bottom, 0.2), 0.8, (y) => -w(y), w, 0.022, soft(tie));
-    if (stripes) for (let y = bottom + 0.1; y < 0.78; y += 0.085) cloth(y, y + 0.028, (v) => -w(v), w, 0.026, soft(stripes));
+    if (stripes) for (let y = bottom + 0.1, i = 0; y < 0.78; y += 0.085, i++) cloth(y, y + (stripes.length ? 0.085 : 0.028), (v) => -w(v), w, 0.026, soft(stripes[i % stripes.length] ?? stripes)); // più colori = arcobaleno
     mesh(torso, G.sphere(0.045, 14, 10), soft(tie), { pos: [0, 0.82, chest.front(0, 0.82) + 0.025], scale: [1, 0.85, 0.6] });
   }
   // baveri: larghi in alto, con la tacca, si chiudono sul primo bottone
@@ -231,6 +231,11 @@ const tweed = (repeat) => softMap('tweed', repeat, (g, w) => {
   }
 });
 
+/** Maglia a righe verticali larghe. */
+const stripes = (a, b) => softMap(`righe${a}-${b}`, [7, 1], (g, w, h) => [a, b].forEach((c, i) => {
+  g.fillStyle = `#${c.toString(16).padStart(6, '0')}`;
+  g.fillRect((i * w) / 2, 0, w / 2, h);
+}));
 const tattoo = () => softMap('tattoo', [3, 2], (g, w) => {
   g.fillStyle = '#d9a98a';
   g.fillRect(0, 0, w, w);
@@ -459,9 +464,11 @@ const OUTFITS = {
   // Il mister: capelli con la riga, completo, camicia chiara e cravatta
   manager(c) {
     const { head, arms, look } = c;
-    hair(head, look.hair, { front: 0.82, volume: 0.07, strands: 11 });
-    locks(head, look.hair, [[-0.62, 0.78, 0.5, -0.3, 0.09, 0.16], [-0.3, 0.72, 0.6, -0.28, 0.14, 0.19], [0.1, 0.7, 0.6, -0.24, 0.16, 0.2], [0.48, 0.74, 0.42, -0.16, 0.12, 0.17]]);
-    jacket(c, { shirt: look.tee, tie: look.tie, bottom: 0.12, open: 0.05 });
+    const long = look.cut === 'long'; // stempiato, tirati indietro e lunghi sul collo
+    hair(head, look.hair, { front: long ? 0.66 : 0.82, nape: long ? 2.55 : 2.35, volume: 0.07, strands: 11 });
+    if (long) for (const s of SIDES) for (let k = 0; k < 4; k++) mesh(head, limb([onHead(s * (1.85 + k * 0.36), 1.3, 1.02), onHead(s * (1.8 + k * 0.36), 1.95, 1.06), onHead(s * (1.72 + k * 0.38), 2.35, 1.24)], [0.08, 0.11, 0.015], { sides: 10, rings: 12 }), soft(look.hair));
+    else locks(head, look.hair, [[-0.62, 0.78, 0.5, -0.3, 0.09, 0.16], [-0.3, 0.72, 0.6, -0.28, 0.14, 0.19], [0.1, 0.7, 0.6, -0.24, 0.16, 0.2], [0.48, 0.74, 0.42, -0.16, 0.12, 0.17]]);
+    jacket(c, { shirt: look.tee, tie: look.tie, stripes: look.tieStripes, bottom: 0.12, open: 0.05 });
     cuffs(arms, look.tee);
   },
 
@@ -476,14 +483,14 @@ const OUTFITS = {
     if (look.beard) beard(head, look.beard);
     const trim = soft(look.trim);
     mesh(torso, G.torus(0.15, 0.03), trim, { pos: [0, 0.9, 0.01], rot: [Math.PI / 2 + 0.12, 0, 0], shadow: false });
-    const number = canvasTexture(256, 256, (g, w) => {
+    const number = look.number && canvasTexture(256, 256, (g, w) => {
       g.fillStyle = `#${look.trim.toString(16).padStart(6, '0')}`;
       g.font = '900 190px "Arial Black", Arial, sans-serif';
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       g.fillText(look.number, w / 2, w / 2 + 10, w - 20);
     });
-    mesh(torso, chest.patch(0.26, 0.68, () => -0.2, () => 0.2, 0.012), new THREE.MeshStandardMaterial({ map: number, transparent: true, roughness: 0.8 }), { shadow: false, receive: true }).userData.keep = true;
+    if (number) mesh(torso, chest.patch(0.26, 0.68, () => -0.2, () => 0.2, 0.012), new THREE.MeshStandardMaterial({ map: number, transparent: true, roughness: 0.8 }), { shadow: false, receive: true }).userData.keep = true;
     arms.forEach((arm, i) => {
       const s = SIDES[i];
       mesh(arm, limb([[s * 0.017, -0.16, -0.01], [s * 0.01, -0.27, -0.005], [0, -0.43, 0.02]], [0.13, 0.126, 0.11], { sides: 18 }), soft(look.skin));
@@ -493,7 +500,7 @@ const OUTFITS = {
     if (look.armband) mesh(arms[1], limb([[0.017, -0.1, -0.007], [0.016, -0.17, -0.012]], [0.153, 0.158], { sides: 18, rings: 4 }), soft(0xffffff));
     for (const s of SIDES) {
       mesh(group, limb([[s * 0.12, 0.68, 0], [s * 0.15, 0.54, 0.01], [s * 0.165, 0.42, 0.015]], [0.17, 0.185, 0.19], { sides: 18 }), trim);
-      mesh(group, limb([[s * 0.165, 0.28, 0.005], [s * 0.17, 0.14, 0]], [0.162, 0.158], { sides: 18, rings: 6 }), soft(look.shirt));
+      mesh(group, limb([[s * 0.165, 0.28, 0.005], [s * 0.17, 0.14, 0]], [0.162, 0.158], { sides: 18, rings: 6 }), soft(look.socks ?? look.shirt));
     }
     if (look.beer) pint(arms[1], [0, -0.53, 0.12]);
     if (look.suitcase) {
@@ -860,7 +867,7 @@ export function makeCharacter(look) {
   bust.scale.set(...BUST);
   torso.add(bust);
 
-  const cloth = (repeat) => (look.fabric === 'tweed' ? tweed(repeat) : soft(look.shirt));
+  const cloth = (repeat) => (look.fabric === 'tweed' ? tweed(repeat) : look.stripes ? stripes(look.shirt, look.stripes) : soft(look.shirt));
   const chest = body(profile(look.belly));
   mesh(bust, chest.shape, cloth([26, 11]));
   if (!look.heads) mesh(bust, G.cyl(0.125, 0.14, 0.2, 24), soft(shade(look.skin, 0.9)), { pos: [0, 0.94, 0] });

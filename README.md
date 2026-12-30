@@ -18,7 +18,7 @@ node test/parser.test.mjs     # test del parser
 
 ## La mappa (`mappa.html`)
 
-Il centro del gioco: Bologna in miniatura, nord in alto, con i luoghi da cliccare (salottino, bar, Gazzetta, sede, cantiere). Da ognuno si torna con "Mappa".
+Il centro del gioco: Bologna in miniatura, nord in alto, con i luoghi da cliccare (salottino, bar, borgo, Gazzetta, sede, cantiere). Da ognuno si torna con "Mappa".
 Bordo campo si raggiunge solo dal salottino, le fogne solo dal bar. Un luogo senza testi in `studio` è chiuso: niente cartello né pulsante. Ci si sposta trascinando e si ingrandisce con rotella, due dita o i pulsanti + e −; da lontano i nomi dei monumenti spariscono.
 `js/mappa` (luoghi e dove portano), `js/city` (scenografia: luoghi in `PLACES`, nomi dei monumenti in `CAPTIONS`, spazi dove non si costruisce in `TAKEN`, strade, case, chi passeggia), `js/room`.
 
@@ -48,7 +48,7 @@ Il menu "Tema" salta a una sezione, "Salottino" torna al salotto.
 
 ## Grafica
 
-`css/style.css` ha colori e componenti comuni (variabili in `:root`); `gazzetta.css`, `sede.css` e `cantiere.css` cambiano solo quello che è diverso. Il carattere è Archivo
+`css/style.css` ha colori e componenti comuni (variabili in `:root`); `gazzetta.css`, `sede.css`, `borgo.css` e `cantiere.css` cambiano solo quello che è diverso. Il carattere è Archivo
 (`asset/fonts`), variabile in peso e larghezza; "Archivo Scena" è lo stesso file, stretto, per le scritte dentro le scene 3D. Le icone stanno in `asset/icons.svg`.
 
 ## Dati di lavagna, coppe e personaggi
@@ -88,6 +88,15 @@ Dal tombino, da cui ogni tanto esce un braccio, si scende nelle fogne; dalla sca
 - `fogne`: `{ cartello, scheda: { titolo, capitoli: [{ titolo, articoli: [testo] }] }, gente: { arancio, rosso, blu, viola, maestro: { nome, ruolo, frasi } } }`.
 
 Chi manca in `gente` non compare in scena; `ritratto` è facoltativo.
+
+## Il borgo (`borgo.html`)
+
+La sede di una squadra, in piazza: palazzo col presidente al balcone, pasticceria, palco del comizio, maxischermo e vicolo degli stregoni.
+`js/borgo` (chi c'è e cosa si clicca), `js/village` (scenografia), `js/room`. I testi stanno in `studio`, alla voce
+`borgo`: `{ nome, insegna, motto, tv, bar, zerbino, esonero, candidato: { nome, slogan }, vetrina: { nota, pupilli, bidoni, forno: [{ nome, costo, nota }] },
+bilancio: { crediti, valore, cari: [{ nome, costo }] }, comunicati: [{ data, titolo, testo }], manifesti: [{ titolo, testo }], incantesimi: [{ titolo, testo, esito }],
+risultati (come in squadre), gente: { presidente, mister, candidato, fantasista, ala, lungo: { nome, ruolo, frasi: [testo], ritratto } } }`.
+`nome` è anche il cartello sulla mappa; `esonero` è una data: il cartello conta i giorni da solo.
 
 ## Il cantiere (`cantiere.html`)
 

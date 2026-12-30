@@ -1,0 +1,37 @@
+/* Solo quello che il borgo ha di diverso dal salottino (style.css): pietra chiara, rosso e giallo delle luminarie */
+.borgo { --ink: #33201a; --soft: #6f5140; --paper: #fffaf0; --mist: #f7ead0; --line: #e4cfa6; --accent: #f2c21a; --on-accent: #33201a; --tomato: #b81f2d; --ring: #b81f2d; --backdrop: rgba(48, 22, 20, .55); background: #f2b58c; }
+.borgo a.pill { margin-left: 0; }
+.borgo #panel { max-width: 640px; }
+
+.panel-card { padding: 16px 0; }
+.panel-card + .panel-card { border-top: 1px solid var(--line); }
+.panel-card h3 { margin: 0 0 4px; font-size: 22px; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; }
+.panel-card p { margin: 0; font-size: 16px; line-height: 1.45; }
+.panel-card .panel-month { color: var(--soft); font-size: 14px; }
+.panel-card .panel-outcome { margin-top: 10px; padding: 8px 12px; border-radius: 10px; font-weight: 650; background: var(--mist); }
+[data-kind="spells"] .panel-outcome { color: #fff; background: #4b2a7a; }
+[data-kind="posters"] h3 { color: #7a2440; }
+
+.palace-sums { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.palace-sums p { margin: 0; padding: 12px 16px; border-radius: 12px; color: var(--soft); background: var(--mist); }
+.palace-sums b { display: block; font-size: 30px; font-weight: 850; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--ink); }
+.palace-sums .palace-top { grid-column: 1 / -1; font-size: 15px; }
+
+.tab-note { margin: 0; color: var(--soft); font-size: 16px; line-height: 1.45; }
+.tray h3 { margin: 6px 0; font-size: 22px; font-weight: 800; }
+.tray ul { margin: 0; padding: 0; list-style: none; }
+.tray li { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 0 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+/* il pasticciotto: pieno di crema, vuoto o ancora pallido */
+.tray li::before { content: ""; box-sizing: border-box; width: 34px; height: 22px; border-radius: 50%; border: 5px solid #c97f2e; background: #ffe08a; }
+.tray.empty li::before { background: var(--paper); border-style: dashed; }
+.tray.oven li::before { border-color: #ecd3a0; background: #f8ebcb; }
+.tray b { font-size: 18px; font-weight: 750; }
+.tray span { font-weight: 750; font-variant-numeric: tabular-nums; }
+.tray small { grid-column: 2 / -1; font-size: 15px; line-height: 1.4; color: var(--soft); }
+.tray.oven ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+.tray.oven b { font-size: 16px; }
+
+@media (max-width: 600px) {
+  .borgo .lounge-nav:not(.home-nav) button { min-width: 0; flex: 1; padding-inline: 4px; } /* ci stanno tutti e cinque */
+  .tray.oven ul { grid-template-columns: 1fr; }
+}

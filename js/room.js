@@ -100,7 +100,7 @@ async function enter({ key, closed, background, sun, light, build, people, objec
 
   let pointer = null; // dov'è il mouse, da -1 a 1: tutti lo seguono con lo sguardo
   function find(e) {
-    const bodies = actors.map((a) => [a.id, a.group.position.clone().setY(1.3), 0.7, 1.3]);
+    const bodies = actors.map((a) => [a.id, a.group.position.clone().add(new THREE.Vector3(0, 1.3, 0)), 0.7, 1.3]);
     const spot = pickSpot(canvas, [...bodies, ...spots], camera, e.clientX, e.clientY);
     const found = spot && SPOTS[spot.id].ready ? spot : null;
     const tag = $('#tag');
@@ -222,8 +222,8 @@ async function enter({ key, closed, background, sun, light, build, people, objec
     if (speaker) {
       const p = speaker.group.position;
       const x = p.x + (speaker.portrait ? Math.min(1.7, slope() * 9.5 * near * 0.5) : 0); // il ritratto sta a destra: chi parla va a sinistra
-      eyeGoal.set(x * 0.85, 0.75 + 2.25 * near, p.z + 9.5 * near);
-      aimGoal.set(x, 0.75, p.z); // in basso c'è il box
+      eyeGoal.set(x * 0.85, p.y + 0.75 + 2.25 * near, p.z + 9.5 * near);
+      aimGoal.set(x, p.y + 0.75, p.z); // in basso c'è il box
     } else if (shot) {
       aimGoal.copy(shot.look);
       const far = Math.max(near, shot.half / slope() / shot.pos.distanceTo(shot.look)); // se non ci sta tutto, ci si allontana

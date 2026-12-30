@@ -28,9 +28,10 @@ const TILE = 0x9e4a35;
 /** I luoghi del gioco: dove stanno, quanto sono alti (il cartello sta sopra), cosa c'è scritto. */
 const PLACES = {
   salottino: { x: 5.1, z: 3.4, h: 3.12, text: 'Il Salottino', color: '#ffc933', main: true },
-  bar: { x: -4.67, z: 1.27, h: 2.97, text: 'Il Bar', color: '#c23b4e' },
+  bar: { x: -4.7, z: 2.15, h: 2.97, text: 'Il Bar', color: '#c23b4e' },
   gazzetta: { x: -11.7, z: -5.61, h: 3.04, text: 'La Gazzetta', color: '#f2a3b6' },
   cantiere: { x: 15, z: -1.19, h: 3.62, text: 'Il Cantiere', color: '#f0803c' },
+  borgo: { x: -5.8, z: -3.05, h: 3.1, text: 'Il Borgo', color: '#f2c21a' },
   sede: { x: 12.2, z: 6.97, h: 2.25, text: 'La Sede', color: '#5a7fb8' },
 };
 
@@ -42,6 +43,7 @@ const EMILIA = wide([[-24, -6.4], [-8.6, -2.2], [-4.9, -1.3], [0, 0.1], [5.3, 0.
 const PORTICO = wide([[-3.8, 3.4], [-6.1, 3], [-6.9, 3.6], [-6.3, 4.1], [-7.4, 4.3], [-7.9, 4.95]]);
 const HILLS = [[-8.2, 5.6, 1.9, 1.9], [7.2, 4.6, 1.15, 1.5], [-3.6, 8.2, 1.2, 2], [2.2, 8.6, 1.1, 2.2], [-13, 6.5, 1.7, 2.6], [12.5, 7.6, 1.6, 2.6]].map(([x, z, h, r]) => [x * SPREAD, z * SPREAD, h * 1.3, r * SPREAD]); // [x, z, altezza, larghezza]
 const LUCA = { x: -13.94, z: 9.52 };
+const CRATER = { x: -14.9, z: -5.5 }; // la vecchia redazione, saltata in aria
 const HOSPITAL = { x: 11.22, z: -0.85 };
 const MONTAGNOLA = { x: 2.1, z: -4.6 };
 const PARK = { x: 6.12, z: 9.52 };
@@ -89,12 +91,12 @@ function inSuburbs(x, z) {
 // i nomi dei monumenti: [testo, x, z, altezza]
 const CAPTIONS = [
   ['San Petronio', 0.34, -0.7, 2.4], ['Due Torri', 2.5, -0.5, 5.5], ['San Luca', LUCA.x, LUCA.z, 2.7], ['Stadio', -13.77, 0.7, 1.1], ['Stazione', 0.5, -8.3, 0.9], ['Fiera', 12.6, -9.2, 3.5],
-  ["Sant'Orsola", HOSPITAL.x, HOSPITAL.z, 1.6], ['Giardini Margherita', PARK.x, PARK.z, 0.5], ['Montagnola', MONTAGNOLA.x, MONTAGNOLA.z, 0.6], ['Santo Stefano', 2.6, 6, 1.25], ['San Domenico', 0.2, 4.7, 1.8], ['San Francesco', -3.3, -2.2, 2], ['Teatro Comunale', 5.1, -1.6, 1.1],
+  ["Sant'Orsola", HOSPITAL.x, HOSPITAL.z, 1.6], ['Giardini Margherita', PARK.x, PARK.z, 0.5], ['Montagnola', MONTAGNOLA.x, MONTAGNOLA.z, 0.6], ['Santo Stefano', 2.6, 6, 1.25], ['San Domenico', 0.2, 4.7, 1.8], ['San Francesco', -3.3, -2.2, 2], ['Teatro Comunale', 5.1, -1.6, 1.1], ['Vecchia Gazzetta', CRATER.x, CRATER.z, 1.5],
 ];
 // dove c'è già qualcosa: [x, z, raggio]
 const TAKEN = [
   ...Object.values(PLACES).map(({ x, z }) => [x, z, 1.75]),
-  [0.34, 1.6, 1.75], [0.34, -0.9, 1.45], [-2.05, 1.5, 0.75], [2.6, -0.5, 0.85], [-13.77, 0.7, 2.5], [0.34, -9.2, 1.7], [12.6, -9.2, 2.3], [PARK.x, PARK.z, 2.1], [HOSPITAL.x, HOSPITAL.z, 1.1], [LUCA.x, LUCA.z, 2.1], [MONTAGNOLA.x, MONTAGNOLA.z, 0.95],
+  [0.34, 1.6, 1.75], [0.34, -0.9, 1.45], [-2.05, 1.5, 0.75], [2.6, -0.5, 0.85], [-13.77, 0.7, 2.5], [0.34, -9.2, 1.7], [12.6, -9.2, 2.3], [PARK.x, PARK.z, 2.1], [HOSPITAL.x, HOSPITAL.z, 1.1], [CRATER.x, CRATER.z, 1.45], [LUCA.x, LUCA.z, 2.1], [MONTAGNOLA.x, MONTAGNOLA.z, 0.95],
   [2.6, 6, 0.85], [6.7, 4.85, 0.35], [0.2, 4.7, 0.85], [-3.3, -2.2, 0.85], [5.1, -1.6, 0.8],
 ];
 const free = (x, z, r) => TAKEN.every(([tx, tz, tr]) => Math.hypot(x - tx, z - tz) > tr + r) && ROADS.every(([points, w]) => away(points, x, z) > w + r) && away(RIVER, x, z) > 0.85 + r;
@@ -214,6 +216,14 @@ const chart = ({ x0, x1, z0, z1 }, px) => canvasTexture(px, Math.round((px * (z1
     blob(x, z + 0.1, 1.46, 1.29, '#f7ecd6');
   }
   blob(PLACES.cantiere.x, PLACES.cantiere.z + 0.1, 1.46, 1.29, '#cfa877');
+  // la bruciatura attorno al cratere, a raggiera
+  g.fillStyle = 'rgba(58,44,36,.55)';
+  g.beginPath();
+  for (let i = 0; i < 44; i++) {
+    const [a, d] = [(i / 44) * Math.PI * 2, i % 2 ? 1.25 : 1.6 + noise(i + 3) * 0.45];
+    g.lineTo(CRATER.x + Math.cos(a) * d, CRATER.z + Math.sin(a) * d);
+  }
+  g.fill();
   // la piazza, i parchi, i sagrati
   g.fillStyle = '#f6e6cf';
   g.fillRect(-1.65, 0.05, 3.7, 2.75);
@@ -626,6 +636,55 @@ function monuments(root) {
   }
 }
 
+/** Il cratere al posto della vecchia redazione: buca, ruderi verde bottiglia, giornali rosa al vento, transenne. */
+function crater(root) {
+  const g = new THREE.Group();
+  g.position.set(CRATER.x, 0, CRATER.z);
+  root.add(g);
+  const soil = std(0x8a6a50, 1);
+  const burnt = std(0x33291f, 1);
+  const green = soft(0x2f5a46);
+  const cream = soft(0xf3f1ec);
+  const pit = [[0.93, 0.36], [0.78, 0.2], [0.45, 0.05], [0, 0.03]].map((p) => new THREE.Vector2(...p));
+  const rim = [[1.42, 0], [1.2, 0.16], [1.02, 0.35], [0.93, 0.36]].map((p) => new THREE.Vector2(...p));
+  mesh(g, new THREE.LatheGeometry(pit, 40), burnt);
+  mesh(g, new THREE.LatheGeometry(rim, 40), soil);
+  for (let i = 0; i < 26; i++) { // zolle e macerie sul bordo
+    const [a, d, k] = [i * 2.4, 0.9 + noise(i) * 0.65, 0.07 + noise(i + 20) * 0.1];
+    mesh(g, new THREE.DodecahedronGeometry(k), [soil, burnt, std(BRICK, 0.9), green][i % 4], { pos: [Math.cos(a) * d, d < 1.1 ? 0.36 : 0.12, Math.sin(a) * d], rot: [i, i * 2, 0] });
+  }
+  // quello che resta in piedi: un angolo di muro sbrecciato e due colonne, una intera e una mozza
+  const wall = (w, heights, pos, turn) => {
+    const s = new THREE.Shape();
+    s.moveTo(-w / 2, 0);
+    heights.forEach((h, i) => s.lineTo(-w / 2 + (i / (heights.length - 1)) * w, h));
+    s.lineTo(w / 2, 0);
+    mesh(g, new THREE.ExtrudeGeometry(s, { depth: 0.1, bevelEnabled: false }), green, { pos, rot: [0, turn, 0] });
+  };
+  wall(1.15, [0.95, 1.05, 0.7, 0.82, 0.45, 0.5, 0.2], [-0.25, 0.12, -1.02], 0.12);
+  wall(0.8, [0.25, 0.5, 0.42, 0.8, 0.95], [-0.95, 0.12, -0.6], Math.PI / 2 - 0.1);
+  mesh(g, G.rbox(0.26, 0.3, 0.13, 0.01), std(0x24303a, 0.4), { pos: [-0.5, 0.62, -0.96], rot: [0, 0.12, 0] });
+  mesh(g, G.cyl(0.08, 0.09, 0.95, 16), cream, { pos: [0.72, 0.6, -0.72], rot: [0.05, 0, -0.16] });
+  mesh(g, G.cyl(0.08, 0.09, 0.4, 16), cream, { pos: [1.02, 0.42, -0.3], rot: [0, 0, 0.1] });
+  mesh(g, G.cyl(0.08, 0.08, 0.75, 16), cream, { pos: [0.3, 0.17, 0.25], rot: [Math.PI / 2, 0, 0.9] });
+  // l'insegna caduta nella buca e le copie sparse
+  mesh(g, G.rbox(1.0, 0.3, 0.05, 0.01), std(0xc79a4a, 0.4, 0.3), { pos: [-0.12, 0.35, 0.18], rot: [-0.75, 0.25, 0.2] });
+  plate(g, label(512, 140, 'GAZZETTA', { bg: '#1d1a18', fg: '#f6c6d0', size: 100 }), 0.92, 0.25, [-0.113, 0.371, 0.199], [-0.75, 0.25, 0.2]);
+  for (let i = 0; i < 11; i++) {
+    const [a, d] = [i * 2.1 + 0.4, 0.35 + noise(i + 60) * 1.35];
+    mesh(g, G.rbox(0.19, 0.012, 0.25, 0.004), std(0xf6c6d0, 0.9), { pos: [Math.cos(a) * d, d < 0.8 ? 0.24 : d < 1.2 ? 0.38 : 0.12, Math.sin(a) * d], rot: [noise(i) * 0.5, i, noise(i + 9) * 0.5] });
+  }
+  const red = std(0xcf341a, 0.7);
+  for (const [x, z, turn] of [[-0.72, 1.45, -0.25], [0.12, 1.6, 0.05], [0.95, 1.4, 0.35]]) {
+    const b = new THREE.Group();
+    b.position.set(x, 0, z);
+    b.rotation.y = turn;
+    g.add(b);
+    for (let i = 0; i < 4; i++) mesh(b, G.rbox(0.18, 0.12, 0.04, 0.01), i % 2 ? cream : red, { pos: [-0.27 + i * 0.18, 0.3, 0] });
+    for (const s of [-1, 1]) mesh(b, G.rbox(0.04, 0.34, 0.04, 0.01), cream, { pos: [s * 0.3, 0.17, 0] });
+  }
+}
+
 /** Cartello con il nome di un luogo o, più piccolo e senza riquadro, di un monumento: si legge sempre, anche dietro a un tetto. La misura la dà buildCity, in pixel. */
 function signpost(text, { main, small }) {
   const map = canvasTexture(620, 190, (g, w, h) => {
@@ -762,6 +821,24 @@ function places(still, moving) {
   mergeStatic(jib);
   at('cantiere', moving).add(jib);
 
+  // il borgo: palazzo di pietra bianca col balcone, tendone giallo e rosso, luminarie
+  const town = at('borgo');
+  const stone = soft(0xf6ead0);
+  const [sun, red] = [std(0xf2c21a, 0.6), std(0xc3202f, 0.7)];
+  mesh(town, G.rbox(0.95, 1.25, 0.6, 0.03), stone, { pos: [0, 0.62, -0.35] });
+  mesh(town, G.rbox(1.05, 0.08, 0.7, 0.02), std(0xe0cda4, 0.9), { pos: [0, 1.27, -0.35] });
+  for (const s of [-1, 1]) mesh(town, G.rbox(0.62, 0.7, 0.55, 0.03), stone, { pos: [s * 0.78, 0.35, -0.35] });
+  mesh(town, G.rbox(0.22, 0.4, 0.04, 0.02), std(0x2f7a5a, 0.6), { pos: [0, 0.2, -0.04] });
+  mesh(town, G.rbox(0.2, 0.32, 0.03, 0.02), ink, { pos: [0, 0.82, -0.045] });
+  mesh(town, G.rbox(0.56, 0.05, 0.2, 0.01), stone, { pos: [0, 0.62, 0.02] });
+  for (let i = 0; i < 6; i++) mesh(town, G.rbox(0.012, 0.13, 0.012, 0.004), ink, { pos: [-0.25 + i * 0.1, 0.7, 0.11] });
+  for (let i = 0; i < 5; i++) mesh(town, G.rbox(0.12, 0.025, 0.3, 0.01), i % 2 ? red : sun, { pos: [-1.02 + i * 0.12, 0.42, 0.04], rot: [0.45, 0, 0] });
+  mesh(town, G.rbox(0.6, 0.12, 0.4, 0.02), red, { pos: [0.78, 0.06, 0.18] });
+  mesh(town, G.torus(0.62, 0.025, Math.PI), white, { pos: [0, 1.0, 0.32] });
+  mesh(town, G.torus(0.46, 0.02, Math.PI), white, { pos: [0, 1.0, 0.32] });
+  for (const s of [-1, 1]) mesh(town, G.cyl(0.02, 0.025, 1.0, 8), white, { pos: [s * 0.62, 0.5, 0.32] });
+  for (let i = 0; i <= 12; i++) mesh(town, G.sphere(0.035, 10, 8), flat([0xff4a3a, 0xffd23f, 0x3fc46a, 0x4aa8ff][i % 4]), { pos: [Math.cos((i / 12) * Math.PI) * 0.62, 1.0 + Math.sin((i / 12) * Math.PI) * 0.62, 0.36], shadow: false });
+
   // la sede: cemento e marmo nero in cima al colle, col telefono rosso sul tetto
   const hq = at('sede');
   hq.position.y += 0.14;
@@ -783,7 +860,7 @@ const KIT = { standing: true, shoes: 0x26201f, brows: -0.2, mood: 1 };
 const FOLK = [
   [CAST.enrico.look, 6.7, 4.85, 0],
   [{ ...CAST.pietro.look, standing: true }, 0.35, 1.75, 0.8],
-  [{ ...KIT, outfit: 'player', beer: true, cut: 'fade', skin: 0xf2c49c, pants: 0xf2c49c, hair: 0x5a4030, beard: 0x5a4030, shirt: 0xf0a21e, trim: 0x5a2a18, number: 10 }, -3.35, 2.3, 0],
+  [{ ...KIT, outfit: 'player', beer: true, cut: 'fade', skin: 0xf2c49c, pants: 0xf2c49c, hair: 0x5a4030, beard: 0x5a4030, shirt: 0xf0a21e, trim: 0x5a2a18, number: 10 }, -3.4, 3.2, 0],
   [{ ...KIT, outfit: 'reporter', mic: true, skin: 0xe9b48c, hair: 0x4a2a22, shirt: 0xc9a27a, pants: 0x26211f }, -10.25, -4.9, 0],
   [{ ...KIT, outfit: 'worker', helmet: 0xffffff, skin: 0xf2c49c, hair: 0x4a3223, shirt: 0xb3303a, pants: 0x2f4a7c }, 15.1, 0.1, 0.6],
   [{ ...KIT, outfit: 'agent', skin: 0xf0c49c, hair: 0x2b2320, shirt: 0x1b1d22, pants: 0x1b1d22, brows: 0.3, mood: -0.25 }, 13.25, 7.85, 0],
@@ -838,8 +915,8 @@ function christmasTree(parent) {
   return (t) => bulbs.forEach((b, i) => b.color.setHex([0xff5a4a, 0xffd45c, 0x5fd0ff][i]).multiplyScalar(Math.sin(t * 2.4 + i * 2.1) > -0.3 ? 1 : 0.45));
 }
 
-/** Costruisce la città. shown = i luoghi aperti, che hanno il cartello; sun = la luce che fa le ombre. Ritorna spots, shots (come in hq.js) e update(t, camera). */
-export function buildCity(scene, shown, sun) {
+/** Costruisce la città. shown = i luoghi aperti, che hanno il cartello; sun = la luce che fa le ombre; names = { luogo: nome }, per i cartelli che cambiano con i dati. Ritorna spots, shots (come in hq.js) e update(t, camera). */
+export function buildCity(scene, shown, sun, names = {}) {
   scene.fog = new THREE.Fog(scene.background, 48, 115);
   sun.position.multiplyScalar(2);
   Object.assign(sun.shadow.camera, { left: -25, right: 25, top: 21, bottom: -18, far: 80 });
@@ -855,6 +932,7 @@ export function buildCity(scene, shown, sun) {
   trees(scene, houses(scene));
   portico(scene);
   monuments(still);
+  crater(still);
   const { ball, jib } = places(still, moving);
   mergeStatic(still, { deep: true });
 
@@ -876,7 +954,7 @@ export function buildCity(scene, shown, sun) {
     if (!shown.includes(id)) continue;
     const spot = [id, v(x, y + h / 2, z), 1.5, h / 2];
     spots.push(spot);
-    pin(text, x, z, h, { main }, spot);
+    pin(names[id] ?? text, x, z, h, { main }, spot);
   }
   for (const [text, x, z, h] of CAPTIONS) pin(text, x, z, h, { small: true });
   /** I cartelli restano grandi uguali sullo schermo a ogni ingrandimento, e si cliccano anche loro. Da lontano i nomi dei monumenti spariscono. */
@@ -905,8 +983,8 @@ export function buildCity(scene, shown, sun) {
     ...[0, 1, 2, 3, 4].map((i) => cloud(moving, i)),
     ...(isChristmas() ? [christmasTree(moving)] : []),
   ];
-  const chimney = v(PLACES.gazzetta.x + 0.62 * BIG.place, 1.8 * BIG.place, PLACES.gazzetta.z - 0.35 * BIG.place);
-  const puffs = [0, 1, 2, 3].map(() => mesh(moving, G.sphere(0.13, 14, 10), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, depthWrite: false }), { shadow: false }));
+  const plumes = [[v(PLACES.gazzetta.x + 0.62 * BIG.place, 1.8 * BIG.place, PLACES.gazzetta.z - 0.35 * BIG.place), 0xffffff], [v(CRATER.x + 0.25, 0.3, CRATER.z - 0.15), 0x6b6460]]; // la ciminiera della Gazzetta e il cratere che fuma ancora
+  const puffs = plumes.flatMap(([from, color]) => [0, 1, 2, 3].map(() => Object.assign(mesh(moving, G.sphere(0.13, 14, 10), new THREE.MeshStandardMaterial({ color, transparent: true, depthWrite: false }), { shadow: false }), { from })));
 
   const folk = FOLK.map(([look, x, z, stroll], i) => {
     const c = makeCharacter(look);
@@ -928,7 +1006,7 @@ export function buildCity(scene, shown, sun) {
     jib.rotation.y = 0.5 + Math.sin(t * 0.22) * 1.1;
     puffs.forEach((m, i) => {
       const k = (t * 0.22 + i / 4) % 1;
-      m.position.set(chimney.x + k * 0.5, chimney.y + k * 1.6, chimney.z);
+      m.position.set(m.from.x + k * 0.5, m.from.y + k * 1.6, m.from.z);
       m.scale.setScalar(0.7 + k * 1.8);
       m.material.opacity = 0.75 * (1 - k);
     });

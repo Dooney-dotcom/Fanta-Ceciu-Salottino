@@ -271,14 +271,14 @@ function manhole(parent) {
   for (let i = -3; i <= 3; i++) mesh(lid, G.rbox(1.05 - Math.abs(i) * 0.12, 0.03, 0.06, 0.01), std(0x4a4a4d, 0.4, 0.5), { pos: [0, 0.05, i * 0.14] });
 }
 
-/** Il braccio che ogni tanto esce dal tombino: manica blu e mano che saluta. */
-function lostArm(scene) {
+/** Un braccio che ogni tanto esce da un buco e saluta. y = l'altezza del bordo. */
+export function lostArm(scene, { x, y = 0, z }, cloth = 0x28365c, cuff = 0x1d2846) {
   const g = new THREE.Group();
-  g.position.set(HOLE.x, -1.6, HOLE.z);
+  g.position.set(x, y - 1.6, z);
   scene.add(g);
-  const [sleeve, skin] = [std(0x28365c, 0.8), std(0xe9b48c, 0.7)];
+  const [sleeve, skin] = [std(cloth, 0.8), std(0xe9b48c, 0.7)];
   mesh(g, limb([[0, -0.2, 0], [0.03, 0.4, 0], [0, 0.86, 0]], [0.19, 0.17, 0.15], { sides: 18 }), sleeve);
-  mesh(g, G.torus(0.145, 0.03), std(0x1d2846, 0.8), { pos: [0, 0.88, 0], rot: [Math.PI / 2, 0, 0] });
+  mesh(g, G.torus(0.145, 0.03), std(cuff, 0.8), { pos: [0, 0.88, 0], rot: [Math.PI / 2, 0, 0] });
   mesh(g, limb([[0, 0.88, 0], [0, 1.05, 0]], [0.115, 0.13], { sides: 16, rings: 4 }), skin);
   mesh(g, G.sphere(0.17, 20, 14), skin, { pos: [0, 1.15, 0], scale: [1, 1.05, 0.6] });
   [-0.11, -0.037, 0.037, 0.11].forEach((x, i) => mesh(g, limb([[x, 1.24, 0], [x * 1.4, 1.45 - Math.abs(i - 1.5) * 0.03, 0.02]], [0.045, 0.036], { sides: 10, rings: 5 }), skin));
@@ -289,7 +289,7 @@ function lostArm(scene) {
     const s = (t % ARM_EVERY) - (ARM_EVERY - 4.5); // gli ultimi 4,5 secondi di ogni giro
     g.visible = s > 0;
     const out = THREE.MathUtils.smoothstep(s, 0, 0.7) * (1 - THREE.MathUtils.smoothstep(s, 3.7, 4.4));
-    g.position.y = -1.6 + out * 1.75;
+    g.position.y = y - 1.6 + out * 1.75;
     g.rotation.z = Math.sin(t * 7) * 0.22 * out;
   };
 }
@@ -372,7 +372,7 @@ export function buildBar(scene, { insegna, menu, scambi }) {
   manhole(room);
   mergeStatic(room, { deep: true });
   scene.add(room);
-  const arm = lostArm(scene);
+  const arm = lostArm(scene, HOLE);
 
   for (const [x, z, power] of [[0.3, -1.2, 46], [8, 0.8, 26], [-7, 0.6, 26]]) {
     const glow = new THREE.PointLight(0xffc878, power, 13, 1.7);
