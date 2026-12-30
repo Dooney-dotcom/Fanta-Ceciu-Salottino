@@ -5,8 +5,8 @@ il presentatore in piedi, gli ospiti in poltrona attorno al tavolino, lo stadio 
 
 **Guardalo:** <https://dooney-dotcom.github.io/Fanta-Ceciu-Salottino/>
 
-La pagina iniziale (`index.html`) è il login; chi ha già una sessione aperta passa dritto al salotto
-(`salottino.html`). Senza login si vede una puntata demo inventata. Le puntate vere sono riservate alla lega: stanno su
+La pagina iniziale (`index.html`) è il login; chi ha già una sessione aperta passa dritto alla mappa
+(`mappa.html`), o al salotto (`salottino.html`) se il link è di una puntata. Senza login si vede una puntata demo inventata. Le puntate vere sono riservate alla lega: stanno su
 Supabase e servono un account, creato da chi gestisce il sito.
 
 ## In locale
@@ -15,6 +15,12 @@ Supabase e servono un account, creato da chi gestisce il sito.
 python3 -m http.server 8000   # poi apri http://localhost:8000/
 node test/parser.test.mjs     # test del parser
 ```
+
+## La mappa (`mappa.html`)
+
+Il centro del gioco: Bologna in miniatura, nord in alto, con i luoghi da cliccare (salottino, bar, Gazzetta, sede, cantiere). Da ognuno si torna con "Mappa".
+Bordo campo si raggiunge solo dal salottino, le fogne solo dal bar. Un luogo senza testi in `studio` è chiuso: niente cartello né pulsante. Ci si sposta trascinando e si ingrandisce con rotella, due dita o i pulsanti + e −; da lontano i nomi dei monumenti spariscono.
+`js/mappa` (luoghi e dove portano), `js/city` (scenografia: luoghi in `PLACES`, nomi dei monumenti in `CAPTIONS`, spazi dove non si costruisce in `TAKEN`, strade, case, chi passeggia), `js/room`.
 
 ## Il salotto a riposo
 
@@ -27,11 +33,7 @@ All'inizio, e quando finisce una puntata, si clicca in giro (o si usano i pulsan
 - **cornetti sul tavolino:** li offre chi è ultimo in classifica;
 - **chi fa i pronostici** (vicino all'albero): le partite della prossima giornata, con i precedenti e i segni, e i suoi 11 leoni, i giocatori consigliati;
 - **altri personaggi:** una frase ciascuno, che cambia a ogni click;
-- **freccia "Vai a Bordo Campo":** si entra nella TV e si trova Pietro che zappa l'orto. Si parla con lui e con la coppia Ciccio&Joker, che sullo sfondo chiacchiera per conto suo, si colgono le cipolle, si tira in porta, dal tabellone si aprono i risultati;
-- **telefono rosso:** la sede della lega;
-- **giornale rosa sul tavolino:** la redazione della Gazzetta;
-- **boccale sul tavolino:** il bar;
-- **cono:** il cantiere.
+- **freccia "Vai a Bordo Campo":** si entra nella TV e si trova Pietro che zappa l'orto. Si parla con lui e con la coppia Ciccio&Joker, che sullo sfondo chiacchiera per conto suo, si colgono le cipolle, si tira in porta, dal tabellone si aprono i risultati.
 
 Se nessuno clicca, ogni tanto due personaggi battibeccano da soli. Dall'8 dicembre al 6 gennaio ci sono albero e lucine; se il primo in classifica è cambiato, all'ingresso piovono coriandoli.
 
@@ -63,22 +65,22 @@ Con il login dalla tabella `gioco`, altrimenti da `demo/`:
 
 ## La sede (`sede.html`)
 
-La sede della lega: gli agenti dei servizi segreti, il librone del regolamento e i podi di tutte le stagioni. Ci si arriva dal telefono rosso
-sulla mensola del salottino. `js/sede` (agenti e cosa si clicca), `js/hq` (scenografia), `js/room` (camera, click e dialoghi, in comune con la Gazzetta). I testi stanno in `studio`, alla voce
+La sede della lega: gli agenti dei servizi segreti, il librone del regolamento e i podi di tutte le stagioni.
+`js/sede` (agenti e cosa si clicca), `js/hq` (scenografia), `js/room` (camera, click e dialoghi, in comune con la Gazzetta). I testi stanno in `studio`, alla voce
 `sede`: `{ motto, regolamento: [{ titolo, articoli: [testo] }], albo: [{ stagione, torneo, podio: [{ squadra, chi }], nota }], agenti: { a66, a65, sv, a500: [testo] }, presidente: { nome, frasi: [testo], ritratto } }`,
 con l'albo dalla stagione più recente e il podio vuoto se il torneo è in corso.
 
 ## La Gazzetta (`gazzetta.html`)
 
 La redazione del giornale della lega, una vecchia tipografia in noce, ottone e verde bottiglia dove il rosa è solo della carta: si parla con chi ci lavora e, dalle prime pagine appese o dalla rotativa, si sfogliano le edizioni. La camera segue un po' il mouse; sugli schermi stretti ci si sposta trascinando. Titoli in Bodoni Moda e testi in Newsreader (`asset/fonts`, caricati solo qui). In vetrina ci sono gli Allenatori del Mese.
-Ci si arriva dal giornale rosa sul tavolino. `js/gazzetta` (ruoli e aspetto), `js/newsroom` (scenografia), `js/room`. I testi stanno in `studio`, alla voce `gazzetta`:
+`js/gazzetta` (ruoli e aspetto), `js/newsroom` (scenografia), `js/room`. I testi stanno in `studio`, alla voce `gazzetta`:
 `{ testata, edizioni: [{ giornata, data, titolo }], premi: [{ mese, mister, squadra, chi, giornata, nota }], redazione: { direttore, vice, tuttofare, illustratore, inviata: { nome, ruolo, frasi: [testo], ritratto } } }`, con edizioni e premi (allenatore del mese) dal più recente;
 `ritratto` è facoltativo ed è l'immagine stessa (`data:image/...`).
 Le pagine stanno nella tabella `gioco`, una riga `gazzetta_N` per edizione (`demo/gazzetta.json`): `{ pagine: [indirizzo dell'immagine] }`. In locale vince `data/gazzetta_N.json`.
 
 ## Il bar (`bar.html`) e le fogne (`fogne.html`)
 
-Il bar della lega: il gestore al bancone, un mister che tratta, i calciatori fra i tavoli, il menù, il conto (una birra per ogni gol subito) e il registro degli scambi. Ci si arriva dal boccale sul tavolino.
+Il bar della lega: il gestore al bancone, un mister che tratta, i calciatori fra i tavoli, il menù, il conto (una birra per ogni gol subito) e il registro degli scambi.
 Dal tombino, da cui ogni tanto esce un braccio, si scende nelle fogne; dalla scaletta si risale.
 `js/bar` e `js/fogne` (chi c'è e cosa si clicca), `js/barroom` e `js/sewer` (scenografia), `js/room`. I testi stanno in `studio`:
 
@@ -90,7 +92,7 @@ Chi manca in `gente` non compare in scena; `ritratto` è facoltativo.
 ## Il cantiere (`cantiere.html`)
 
 Un piccolo RPG con gli stessi personaggi: si gira per il cantiere, si parla con la squadra, si fa una missione e si apre la sala trofei.
-Comandi: frecce o WASD, oppure tocco dove andare; Spazio / Invio / E per parlare. La partita ricomincia a ogni visita. Ci si arriva dal cono arancione sulla mensola del salottino.
+Comandi: frecce o WASD, oppure tocco dove andare; Spazio / Invio / E per parlare. La partita ricomincia a ogni visita.
 
 `js/cantiere` (movimento, camera, dialoghi), `js/yard` (scenografia), `js/quest` (condizioni e obiettivi). Personaggi (con `ritratto` facoltativo), battute e missioni
 stanno in un JSON: con il login quello vero, dalla tabella `gioco` di Supabase, altrimenti la demo inventata `demo/cantiere.json`.

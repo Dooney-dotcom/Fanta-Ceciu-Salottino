@@ -71,7 +71,7 @@ button.pill, a.pill { cursor: pointer; transition: background .15s; }
 button.pill:hover, a.pill:hover { background: var(--mist); }
 button.pill { margin-left: auto; }
 a.pill { margin-left: auto; }
-#back, a.pill + button.pill, button.pill + a.pill { margin-left: 0; }
+#back, #to-map { margin-left: 0; }
 
 #notice { max-width: min(80vw, 380px); padding-block: 10px; font-weight: 550; }
 .pill[hidden] { display: none; }
@@ -91,6 +91,7 @@ a.pill { margin-left: auto; }
 .lounge :is(.controls, .pill:has(#section)),
 .lounge:not(.pitch) :is(#back, .pitch-nav),
 .pitch .home-nav,
+:is(.pitch, body:not(.lounge)) #to-map,
 body:not(.lounge) .lounge-nav { display: none; }
 .lounge:not(.talking) .dialog { visibility: hidden; }
 
@@ -109,6 +110,11 @@ body:not(.lounge) .lounge-nav { display: none; }
 .lounge-nav button[hidden] { display: none; }
 .lounge-nav .on-focus:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-width: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
 .lounge-nav .on-focus:focus-visible { align-content: center; }
+
+/* si cambia luogo: la camera si avvicina e la scena sfuma */
+#stage { transition: opacity .8s ease-in; }
+.leaving #stage { opacity: 0; }
+.leaving :is(.lounge-nav, .tag) { visibility: hidden; }
 
 /* fumetto dei battibecchi: la punta sta sulla testa di chi parla */
 .bubble {
@@ -331,7 +337,8 @@ body:not(.lounge) .lounge-nav { display: none; }
 
 @media (max-width: 900px) {
   /* i pulsanti diventano una griglia: tutti in vista, larghi quanto un pollice */
-  .home-nav { display: grid; grid-template-columns: repeat(4, 1fr); width: calc(100% - 16px); max-width: 560px; }
+  .home-nav { display: grid; grid-template-columns: repeat(3, 1fr); width: calc(100% - 16px); max-width: 560px; }
+  .map-nav { grid-template-columns: repeat(5, 1fr); }
   .lounge-nav button { min-width: 0; padding: 8px 2px 7px; font-size: 13px; font-stretch: 92%; }
   .lounge-nav:not(.home-nav) button { min-width: 116px; padding-inline: 12px; }
   .lounge:not(.pitch, .gazzetta, .sede) .dialog { bottom: 172px; }

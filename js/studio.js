@@ -125,14 +125,6 @@ function plant(parent, x, z) {
   }
 }
 
-/** Cono da cantiere: l'easter egg sulla mensola. */
-function cone(parent, x, y, z) {
-  const orange = std(0xf0602a, 0.6);
-  mesh(parent, G.rbox(0.56, 0.07, 0.56, 0.03), orange, { pos: [x, y + 0.035, z] });
-  mesh(parent, G.cyl(0.035, 0.21, 0.72, 32), orange, { pos: [x, y + 0.42, z] });
-  for (const [h, r] of [[0.32, 0.165], [0.54, 0.115]]) mesh(parent, G.cyl(r - 0.018, r + 0.018, 0.11, 32), std(0xffffff, 0.6), { pos: [x, y + h, z] });
-}
-
 /** Telefono rosso: la linea diretta con la sede della lega. */
 export function redPhone(parent, x, y, z, size = 1) {
   const g = new THREE.Group();
@@ -465,7 +457,7 @@ export function buildStudio(scene, { christmas = false } = {}) {
 
   // librerie: maglia, lavagna tattica, coppe e palloni
   const ballMat = new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 });
-  const spots = { play: new THREE.Vector3(0, SCREEN.y + (0.5 - PLAY_Y - 0.1) * SCREEN.h, SCREEN.z), breakfast: new THREE.Vector3(TABLE.x + 0.5, 0.6, TABLE.z + 0.55), paper: new THREE.Vector3(TABLE.x - 0.45, 0.65, TABLE.z + 0.5), beer: new THREE.Vector3(TABLE.x - 0.8, 0.82, TABLE.z - 0.2) };
+  const spots = { play: new THREE.Vector3(0, SCREEN.y + (0.5 - PLAY_Y - 0.1) * SCREEN.h, SCREEN.z), breakfast: new THREE.Vector3(TABLE.x + 0.5, 0.6, TABLE.z + 0.55) };
   /** Centro di un oggetto della libreria g, in coordinate della scena. */
   const spotIn = (g, x, y, z) => {
     g.updateMatrixWorld(true);
@@ -473,10 +465,6 @@ export function buildStudio(scene, { christmas = false } = {}) {
   };
   const cup = (g, x, size) => trophy(g, x, 0.5, 0, size);
   bookcase(room, -1, (g) => {
-    cone(g, 1.12, 2.18, 0.1);
-    spots.cone = spotIn(g, 1.12, 2.55, 0.1);
-    redPhone(g, -1.05, 2.18, 0.12);
-    spots.phone = spotIn(g, -1.05, 2.42, 0.12);
     jersey(g, [0, 3.8, -0.1]);
     spots.jersey = spotIn(g, 0, 3.8, 0);
     cup(g, -0.75, 2.2);
@@ -496,7 +484,7 @@ export function buildStudio(scene, { christmas = false } = {}) {
   // pallone gigante, a terra come un pouf
   mesh(room, G.sphere(0.62, 48, 32), ballMat, { pos: [6.5, 0.62, -0.5], rot: [0.35, 0.5, 0.2] });
 
-  // tavolino con pallone, tazze e giornale rosa
+  // tavolino con pallone e tazze
   const table = new THREE.Group();
   table.position.set(TABLE.x, 0.08, TABLE.z);
   room.add(table);
@@ -509,28 +497,6 @@ export function buildStudio(scene, { christmas = false } = {}) {
     mesh(table, G.cyl(0.1, 0.085, 0.2, 24), std(color, 0.4), { pos: [x, 0.62, z] });
     mesh(table, G.torus(0.055, 0.016), std(color, 0.4), { pos: [x + 0.12, 0.63, z] });
   }
-  // il boccale: porta al bar
-  mesh(table, G.cyl(0.17, 0.17, 0.015, 32), std(0x7a1f2b, 0.9), { pos: [-0.78, 0.528, -0.2] });
-  mesh(table, G.cyl(0.115, 0.1, 0.32, 28), std(0xf0a21e, 0.25), { pos: [-0.78, 0.69, -0.2] });
-  mesh(table, G.cyl(0.122, 0.118, 0.07, 28), std(0xfff6e2, 0.8), { pos: [-0.78, 0.87, -0.2] });
-  mesh(table, G.torus(0.09, 0.02), std(0xffd98a, 0.3), { pos: [-0.92, 0.69, -0.2] });
-  // il giornale: porta alla redazione
-  mesh(table, G.rbox(0.62, 0.06, 0.76, 0.01), std(0xf6c6d0, 0.9), { pos: [-0.45, 0.55, 0.5], rot: [0, 0.3, 0] });
-  const front = canvasTexture(186, 228, (c, w, h) => {
-    c.fillStyle = '#f6c6d0';
-    c.fillRect(0, 0, w, h);
-    c.fillStyle = '#1d1a18';
-    c.fillRect(8, 8, w - 16, 44);
-    c.fillStyle = '#fff';
-    c.font = heading(38);
-    c.textAlign = 'center';
-    c.fillText('GAZZETTA', w / 2, 43, w - 30);
-    c.fillStyle = '#d7102f';
-    c.fillRect(8, 60, w - 16, 22);
-    c.fillStyle = '#5a4a4c';
-    for (let i = 0; i < 9; i++) for (const x of [8, w / 2 + 4]) c.fillRect(x, 94 + i * 14, w / 2 - 12, 6);
-  });
-  mesh(table, new THREE.PlaneGeometry(0.6, 0.74), new THREE.MeshBasicMaterial({ map: front, toneMapped: false }), { pos: [-0.45, 0.582, 0.5], rot: [-Math.PI / 2, 0, 0.3], shadow: false });
 
   for (const seat of SEATS) armchair(room, seat);
 

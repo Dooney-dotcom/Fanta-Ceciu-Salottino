@@ -31,7 +31,16 @@ export async function login(email, password) {
   if (error) throw new Error('Accesso non riuscito, riprova tra poco.');
 }
 
+/** Il pulsante "Accedi" o "Esci": l'accesso si fa nella pagina iniziale, tenendo la puntata del link; chi esce ci torna. */
+export function authButton(button, signedIn) {
+  button.textContent = signedIn ? 'Esci' : 'Accedi';
+  button.onclick = async () => {
+    if (signedIn) await logout().catch(console.error);
+    location.href = signedIn ? './' : `./${location.hash}`;
+  };
+}
+
 /** Esce solo da questo browser. */
-export async function logout() {
+async function logout() {
   await (await connect()).auth.signOut({ scope: 'local' });
 }

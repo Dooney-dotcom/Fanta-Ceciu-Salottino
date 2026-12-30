@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#cfe6f2">
+  <title>La Mappa</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/mappa.css">
+  <link rel="preload" as="font" type="font/woff2" href="asset/fonts/archivo.woff2" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="lounge mappa">
+  <header class="toolbar">
+    <button id="auth" class="pill" type="button">Accedi</button>
+    <p id="notice" class="pill" role="status" hidden></p>
+  </header>
+
+  <canvas id="stage" aria-label="Mappa di Bologna con i luoghi del gioco"></canvas>
+  <span id="tag" class="tag" aria-hidden="true"></span>
+
+  <section class="dialog" aria-live="polite">
+    <img class="portrait" alt="" hidden>
+    <div class="dialog-name"></div>
+    <p class="dialog-text"></p>
+    <span class="dialog-arrow" aria-hidden="true"></span>
+    <span class="dialog-counter" hidden></span>
+  </section>
+
+  <div class="zoom" role="group" aria-label="Ingrandimento">
+    <button type="button" data-zoom="0.7" aria-label="Avvicina"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#plus"/></svg></button>
+    <button type="button" data-zoom="1.43" aria-label="Allontana"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#minus"/></svg></button>
+  </div>
+
+  <!-- gli stessi luoghi che si cliccano sulla mappa -->
+  <nav class="lounge-nav home-nav map-nav" aria-label="Luoghi">
+    <button type="button" data-spot="salottino" hidden class="main"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#play"/></svg>Salottino</button>
+    <button type="button" data-spot="bar" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#beer"/></svg>Bar</button>
+    <button type="button" data-spot="gazzetta" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#news"/></svg>Gazzetta</button>
+    <button type="button" data-spot="sede" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#shield"/></svg>Sede</button>
+    <button type="button" data-spot="cantiere" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#cone"/></svg>Cantiere</button>
+  </nav>
+
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="panel-box">
+      <header class="panel-head"><h2 id="panel-title"></h2><button type="button" class="panel-close" aria-label="Chiudi"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#close"/></svg></button></header>
+      <div class="panel-body"></div>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/mappa.js"></script>
+</body>
+</html>

@@ -1,11 +1,11 @@
-// Pagina iniziale: login, oppure dritti al salotto se la sessione è già aperta.
+// Pagina iniziale: login, oppure dritti alla mappa se la sessione è già aperta.
 import { signedClient, login } from './auth.js';
 
 const form = document.querySelector('#login');
 const error = document.querySelector('#login-error');
 const submit = form.querySelector('[type=submit]');
-// l'hash è la puntata da aprire: i link condivisi puntano qui e devono arrivare fino al salotto
-const enter = () => location.replace(`salottino.html${location.hash}`);
+// si comincia dalla mappa; l'hash è la puntata da aprire: i link condivisi puntano qui e devono arrivare fino al salotto
+const enter = () => location.replace(location.hash ? `salottino.html${location.hash}` : 'mappa.html');
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();

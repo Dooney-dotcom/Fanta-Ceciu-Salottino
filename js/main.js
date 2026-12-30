@@ -8,7 +8,7 @@ import { createBanter } from './banter.js';
 import { parseEpisode, isPitchside } from './parser.js';
 import { CAST, HOST, ORACLE, PITCHSIDE, SEATS, seatsFor, reporterFor } from './cast.js';
 import { listEpisodes, loadEpisode, listElevens, loadElevens, loadStudio, episodeLabel } from './episodes.js';
-import { signedClient, logout } from './auth.js';
+import { authButton, signedClient } from './auth.js';
 
 const $ = (s) => document.querySelector(s);
 // le scritte sugli schermi si disegnano su canvas: il font deve essere già pronto
@@ -22,7 +22,6 @@ const intro = createIntro($('#intro'), stage);
 const panels = createPanels($('#panel'));
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sectionSelect = $('#section');
-const authButton = $('#auth');
 const notice = $('#notice');
 let db = null; // client Supabase se si guardano le puntate vere, null per la demo
 let files = [];
@@ -48,10 +47,6 @@ const SPOTS = {
   onion: { label: 'Cogli la cipolla', ready: () => true, open: (index) => pullOnion(index) },
   ball: { label: 'Tira in porta', ready: () => true, open: () => shoot() },
   board: { label: 'I risultati', ready: () => studio?.squadre?.length, open: () => panels.results(studio.squadre) },
-  sede: { label: 'Linea diretta con la Sede', leaves: true, ready: () => studio?.sede, open: () => { location.href = 'sede.html'; } },
-  gazzetta: { label: 'La redazione della Gazzetta', leaves: true, ready: () => studio?.gazzetta, open: () => { location.href = 'gazzetta.html'; } },
-  bar: { label: 'Ci vediamo al bar', leaves: true, ready: () => studio?.bar, open: () => { location.href = 'bar.html'; } },
-  cone: { label: 'Visita il Cantiere di Mapello', leaves: true, ready: () => true, open: () => { location.href = 'cantiere.html'; } },
   ...Object.fromEntries([HOST, ...SEATS, PITCHSIDE.reporter].map((id) => [id, {
     label: CAST[id].name, talks: true, ready: () => studio?.frasi?.[id]?.length, open: () => talkTo(id, studio.frasi[id]),
   }])),
@@ -171,7 +166,7 @@ function dressStudio() {
   setTimeout(() => party.remove(), 4500);
 }
 
-// col mouse il cartellino compare passandoci sopra; al tatto gli oggetti che cambiano pagina (leaves) vogliono un secondo tocco
+// col mouse il cartellino compare passandoci sopra
 let shownTag = null;
 let shownIndex; // quale, se ce n'è più d'uno (le cipolle)
 function showTag(e) {
@@ -190,10 +185,8 @@ function showTag(e) {
 $('#stage').addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') showTag(e); });
 $('#stage').addEventListener('pointerleave', () => $('#tag').classList.remove('on'));
 $('#stage').addEventListener('click', (e) => {
-  const before = shownTag;
   showTag(e);
   if (!shownTag) return advance();
-  if (SPOTS[shownTag].leaves && before !== shownTag) return;
   $('#tag').classList.remove('on');
   if (!player && !SPOTS[shownTag].talks) hush();
   SPOTS[shownTag].open(shownIndex);
@@ -271,7 +264,7 @@ async function start() {
   let message = '';
   try {
     db = await signedClient();
-    authButton.textContent = db ? 'Esci' : 'Accedi';
+    authButton($('#auth'), !!db);
     files = await listEpisodes(db);
     if (!files.length) message = 'Nessuna puntata pubblicata: ecco la demo.';
   } catch (err) {
@@ -296,11 +289,5 @@ async function start() {
   if (files.includes(fromHash)) pickEpisode(fromHash);
 }
 
-// l'accesso si fa nella pagina iniziale; chi esce ci torna
-authButton.addEventListener('click', async () => {
-  const signedIn = authButton.textContent === 'Esci';
-  if (signedIn) await logout().catch(console.error);
-  location.href = signedIn ? './' : `./${location.hash}`;
-});
-
+authButton($('#auth'), false);
 start().catch(showError);

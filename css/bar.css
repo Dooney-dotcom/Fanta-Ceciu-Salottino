@@ -3,10 +3,6 @@
 .bar a.pill { margin-left: 0; }
 .bar #panel { max-width: 640px; }
 
-/* si scende dal tombino, o si risale */
-#stage { transition: opacity .8s ease-in; }
-.leaving #stage { opacity: 0; }
-.leaving :is(.lounge-nav, .tag) { visibility: hidden; }
 
 [data-kind="menu"] .panel-body { color: #f4f1e6; background: #26302c; border-radius: 12px; }
 [data-kind="menu"] ul { margin: 0; padding: 6px 12px; list-style: none; }
