@@ -206,22 +206,26 @@ export function createPanels(root) {
     body.scrollTop = 0;
   }
 
-  /** edizioni: [{ giornata, data, titolo }] dalla più recente. load(giornata) → indirizzi delle immagini delle pagine. first = da quale si parte. */
-  function editions(edizioni, load, first = 0) {
+  /** testata = il nome del giornale. edizioni: [{ giornata, data, titolo }] dalla più recente. load(giornata) → indirizzi delle immagini delle pagine. first = da quale si parte. */
+  function editions(testata, edizioni, load, first = 0) {
     const paper = el('div', { className: 'panel-scroll panel-paper', tabIndex: 0 });
-    const title = el('p', { className: 'panel-title' });
-    const say = (textContent) => paper.replaceChildren(el('p', { className: 'panel-empty', textContent }));
+    const title = el('h3', { className: 'panel-title' });
+    const date = el('span', { className: 'panel-date' });
+    const pages = el('div', { className: 'panel-sheets' });
+    paper.append(title, pages);
+    const say = (textContent) => pages.replaceChildren(el('p', { className: 'panel-empty', textContent }));
     let asked;
     async function show(i) {
       asked = i;
       const { giornata, data, titolo } = edizioni[i];
-      title.textContent = `${titolo} (${new Date(data).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })})`;
+      date.textContent = new Date(data).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      title.textContent = titolo;
       say('In stampa…');
       try {
-        const pages = await load(giornata);
+        const images = await load(giornata);
         if (asked !== i) return; // intanto se ne può essere scelta un'altra
-        if (!pages.length) return say('Questa edizione non è ancora in archivio.');
-        paper.replaceChildren(...pages.map((src, n) => el('img', { src, alt: `Pagina ${n + 1} di ${pages.length}`, decoding: 'async' })));
+        if (!images.length) return say('Questa edizione non è ancora in archivio.');
+        pages.replaceChildren(...images.map((src, n) => el('img', { src, alt: `Pagina ${n + 1} di ${images.length}`, decoding: 'async' })));
         paper.scrollTop = 0;
       } catch (err) {
         console.error(err);
@@ -229,7 +233,7 @@ export function createPanels(root) {
       }
     }
     const select = picker(edizioni.map((e, i) => new Option(e.giornata, i, i === first, i === first)), (i) => show(Number(i)));
-    open('La Gazzetta', 'editions', el('div', { className: 'panel-bar' }, select, title), paper);
+    open(testata, 'editions', el('div', { className: 'panel-bar' }, select, date), paper);
     show(first);
   }
 
@@ -239,8 +243,8 @@ export function createPanels(root) {
       const go = read(giornata);
       const button = go && el('button', { type: 'button', textContent: 'Leggi la Gazzetta' });
       button?.addEventListener('click', go);
-      return el('article', { className: 'panel-match' }, el('h3', { textContent: mese }), el('p', { className: 'panel-winner' }, mister, el('small', { textContent: `${squadra} · ${chi}` })),
-        el('p', { textContent: nota }), ...(button ? [button] : []));
+      return el('article', { className: 'panel-match' }, el('p', { className: 'panel-month', textContent: mese }),
+        el('div', {}, el('h3', {}, mister, el('small', { textContent: `${squadra} · ${chi}` })), el('p', { textContent: nota }), ...(button ? [button] : [])));
     }));
     body.scrollTop = 0;
   }

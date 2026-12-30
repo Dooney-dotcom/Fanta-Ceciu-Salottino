@@ -69,7 +69,7 @@ con l'albo dalla stagione più recente e il podio vuoto se il torneo è in corso
 
 ## La Gazzetta (`gazzetta.html`)
 
-La redazione del giornale della lega, in rosa, nero e rosso: si parla con chi ci lavora e, dalle prime pagine appese o dalla rotativa, si sfogliano le edizioni. In vetrina ci sono gli Allenatori del Mese.
+La redazione del giornale della lega, una vecchia tipografia in noce, ottone e verde bottiglia dove il rosa è solo della carta: si parla con chi ci lavora e, dalle prime pagine appese o dalla rotativa, si sfogliano le edizioni. Titoli in Bodoni Moda e testi in Newsreader (`asset/fonts`, caricati solo qui). In vetrina ci sono gli Allenatori del Mese.
 Ci si arriva dal giornale rosa sul tavolino. `js/gazzetta` (ruoli e aspetto), `js/newsroom` (scenografia), `js/room`. I testi stanno in `studio`, alla voce `gazzetta`:
 `{ testata, edizioni: [{ giornata, data, titolo }], premi: [{ mese, mister, squadra, chi, giornata, nota }], redazione: { direttore, vice, tuttofare, illustratore, inviata: { nome, ruolo, frasi: [testo], ritratto } } }`, con edizioni e premi (allenatore del mese) dal più recente;
 `ritratto` è facoltativo ed è l'immagine stessa (`data:image/...`).

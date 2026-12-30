@@ -1,29 +1,76 @@
-/* Solo quello che la Gazzetta ha di diverso dal salottino (style.css): carta rosa, nero e rosso, angoli vivi */
-.gazzetta { --ink: #1d1a18; --soft: #64494f; --paper: #fdeaee; --mist: #f8d6dd; --line: #e6b3be; --accent: #c40e2a; --on-accent: #fff; --tomato: #c40e2a; --ring: #1d1a18; --backdrop: rgba(29, 20, 22, .6); background: #f3c3ce; }
-.gazzetta :is(.pill, .lounge-nav, .lounge-nav button, .tag, .dialog, .dialog-name, #panel, .panel-close, .panel-match button) { border-radius: 3px; }
-.gazzetta a.pill { margin-left: 0; }
-/* la testata: filo nero sotto il titolo, come in prima pagina */
-.gazzetta .panel-head { margin: 0 24px 14px; padding: 16px 0 10px; border-bottom: 3px solid var(--ink); }
-.gazzetta .panel-head h2 { font-weight: 900; font-stretch: 100%; text-transform: uppercase; }
+/* Solo quello che la Gazzetta ha di diverso dal salottino (style.css): carta rosa stampata in nero e rosso, filetti, angoli vivi.
+   Titoli in Bodoni, testi in Newsreader, comandi in Archivo. Bodoni Moda e Newsreader: licenza SIL OFL 1.1. */
+@font-face { font-family: "Bodoni"; font-weight: 800; src: url("../asset/fonts/bodoni.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Newsreader"; font-weight: 400 700; src: url("../asset/fonts/newsreader.woff2") format("woff2"); font-display: swap; }
 
-/* il giornale: le pagine una sotto l'altra */
+.gazzetta {
+  --title: "Bodoni", "Bodoni 72", Didot, serif;
+  --text: "Newsreader", Georgia, serif;
+  --ink: #1d1a18; --soft: #65454b; --paper: #fbe3e6; --mist: #f5d0d7; --line: #d9a5af; --accent: #b3122b; --on-accent: #fff; --tomato: #b3122b; --ring: #1d1a18; --backdrop: rgba(24, 20, 14, .62);
+  --rule: 1px solid var(--ink);
+  /* la grana della carta */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .16 0 0 0 0 .12 0 0 0 .5 -.17'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)' opacity='.42'/%3E%3C/svg%3E");
+  background: #1f3229;
+}
+.gazzetta :is(.pill, .lounge-nav, .lounge-nav button, .tag, .dialog, .dialog-name, #panel, .panel-close, .panel-match button) { border-radius: 2px; }
+.gazzetta :is(a.pill, .lounge-nav, .dialog, #panel) { background-image: var(--grain); }
+.gazzetta a.pill { margin-left: 0; }
+
+/* luce bassa: gli angoli della stanza restano in ombra */
+.gazzetta::after { content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(22, 12, 6, .5)); }
+
+/* i pulsanti: un riquadro del giornale, diviso dai filetti */
+.gazzetta .lounge-nav { gap: 0; padding: 5px; outline: var(--rule); outline-offset: -4px; }
+.gazzetta .lounge-nav button { padding-inline: 18px; }
+.gazzetta .lounge-nav button + button:not(.on-focus) { border-left: var(--rule); }
+.gazzetta .tag { font: 800 18px/1.2 var(--title); }
+
+/* chi parla: il virgolettato in un riquadro, col nome come titoletto in negativo */
+.gazzetta .dialog { outline: var(--rule); outline-offset: -7px; }
+.gazzetta .dialog-name { font: 800 22px/1.25 var(--title); letter-spacing: .005em; }
+.gazzetta .dialog-text { font-family: var(--text); font-size: clamp(20px, 1.75vw, 25px); line-height: 1.4; }
+
+/* la testata: centrata fra i filetti, come in prima pagina */
+.gazzetta .panel-head { position: relative; justify-content: center; margin: 0 24px; padding: 20px 56px 12px; border-bottom: 5px solid var(--ink); }
+.gazzetta .panel-head::after { content: ""; position: absolute; inset: auto 0 -9px; border-top: var(--rule); }
+.gazzetta .panel-head h2 { font: 800 clamp(30px, 5.4vw, 62px)/1.05 var(--title); letter-spacing: -.015em; text-align: center; }
+.gazzetta .panel-close { position: absolute; right: 0; top: 14px; background: none; }
+.gazzetta .panel-close:hover { background: var(--mist); }
+.gazzetta .panel-body { padding-top: 12px; font-family: var(--text); }
+.gazzetta .panel-empty { font-size: 20px; }
+
+/* il giornale: data fra i filetti, titolo e le pagine una sotto l'altra */
 #panel[data-kind="editions"] { width: min(1080px, calc(100% - 20px)); }
 [data-kind="editions"] .panel-box { height: calc(100dvh - 24px); }
-[data-kind="editions"] .panel-title { flex: 1 1 260px; margin: 0; font-size: 20px; font-weight: 700; line-height: 1.25; text-wrap: balance; }
-.panel-paper { display: grid; gap: 12px; align-content: start; }
-.panel-paper img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--mist); }
+[data-kind="editions"] .panel-body { gap: 0; }
+[data-kind="editions"] .panel-bar { justify-content: space-between; border-bottom: var(--rule); }
+#panel[data-kind="editions"] .pill { padding-left: 0; background: none; font-family: var(--font); }
+[data-kind="editions"] .panel-date { font-size: 17px; font-weight: 500; }
+#panel .panel-paper .panel-title { max-width: 24ch; margin: 26px auto 24px; font: 800 clamp(30px, 4.6vw, 54px)/1.06 var(--title); letter-spacing: -.015em; text-align: center; text-wrap: balance; }
+.panel-sheets { display: grid; gap: 20px; }
+.panel-sheets img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--mist); }
 
-/* allenatore del mese */
-#panel[data-kind="awards"] { max-width: 540px; }
+/* allenatore del mese: il mese nella colonna stretta, l'articolo accanto */
+#panel[data-kind="awards"] { max-width: 600px; }
 @media (min-width: 1000px) { #panel[data-kind="awards"] { margin-right: 28px; } } /* a sinistra resta in vista la vetrina: vedi awardsAside in newsroom.js */
+[data-kind="awards"] .panel-head h2 { font-size: clamp(27px, 7vw, 42px); }
 [data-kind="awards"] .panel-body { gap: 0; }
-[data-kind="awards"] .panel-match { flex: none; }
-[data-kind="awards"] .panel-match:first-child { padding-top: 0; }
-[data-kind="awards"] .panel-match h3 { display: block; margin: 0; font-size: 16px; font-weight: 650; color: var(--accent); }
-[data-kind="awards"] .panel-match p { text-align: left; font-size: 16px; line-height: 1.5; color: var(--ink); text-wrap: pretty; }
-[data-kind="awards"] .panel-match .panel-winner { margin-bottom: 8px; font-size: 27px; font-weight: 850; font-stretch: 108%; line-height: 1.15; letter-spacing: -.025em; }
-.panel-winner small { display: block; margin-top: 3px; font-size: 15px; font-weight: 550; font-stretch: 100%; letter-spacing: 0; color: var(--soft); }
-[data-kind="awards"] .panel-match button { min-height: 44px; margin-top: 12px; padding: 8px 16px; border: 0; color: #fff; background: var(--ink); font-size: 15px; font-weight: 700; cursor: pointer; }
+[data-kind="awards"] .panel-match { flex: none; display: grid; grid-template-columns: 112px 1fr; padding: 22px 0; }
+[data-kind="awards"] .panel-match + .panel-match { border-top: var(--rule); }
+[data-kind="awards"] .panel-match > div { padding-left: 20px; border-left: 1px solid var(--line); }
+[data-kind="awards"] .panel-match .panel-month { font: 800 20px/1.15 var(--title); text-align: left; color: var(--accent); }
+[data-kind="awards"] .panel-match h3 { display: block; margin: 0 0 10px; font: 800 30px/1.08 var(--title); letter-spacing: -.01em; }
+[data-kind="awards"] .panel-match h3 small { display: block; margin-top: 6px; font: 600 15px/1.3 var(--font); letter-spacing: 0; color: var(--soft); }
+[data-kind="awards"] .panel-match div p { text-align: left; font-size: 19px; line-height: 1.42; color: var(--ink); text-wrap: pretty; }
+[data-kind="awards"] .panel-match button { min-height: 44px; margin-top: 14px; padding: 8px 16px; border: 0; color: #fff; background: var(--ink); font: 700 15px var(--font); cursor: pointer; transition: background .15s; }
 [data-kind="awards"] .panel-match button:hover { background: var(--accent); }
 
-@media (max-width: 600px) { .gazzetta .panel-head { margin: 0 16px 12px; } }
+@media (max-width: 600px) {
+  .gazzetta .panel-head { margin: 0 16px; padding: 18px 46px 10px; }
+  .gazzetta .panel-close { top: 8px; right: -8px; }
+  [data-kind="awards"] .panel-match { grid-template-columns: 1fr; gap: 6px; }
+  [data-kind="awards"] .panel-match > div { padding-left: 0; border-left: 0; }
+  .gazzetta .pill:has(select) > span { display: inline; }
+  [data-kind="editions"] .panel-date { font-size: 15px; }
+  #panel .panel-paper .panel-title { margin-block: 18px; }
+}

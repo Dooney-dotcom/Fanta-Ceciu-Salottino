@@ -14,14 +14,15 @@ const STAFF = {
   inviata: { x: 6.8, z: 0.4, look: { outfit: 'reporter', mic: true, skin: 0xe9b48c, hair: 0x4a2a22, shirt: 0xc9a27a, pants: 0x26211f, brows: -0.3, mood: 1.1 } },
 };
 
+await document.fonts.load('800 20px "Bodoni"').catch(console.error); // serve prima di disegnare le pagine appese
 openRoom({
-  key: 'gazzetta', closed: 'La redazione è ancora chiusa', background: 0x2a1a1e, sun: 0xfff1ea, light: 0.92, build: buildNewsroom,
+  key: 'gazzetta', closed: 'La redazione è ancora chiusa', background: 0x1f3229, sun: 0xffe2bd, light: 0.86, build: buildNewsroom,
   people: ({ redazione }) => Object.entries(STAFF).filter(([id]) => redazione[id]).map(([id, a]) => {
     const { nome, ruolo, frasi, ritratto } = redazione[id];
-    return { id, color: '#d7102f', lines: frasi, portrait: ritratto, name: `${nome} · ${ruolo}`, ...a, look: { ...BASE, ...a.look } };
+    return { id, color: '#b3122b', lines: frasi, portrait: ritratto, name: `${nome} · ${ruolo}`, ...a, look: { ...BASE, ...a.look } };
   }),
-  objects: ({ edizioni, premi }, { panels, look, db }) => {
-    const read = (shot, i = 0) => look(shot, () => panels.editions(edizioni, (n) => loadEdition(db, n), i));
+  objects: ({ testata, edizioni, premi }, { panels, look, db }) => {
+    const read = (shot, i = 0) => look(shot, () => panels.editions(testata, edizioni, (n) => loadEdition(db, n), i));
     return {
       pages: { label: (i) => `Giornata ${edizioni[i].giornata}`, ready: edizioni.length, open: (i) => read('wall', i) },
       awards: { label: 'Allenatore del Mese', ready: premi?.length, open: () => look(innerWidth >= 1000 ? 'awardsAside' : 'awards', () => panels.awards(premi, (giornata) => {
