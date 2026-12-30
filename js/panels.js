@@ -296,12 +296,30 @@ export function createPanels(root) {
       el('p', { className: 'palace-top', textContent: `I più cari: ${cari.map(({ nome, costo }) => `${nome} (${costo})`).join(', ')}` })));
   }
 
-  /** La vetrina: la rosa come pasticcini. { nota, pupilli, bidoni, forno }, ognuno [{ nome, costo, nota }]. */
-  function pastries({ nota, pupilli, bidoni, forno }) {
+  /** La vetrina: la rosa come pasticcini (o altro da mangiare: title e trays cambiano i titoli). { nota, pupilli, bidoni, forno }, ognuno [{ nome, costo, nota }]. */
+  function pastries({ nota, pupilli, bidoni, forno }, title = 'La vetrina', trays = ['Pupilli', 'Bidoni', 'Ancora in forno']) {
     const tray = (title, className, voci) => el('section', { className: `tray ${className}` }, el('h3', { textContent: title }),
       el('ul', {}, ...voci.map((g) => el('li', {}, el('b', { textContent: g.nome }), el('span', { textContent: num(g.costo) }), ...(g.nota ? [el('small', { textContent: g.nota })] : [])))));
-    open('La vetrina', 'pastries', el('p', { className: 'tab-note', textContent: nota }), tray('Pupilli', 'full', pupilli), tray('Bidoni', 'empty', bidoni), tray('Ancora in forno', 'oven', forno));
+    open(title, 'pastries', el('p', { className: 'tab-note', textContent: nota }), tray(trays[0], 'full', pupilli), tray(trays[1], 'empty', bidoni), tray(trays[2], 'oven', forno));
     body.scrollTop = 0;
+  }
+
+  /** La formazione da confermare in una lingua che non si capisce: ogni tasto prenota altri 25 ingressi al museo. { titolo, avviso, aiuto, conferma, annulla, esiti: [testo] } */
+  function wifi({ titolo, avviso, aiuto, conferma, annulla, esiti }) {
+    let clicks = 0;
+    const tickets = el('b', { textContent: 0 });
+    const says = el('p', { className: 'wifi-says', role: 'status', textContent: aiuto });
+    const press = () => {
+      says.textContent = esiti[clicks % esiti.length];
+      tickets.textContent = num(++clicks * 25);
+    };
+    const buttons = [annulla, conferma].map((textContent) => {
+      const b = el('button', { type: 'button', textContent });
+      b.addEventListener('click', press);
+      return b;
+    });
+    open(titolo, 'wifi', el('div', { className: 'wifi-window' }, el('p', { lang: 'eu', textContent: avviso }), el('div', { lang: 'eu' }, ...buttons)), says,
+      el('p', { className: 'wifi-count' }, tickets, 'ingressi al museo prenotati'));
   }
 
   /** I risultati di una squadra sola. */
@@ -310,5 +328,5 @@ export function createPanels(root) {
   }
 
   addEventListener('resize', () => { if (root.open && root.dataset.kind === 'elevens') fitGraphic(body.querySelector('.board')); });
-  return { episodes, elevens, table, results, squads, rules, honours, editions, awards, menu, tab, trades, oracle, cards, palace, pastries, season, close: () => root.close(), get isOpen() { return root.open; } };
+  return { episodes, elevens, table, results, squads, rules, honours, editions, awards, menu, tab, trades, oracle, cards, palace, pastries, wifi, season, close: () => root.close(), get isOpen() { return root.open; } };
 }

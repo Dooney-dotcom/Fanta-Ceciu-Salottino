@@ -23,4 +23,17 @@
   <symbol id="pastry" viewBox="0 0 24 24"><ellipse cx="12" cy="13" rx="9.500" ry="6.500"/><path d="M6.500 11.500c1.500-1.500 3.300-2.200 5.500-2.200M8 5.500c0-1 1-1.200 1-2.200M12 5c0-1 1-1.200 1-2.200M16 5.500c0-1 1-1.200 1-2.200"/></symbol>
   <symbol id="horn" viewBox="0 0 24 24"><path d="M3 9.500v5h4l11 5v-15l-11 5zM7.500 14.500l1.500 6h3l-1.300-4.700M21 10v4"/></symbol>
   <symbol id="cauldron" viewBox="0 0 24 24"><path d="M3.500 9h17M5 9c-1.500 6 1.500 11 7 11s8.500-5 7-11M7.500 19l-1.500 2.500M16.500 19l1.500 2.500M9 6V5M13 5.500V3M16 6.500v-1"/></symbol>
+  <symbol id="plane" viewBox="0 0 24 24"><path d="M12 2.500c-1 0-1.600 1.200-1.600 2.700v4L2.500 14v2l7.900-2.300v4.300L8 20v1.500l4-1 4 1V20l-2.400-2v-4.300l7.900 2.300v-2l-7.900-4.800v-4c0-1.500-.6-2.700-1.600-2.700z"/></symbol>
+  <symbol id="clap" viewBox="0 0 24 24"><path d="M3 10.500h18v10H3zM3 10.500l-.6-3.700L20 3.500l.6 3.500zM8 9.500 7 6M13.500 8.500l-1-3.500"/></symbol>
+  <symbol id="wifi" viewBox="0 0 24 24"><path d="M2.500 9.500a14 14 0 0 1 19 0M5.700 13a9.300 9.300 0 0 1 12.600 0M9 16.500a4.500 4.500 0 0 1 6 0M12 20v.01"/></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><path d="M3.500 17a8.500 8.500 0 0 1 17 0zM2.500 20.500h19M12 8.500V5.500M10 5.500h4"/></symbol>
+  <symbol id="castle" viewBox="0 0 24 24"><path d="M3.500 21V6h2.800v2.500h2.800V6h5.800v2.500h2.800V6h2.800v15zM9.500 21v-4.500a2.500 2.500 0 0 1 5 0V21M12 6V2.500l4 1.300-4 1.200"/></symbol>
+  <symbol id="barrel" viewBox="0 0 24 24"><path d="M7 3h10c2.700 5.500 2.700 12.500 0 18H7C4.300 15.500 4.300 8.500 7 3zM5.400 8.500h13.200M5.400 15.500h13.200"/></symbol>
+  <symbol id="chest" viewBox="0 0 24 24"><path d="M3 11h18v9H3zM3 11V9a4.500 4.500 0 0 1 4.500-4.500h9A4.500 4.500 0 0 1 21 9v2M10 11v3.500h4V11"/></symbol>
+  <symbol id="scroll" viewBox="0 0 24 24"><path d="M6 4h12.500v13a3 3 0 0 1-3 3H5.500a2.500 2.500 0 0 1-2.500-2.500V16h9.500v1.500a2.500 2.500 0 0 0 3 2.400M6 4v12M9.500 8h5.500M9.500 12h5.500"/></symbol>
+  <symbol id="cheese" viewBox="0 0 24 24"><path d="M2.500 11.500 15 4.500a7 7 0 0 1 6.500 7v7.500h-19zM2.500 11.500h19M8 15.500v.01M13.500 16.500v.01M17.500 14.500v.01"/></symbol>
+  <symbol id="cat" viewBox="0 0 24 24"><path d="M4 20V4l4.500 3.500h7L20 4v16zM8.500 12.500v1.500M15.500 12.500v1.500M10.500 17l1.500-1 1.500 1"/></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><path d="M2.500 6.500h19v11h-19zM18.500 11v2M6 14l3-3 2.500 2 3-3.500"/></symbol>
+  <symbol id="die" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8v.01M16 8v.01M12 12v.01M8 16v.01M16 16v.01"/></symbol>
+  <symbol id="wheel" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.500"/><path d="M12 4.500v17M3.500 13h17M6 7l12 12M18 7 6 19M10.500 1.500h3L12 4.500z"/></symbol>
 </svg>

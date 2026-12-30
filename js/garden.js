@@ -23,7 +23,7 @@ const label = (w, h, text, { bg, fg, size }) => canvasTexture(w, h, (g) => {
 export const plate = (parent, map, w, h, pos, rot) => mesh(parent, new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, toneMapped: false }), { pos, rot, shadow: false });
 export { label };
 
-function onion(parent, [x, z], i) {
+export function onion(parent, [x, z], i) {
   const g = new THREE.Group();
   g.position.set(x, 0.1, z);
   g.rotation.y = i * 1.7;
@@ -40,7 +40,7 @@ function onion(parent, [x, z], i) {
   return g;
 }
 
-function scarecrow(parent, x, z) {
+export function scarecrow(parent, x, z) {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
   g.rotation.y = 0.12;

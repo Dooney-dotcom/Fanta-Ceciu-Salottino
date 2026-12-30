@@ -1,0 +1,11 @@
+/* Il castello usa le schermate del borgo (borgo.css): qui solo colori, bottiglie e il volo fra campagna e corte */
+.castello { --ink: #33231d; --soft: #6f5648; --paper: #fffaf0; --mist: #f6ead6; --line: #e2cfae; --accent: #7a1f3a; --on-accent: #fff; --tomato: #7a1f3a; --ring: #7a1f3a; --backdrop: rgba(48, 26, 22, .55); background: #f3cf9a; }
+.castello .lounge-nav, .castello .toolbar { transition: opacity .3s; }
+.flying .lounge-nav, .flying .toolbar { opacity: 0; pointer-events: none; }
+.castello [data-kind="vault"] .panel-outcome { color: #fff; background: #3d2b33; }
+.castello [data-kind="notes"] .panel-outcome { color: #fff; background: #6a6b2f; }
+
+/* la bottiglia: piena, d'aceto, ancora in botte */
+.castello .tray li::before { justify-self: center; width: 14px; height: 32px; border: 0; background: #7a1f3a; clip-path: polygon(33% 0, 67% 0, 67% 28%, 100% 42%, 100% 100%, 0 100%, 0 42%, 33% 28%); border-radius: 0 0 3px 3px; }
+.castello .tray.empty li::before { background: linear-gradient(transparent 60%, #b98a3a 60%), #dccfb4; }
+.castello .tray.oven li::before { background: #8b9a5b; }

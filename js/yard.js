@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { std, soft, flat, vinyl, mesh, G, canvasTexture, mergeStatic } from './toon.js';
 import { limb } from './sculpt.js';
 import { ballTexture, heading, trophy } from './studio.js';
+import { makePuma } from './puma.js';
 
 // Il cantiere: piazzale, campetto, scuderia, muro della difesa, e la sala trofei (una stanza a parte, lontana dal piazzale).
 export const HALL_X = 80;
@@ -9,6 +10,8 @@ export const YARD = { x0: -17, x1: 17, z0: -7.2, z1: 9 };
 export const HALL = { x0: HALL_X - 8, x1: HALL_X + 8, z0: -3.2, z1: 4.2 };
 export const DOOR = { x: -11, z: -7 };
 export const EXIT = { x: HALL_X, z: 4 };
+
+const PROWL = [[-6.4, 0.6], [-3.5, 2.1], [0, 0.9], [3.2, 2.7], [6.4, 1], [3.2, -0.9], [0, -0.6], [-3.5, -0.9]]; // il giro del puma nella sala: largo da chi entra
 
 const WOOD = 0xb98246;
 const BRICK = 0xb9553a;
@@ -414,6 +417,24 @@ function buildYard(blocks) {
 }
 
 /** Sala trofei: una teca per ogni voce di trophies. Ritorna i punti dove stanno. */
+/** Fa camminare il puma: si ferma e guarda chi gli si mette davanti. Ritorna update(t, dt, pos). */
+function prowl(puma, blocks) {
+  const block = { x: 0, z: 0, w: 0, d: 0 };
+  blocks.push(block);
+  let walked = 0;
+  let speed = 0;
+  return (t, dt, pos) => {
+    const { group: { position: p }, heading: h } = puma;
+    const [dx, dz] = [pos.x - HALL_X - p.x, pos.z - p.z];
+    const blocked = Math.hypot(dx - h.x * 1.2, dz - h.z * 1.2) < 1.3;
+    speed += ((blocked ? 0 : 0.8) - speed) * (1 - Math.exp(-dt * (blocked ? 9 : 3)));
+    walked += speed * dt;
+    const side = Math.atan2(dx * h.z - dz * h.x, dx * h.x + dz * h.z);
+    puma.update(walked, t, Math.hypot(dx, dz) < 3.5 ? THREE.MathUtils.clamp(side, -0.8, 0.8) * (1 - speed / 1.6) : 0);
+    Object.assign(block, { x: HALL_X + p.x, z: p.z, w: 0.5 + Math.abs(h.x) * 1.7, d: 0.5 + Math.abs(h.z) * 1.7 });
+  };
+}
+
 function buildHall(trophies, blocks) {
   const hall = new THREE.Group();
   hall.position.x = HALL_X;
@@ -447,14 +468,16 @@ function buildHall(trophies, blocks) {
     return { x: HALL_X + x, z };
   });
   mergeStatic(hall, { deep: true });
-  return { hall, places };
+  const puma = makePuma(PROWL);
+  hall.add(puma.group);
+  return { hall, places, puma: prowl(puma, blocks) };
 }
 
 /** Tutta la scenografia. blocks = ingombri { x, z, w, d } che fermano chi cammina. */
 export function buildWorld(scene, trophies) {
   const blocks = [];
   const { yard, jib, patches } = buildYard(blocks);
-  const { hall, places } = buildHall(trophies, blocks);
+  const { hall, places, puma } = buildHall(trophies, blocks);
   scene.add(yard, hall);
-  return { yard, hall, jib, patches, places, blocks };
+  return { yard, hall, jib, patches, places, blocks, puma };
 }

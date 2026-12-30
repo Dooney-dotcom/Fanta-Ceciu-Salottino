@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { std, flat, mesh, G, canvasTexture, mergeStatic } from './toon.js';
 import { label, plate } from './garden.js';
 import { ballTexture, heading, redPhone, trophy } from './studio.js';
+import { makePuma } from './puma.js';
 
 // La sede della lega: cemento, marmo nero, acciaio e luce fredda. A sinistra la sorveglianza, al centro il librone, a destra i trofei.
 // Di colorato ci sono solo le coppe, il telefono e il segnalibro.
@@ -9,6 +10,7 @@ const WALL_Z = -6;
 const BOOK = { x: 0, y: 1.42, z: 0.4 };
 const TIERS = { x: 6.95, z: -2.2, rise: 2, depth: 1.5 };
 const MAX_TIERS = 3;
+const PROWL = [[-8, 3.3], [-4, 2.75], [0, 3], [4, 2.75], [8, 3.3], [9, 4.1], [8, 4.8], [4, 4.6], [0, 4.7], [-4, 4.6], [-8, 4.8], [-9, 4.1]]; // il giro del puma, davanti a tutti
 const METALS = [0xf2c14e, 0xc9d2da, 0xb87333];
 
 const MARBLE = std(0x15171b, 0.18, 0.1);
@@ -254,9 +256,13 @@ export function buildHq(scene, { albo, motto }) {
   lamp.target.position.set(0, 1.2, 0.4);
   scene.add(lamp, lamp.target);
 
+  const puma = makePuma(PROWL);
+  scene.add(puma.group);
+
   const top = tiers * TIERS.rise;
   const v = (...p) => new THREE.Vector3(...p);
   return {
+    update: (t) => puma.update(t * 0.8, t),
     spots: [['book', v(BOOK.x, BOOK.y, BOOK.z), 1.35, 0.95], ...Array.from({ length: tiers }, (_, i) => ['trophies', v(TIERS.x, (i + 0.5) * TIERS.rise, TIERS.z - i * TIERS.depth), 3.3, 1])],
     shots: {
       book: { pos: v(0, 4.3, 5.4), look: v(0, 1.35, 0.3), half: 1.6 },

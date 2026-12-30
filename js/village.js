@@ -31,8 +31,8 @@ const GLASS = new THREE.MeshStandardMaterial({ color: 0xdff1f2, roughness: 0.08,
 const BULBS = ['#ff4a3a', '#ffd23f', '#3fc46a', '#4aa8ff', '#ff8adf'];
 
 const v = (...p) => new THREE.Vector3(...p);
-const noise = (i) => ((Math.sin(i * 127.1) * 43758.5453) % 1 + 1) % 1;
-const at = (parent, x, y, z, turn = 0) => {
+export const noise = (i) => ((Math.sin(i * 127.1) * 43758.5453) % 1 + 1) % 1;
+export const at = (parent, x, y, z, turn = 0) => {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   g.rotation.y = turn;
@@ -330,54 +330,57 @@ function rally(parent, { nome, slogan }) {
   }), POSTER.w, POSTER.h, [POSTER.x, POSTER.y, WALL_Z + 0.36]);
 }
 
-/** Il maxischermo: l'ultima partita e la posizione giornata per giornata. */
-function television(parent, name, risultati = []) {
+/** Lo schermo di una squadra: l'ultima partita e la posizione giornata per giornata. colors = sfondo, fascia, accento. */
+export const seasonScreen = (name, risultati = [], [back, band, accent] = ['#10204a', '#b81f2d', '#ffd23f']) => canvasTexture(1050, 720, (c, w, h) => {
+  c.fillStyle = back;
+  c.fillRect(0, 0, w, h);
+  c.fillStyle = band;
+  c.fillRect(0, 0, w, 120);
+  c.fillStyle = accent;
+  c.font = heading(88);
+  c.fillText(name, 36, 92, 600);
+  c.fillStyle = '#fff';
+  c.font = heading(44);
+  c.textAlign = 'right';
+  c.fillText('● IN DIRETTA', w - 36, 78);
+  const story = [...risultati].reverse();
+  if (!story.length) return;
+  const last = story.at(-1);
+  c.textAlign = 'left';
+  c.font = heading(56);
+  c.fillText(`${last.gf}-${last.gs}  ${last.avversario}`, 36, 196, w - 72);
+  const low = Math.max(8, ...story.map((r) => r.posizione));
+  const px = (i) => (story.length > 1 ? 90 + (i * (w - 170)) / (story.length - 1) : w / 2);
+  const py = (p) => 260 + ((p - 1) * (h - 340)) / (low - 1);
+  c.font = heading(34);
+  for (let p = 1; p <= low; p++) {
+    c.fillStyle = 'rgba(255,255,255,.16)';
+    c.fillRect(70, py(p) - 1, w - 110, 2);
+    c.fillStyle = '#c6d2f0';
+    c.fillText(`${p}°`, 16, py(p) + 12);
+  }
+  c.strokeStyle = accent;
+  c.lineWidth = 12;
+  c.lineJoin = 'round';
+  c.beginPath();
+  story.forEach((r, i) => c[i ? 'lineTo' : 'moveTo'](px(i), py(r.posizione)));
+  c.stroke();
+  c.textAlign = 'center';
+  story.forEach((r, i) => {
+    c.fillStyle = r.gf > r.gs ? '#3fc46a' : r.gf < r.gs ? '#ff5a4a' : '#ffffff';
+    c.beginPath(); c.arc(px(i), py(r.posizione), 17, 0, 7); c.fill();
+    c.fillStyle = '#c6d2f0';
+    c.fillText(r.giornata, px(i), h - 24);
+  });
+});
+
+/** Il maxischermo. */
+function television(parent, name, risultati) {
   const g = at(parent, TV.x, 0, TV.z, TV.turn);
   for (const s of [-1, 1]) for (const dz of [0, -0.4]) mesh(g, G.cyl(0.05, 0.05, 6.3, 8), std(0xbfc4c9, 0.3, 0.7), { pos: [s * 1.6, 3.15, dz - 0.2] });
   for (let i = 0; i < 7; i++) for (const s of [-1, 1]) mesh(g, limb([[s * 1.6, i * 0.9, -0.2], [s * 1.6, i * 0.9 + 0.9, -0.6]], [0.025, 0.025], { sides: 6, rings: 2 }), std(0xbfc4c9, 0.3, 0.7));
   mesh(g, G.rbox(TV.w + 0.25, TV.h + 0.25, 0.25, 0.05), IRON, { pos: [0, TV.y, 0] });
-  plate(g, canvasTexture(1050, 720, (c, w, h) => {
-    c.fillStyle = '#10204a';
-    c.fillRect(0, 0, w, h);
-    c.fillStyle = '#b81f2d';
-    c.fillRect(0, 0, w, 120);
-    c.fillStyle = '#ffd23f';
-    c.font = heading(88);
-    c.fillText(name, 36, 92, 600);
-    c.fillStyle = '#fff';
-    c.font = heading(44);
-    c.textAlign = 'right';
-    c.fillText('● IN DIRETTA', w - 36, 78);
-    const story = [...risultati].reverse();
-    if (!story.length) return;
-    const last = story.at(-1);
-    c.textAlign = 'left';
-    c.font = heading(56);
-    c.fillText(`${last.gf}-${last.gs}  ${last.avversario}`, 36, 196, w - 72);
-    const low = Math.max(8, ...story.map((r) => r.posizione));
-    const px = (i) => (story.length > 1 ? 90 + (i * (w - 170)) / (story.length - 1) : w / 2);
-    const py = (p) => 260 + ((p - 1) * (h - 340)) / (low - 1);
-    c.font = heading(34);
-    for (let p = 1; p <= low; p++) {
-      c.fillStyle = 'rgba(255,255,255,.16)';
-      c.fillRect(70, py(p) - 1, w - 110, 2);
-      c.fillStyle = '#c6d2f0';
-      c.fillText(`${p}°`, 16, py(p) + 12);
-    }
-    c.strokeStyle = '#ffd23f';
-    c.lineWidth = 12;
-    c.lineJoin = 'round';
-    c.beginPath();
-    story.forEach((r, i) => c[i ? 'lineTo' : 'moveTo'](px(i), py(r.posizione)));
-    c.stroke();
-    c.textAlign = 'center';
-    story.forEach((r, i) => {
-      c.fillStyle = r.gf > r.gs ? '#3fc46a' : r.gf < r.gs ? '#ff5a4a' : '#ffffff';
-      c.beginPath(); c.arc(px(i), py(r.posizione), 17, 0, 7); c.fill();
-      c.fillStyle = '#c6d2f0';
-      c.fillText(r.giornata, px(i), h - 24);
-    });
-  }), TV.w, TV.h, [0, TV.y, 0.14]);
+  plate(g, seasonScreen(name, risultati), TV.w, TV.h, [0, TV.y, 0.14]);
 }
 
 /** Luminaria da festa patronale: archi di legno bianco traforato, tempestati di lampadine. phase sceglie quali sono accese. */

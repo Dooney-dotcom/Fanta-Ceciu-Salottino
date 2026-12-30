@@ -284,7 +284,96 @@ function paintFace(g, w, { hair, ink, lips, collar }) {
 const paintMask = (g, w) => paintFace(g, w, { hair: '#2a282c', ink: '#4a474d' });
 const paintClown = (g, w) => paintFace(g, w, { hair: '#3f9a45', ink: '#6b3f8f', lips: '#c3202f', collar: '#6a3a94' });
 
+/** Abito lungo di corte: corpetto bordato d'oro, gonna ampia, collana di perle, ventaglio. */
+function gown(c) {
+  const { group, torso, chest, arms, look } = c;
+  const gold = soft(look.gown);
+  jacket(c, { shirt: 0xf3ece4, bottom: 0.5, collar: false, buttons: false, lapel: look.gown });
+  mesh(torso, body([[0.36, 0], [0.374, 0.05], [0.36, 0.1]], 0.8).shape, gold);
+  mesh(group, limb([[0, 0.72, 0], [0, 0.45, 0], [0, 0.2, 0], [0, 0.06, 0]], [0.29, 0.44, 0.55, 0.6], { sides: 40, flat: 0.85 }), soft(look.shirt));
+  mesh(group, G.torus(0.585, 0.03), gold, { pos: [0, 0.07, 0], rot: [Math.PI / 2, 0, 0], scale: [1, 0.87, 1] });
+  for (let i = -4; i <= 4; i++) mesh(torso, G.sphere(0.026, 12, 8), soft(0xfffaf0), { pos: [i * 0.036, 0.77 + Math.abs(i) * 0.022, chest.front(i * 0.036, 0.77 + Math.abs(i) * 0.02) + 0.045], shadow: false });
+  cuffs(arms, look.gown);
+  const fan = new THREE.Group();
+  fan.name = 'held';
+  fan.position.set(0, -0.5, 0.12);
+  fan.rotation.x = 0.35;
+  arms[1].add(fan);
+  for (let i = -4; i <= 4; i++) {
+    const a = i * 0.24;
+    mesh(fan, G.rbox(0.115, 0.38, 0.012, 0.01), i % 2 ? gold : soft(look.shirt), { pos: [Math.sin(a) * 0.24, Math.cos(a) * 0.24, i * 0.004], rot: [0, 0, -a] });
+  }
+}
+
 const OUTFITS = {
+  // Il presidente in ritiro: accappatoio di spugna con la cintura, e un aperitivo in mano
+  robe(c) {
+    const { group, torso, head, arms, look } = c;
+    hair(head, look.hair, { front: 0.8, volume: 0.09, strands: 11 });
+    locks(head, look.hair, [[-0.55, 0.76, 0.4, -0.3, 0.13, 0.17], [-0.15, 0.7, 0.45, -0.32, 0.18, 0.19], [0.25, 0.7, 0.4, -0.32, 0.18, 0.19], [0.6, 0.78, 0.3, -0.28, 0.12, 0.17]]);
+    jacket(c, { shirt: look.skin, bottom: 0.3, collar: false, buttons: false, lapel: look.trim });
+    mesh(torso, body([[0.362, 0.06], [0.378, 0.11], [0.362, 0.17]], 0.8).shape, soft(look.belt));
+    for (const s of SIDES) mesh(torso, limb([[0, 0.11, 0.33], [s * 0.08, -0.05, 0.35], [s * 0.1, -0.24, 0.33]], [0.03, 0.028, 0.03], { sides: 8, rings: 10 }), soft(look.belt), { shadow: false });
+    mesh(group, limb([[0, 0.68, 0], [0, 0.45, 0.01], [0, 0.24, 0.01]], [0.3, 0.34, 0.36], { sides: 28, flat: 0.8 }), soft(look.shirt));
+    cuffs(arms, look.trim);
+    mesh(arms[1], G.cyl(0.085, 0.02, 0.13, 24), soft(0xf08a3c), { pos: [0, -0.4, 0.17] });
+    mesh(arms[1], G.cyl(0.012, 0.012, 0.16, 8), soft(0xf4f7f8), { pos: [0, -0.52, 0.17] });
+  },
+
+  // L'imperatore, come nel ritratto: ricci, occhiali tondi scuri, cappotto nero lungo, sigaretta; in più l'alloro d'oro
+  emperor(c) {
+    const { group, head, arms, look } = c;
+    hair(head, look.hair, { front: 0.78, nape: 2.3, volume: 0.09, strands: 12 });
+    curls(head, look.hair, 2.2);
+    const [gold, steel, dark] = [soft(0xe5b53c), soft(0xc9ced4), vinyl({ color: 0x17181c, roughness: 0.15 })];
+    for (const s of SIDES) { // occhiali ovali piccoli, orecchini
+      mesh(head, G.sphere(1, 24, 16), dark, { pos: [s * 0.235, -0.02, 0.585], scale: [0.18, 0.125, 0.045], rot: [0, s * 0.3, 0] });
+      mesh(head, G.torus(0.18, 0.014), steel, { pos: [s * 0.235, -0.02, 0.6], scale: [1, 0.7, 1], rot: [0, s * 0.3, 0], shadow: false });
+      mesh(head, limb([[s * 0.41, 0, 0.53], [s * 0.6, 0.02, 0.2]], [0.014, 0.014], { sides: 6, rings: 3 }), steel, { shadow: false });
+      mesh(head, limb([[s * 0.65, -0.2, 0.03], [s * 0.66, -0.36, 0.04]], [0.018, 0.03], { sides: 6, rings: 4 }), steel, { shadow: false });
+    }
+    mesh(head, limb([[-0.07, 0, 0.62], [0, 0.02, 0.635], [0.07, 0, 0.62]], [0.014, 0.014, 0.014], { sides: 6 }), steel, { shadow: false });
+    // corona d'alloro: due rami di foglie che partono dalla fronte e girano dietro
+    for (const s of SIDES) for (let i = 0; i < 9; i++) for (const up of [-1, 1]) {
+      const [phi, e] = [s * (0.1 + i * 0.27), 0.86 + i * 0.03];
+      mesh(head, limb([onHead(phi, e, 1.24), onHead(phi + s * 0.13, e + up * 0.09, 1.29), onHead(phi + s * 0.27, e + up * 0.13, 1.25)], [0.012, 0.042, 0.005], { sides: 8, rings: 7, flat: 0.45 }), gold, { shadow: false });
+    }
+    jacket(c, { shirt: look.tee, bottom: -0.05, open: 0.12, collar: false, buttons: false, lapel: shade(look.shirt, 1.5) });
+    const coat = vinyl({ color: look.shirt, side: THREE.DoubleSide });
+    mesh(group, grid(48, 10, (u, v) => { // le falde, aperte davanti
+      const a = Math.PI + (u - 0.5) * 2 * (Math.PI - 0.42 - v * 0.12);
+      const r = 0.31 + v * 0.13 + 0.012 * v * Math.sin(a * 9);
+      return [Math.sin(a) * r, 0.72 - v * 0.52, Math.cos(a) * r * 0.86];
+    }), coat);
+    cuffs(arms, shade(look.shirt, 1.5));
+    mesh(arms[1], limb([[-0.02, -0.55, 0.12], [-0.05, -0.53, 0.32]], [0.018, 0.018], { sides: 8, rings: 2 }), soft(0xf6efe0), { shadow: false });
+    mesh(arms[1], G.sphere(0.022, 10, 8), flat(0xff7a2a), { pos: [-0.052, -0.53, 0.33], shadow: false });
+  },
+
+  // Il regista, come nel ritratto: ricci grigi, baffi, gilet con le tasche sulla camicia, sciarpa a strisce; in più il megafono
+  director(c) {
+    const { torso, chest, head, arms, look } = c;
+    hair(head, look.hair, { front: 0.74, nape: 2.4, volume: 0.1, strands: 12 });
+    curls(head, look.hair, 2.2);
+    moustache(head, look.browColor);
+    const cloth = (y0, y1, l, r, lift, color) => mesh(torso, chest.patch(y0, y1, () => l, () => r, lift), soft(color), { shadow: false, receive: true });
+    mesh(torso, body([[0.375, -0.06], [0.385 + look.belly, 0.12], [0.37 + look.belly, 0.3], [0.385, 0.5], [0.395, 0.67], [0.36, 0.79], [0.24, 0.88], [0.2, 0.9]], 0.79).shape, soft(look.vest));
+    cloth(-0.05, 0.86, -0.12, 0.12, 0.05, look.shirt);
+    for (const y of [0.1, 0.28, 0.46]) mesh(torso, G.sphere(0.018, 10, 8), soft(shade(look.shirt, 0.5)), { pos: [0, y, chest.front(0, y) + 0.055], scale: [1, 1, 0.5], shadow: false });
+    for (const s of SIDES) {
+      cloth(0.02, 0.16, s * 0.23 - 0.07, s * 0.23 + 0.07, 0.056, shade(look.vest, 0.7)); // tasche
+      for (let i = 0; i < 6; i++) cloth(0.24 + i * 0.1, 0.34 + i * 0.1, s * 0.15 - 0.055, s * 0.15 + 0.055, 0.075, look.scarf[i % 2]);
+    }
+    mesh(torso, G.torus(0.19, 0.055), soft(look.scarf[0]), { pos: [0, 0.89, 0.02], rot: [Math.PI / 2 + 0.12, 0, 0] });
+    cuffs(arms, shade(look.shirt, 0.85));
+    const horn = new THREE.Group();
+    horn.name = 'held';
+    horn.position.set(0, -0.52, 0.12);
+    arms[1].add(horn);
+    mesh(horn, G.cyl(0.17, 0.05, 0.36, 28), soft(0xf4f1ea), { pos: [0, 0, 0.16], rot: [Math.PI / 2, 0, 0] });
+    mesh(horn, G.torus(0.165, 0.02), soft(0xc3202f), { pos: [0, 0, 0.34], shadow: false });
+  },
+
   // Massimo: riccioli, pizzetto, completo nero
   suit(c) {
     const { head, arms, look } = c;
@@ -433,6 +522,7 @@ const OUTFITS = {
     hair(head, look.hair, { front: 0.8, nape: 2.55, volume: 0.09, strands: 14 });
     longHair(head, look.hair);
     locks(head, look.hair, [[-0.7, 0.74, -0.18, 0.42, 0.08, 0.17], [-0.38, 0.66, -0.16, 0.4, 0.09, 0.17], [-0.08, 0.62, -0.12, 0.38, 0.09, 0.16], [0.2, 0.62, 0.14, 0.4, 0.09, 0.16], [0.48, 0.68, 0.18, 0.42, 0.09, 0.17], [0.76, 0.76, 0.2, 0.44, 0.08, 0.16]]);
+    if (look.gown) return gown(c);
     jacket(c, { shirt: 0xf3ece4, bottom: 0.34, collar: false });
     mesh(torso, G.sphere(0.04, 14, 10), soft(0x16161a), { pos: [-0.17, 0.62, chest.front(-0.17, 0.62) + 0.06], shadow: false });
     const scope = new THREE.Group();
@@ -468,6 +558,7 @@ const OUTFITS = {
     hair(head, look.hair, { front: long ? 0.66 : 0.82, nape: long ? 2.55 : 2.35, volume: 0.07, strands: 11 });
     if (long) for (const s of SIDES) for (let k = 0; k < 4; k++) mesh(head, limb([onHead(s * (1.85 + k * 0.36), 1.3, 1.02), onHead(s * (1.8 + k * 0.36), 1.95, 1.06), onHead(s * (1.72 + k * 0.38), 2.35, 1.24)], [0.08, 0.11, 0.015], { sides: 10, rings: 12 }), soft(look.hair));
     else locks(head, look.hair, [[-0.62, 0.78, 0.5, -0.3, 0.09, 0.16], [-0.3, 0.72, 0.6, -0.28, 0.14, 0.19], [0.1, 0.7, 0.6, -0.24, 0.16, 0.2], [0.48, 0.74, 0.42, -0.16, 0.12, 0.17]]);
+    if (look.beard) beard(head, look.beard);
     jacket(c, { shirt: look.tee, tie: look.tie, stripes: look.tieStripes, bottom: 0.12, open: 0.05 });
     cuffs(arms, look.tee);
   },
@@ -574,6 +665,73 @@ const OUTFITS = {
     mesh(group, limb([[0, 0.66, 0], [0, 0.42, 0.01], [0, 0.2, 0.01]], [0.29, 0.33, 0.35], { sides: 28, flat: 0.8 }), soft(look.shirt));
     mesh(group, limb([[0, 0.5, -0.26], [0.25, 0.2, -0.5], [0.62, 0.07, -0.3], [0.95, 0.12, -0.05], [1.05, 0.34, 0]], [0.07, 0.06, 0.05, 0.035, 0.012], { sides: 10, rings: 30 }), soft(0xd99a8c));
     mesh(arms[1], limb([[0, -0.38, 0.1], [0.02, -0.7, 0.08], [0, -1.12, 0.09]], [0.045, 0.035, 0.03], { sides: 10 }), soft(0x7a5232));
+  },
+
+  // Il mister della tana: topo di campagna rossiccio, muso lungo, un orecchio morsicato, coppola, tuta col fischietto e la ramazza
+  sweeper(c) {
+    const { group, torso, chest, head, arms, look } = c;
+    const [fur, pale, pink, felt] = [soft(look.skin), soft(0xf3dcb8), soft(0xe59a8e), soft(look.cap)];
+    /** Orecchio tondo, spesso e morbido; bite = con la morsicata sul bordo. */
+    const ear = (r, depth, bite) => {
+      const edge = new THREE.Shape();
+      if (bite) edge.absarc(0, 0, r, 0.75, 0.15 + Math.PI * 2).lineTo(r * 0.66, r * 0.32);
+      else edge.absarc(0, 0, r, 0, Math.PI * 2);
+      return new THREE.ExtrudeGeometry(edge, { depth, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 4, curveSegments: 28 });
+    };
+    for (const s of SIDES) { // orecchie da topo di campagna, larghe ai lati della testa
+      const pinna = new THREE.Group();
+      pinna.position.set(s * 0.74, 0.2, -0.1);
+      pinna.rotation.set(0, s * 0.35, 0);
+      head.add(pinna);
+      mesh(pinna, ear(0.29, 0.05, s > 0), fur);
+      mesh(pinna, ear(0.19, 0.01, false), pink, { pos: [-s * 0.03, -0.02, 0.07], shadow: false });
+      for (const k of [-1, 0, 1]) mesh(head, limb([[s * 0.1, -0.24 + k * 0.03, 0.86], [s * 0.4, -0.2 + k * 0.09, 0.86], [s * 0.62, -0.22 + k * 0.17, 0.74]], [0.009, 0.007, 0.003], { sides: 5, rings: 6 }), soft(0x4a3428), { shadow: false });
+      mesh(head, G.rbox(0.062, 0.1, 0.03, 0.012), soft(0xfff6df), { pos: [s * 0.034, -0.36, 0.8], shadow: false }); // incisivi
+    }
+    mesh(head, limb([[0, -0.14, 0.42], [0, -0.19, 0.68], [0, -0.2, 0.92]], [0.23, 0.17, 0.085], { sides: 22 }), pale);
+    mesh(head, G.sphere(0.07, 18, 12), pink, { pos: [0, -0.17, 1.02], shadow: false });
+    // coppola a spicchi, di traverso
+    mesh(head, G.sphere(0.6, 36, 22), felt, { pos: [0.05, 0.5, -0.02], rot: [0.12, 0, -0.14], scale: [1.02, 0.42, 1.08], receive: false });
+    mesh(head, limb([[-0.34, 0.45, 0.44], [0.03, 0.42, 0.72], [0.4, 0.38, 0.44]], [0.06, 0.13, 0.06], { sides: 14, flat: 0.35 }), felt);
+    mesh(head, G.sphere(0.05, 12, 8), soft(look.trim), { pos: [0.1, 0.75, -0.02], shadow: false });
+    // tuta: cerniera, righe sulle maniche, fischietto
+    mesh(torso, chest.patch(-0.04, 0.84, () => -0.012, () => 0.012, 0.012), soft(look.trim), { shadow: false });
+    mesh(torso, G.torus(0.17, 0.05), soft(look.trim), { pos: [0, 0.89, 0.01], rot: [Math.PI / 2 + 0.12, 0, 0] });
+    arms.forEach((arm, i) => { for (const y of [-0.12, -0.2]) mesh(arm, G.torus(0.116, 0.016), soft(look.trim), { pos: [SIDES[i] * 0.016, y, -0.01], rot: [Math.PI / 2, 0, 0], shadow: false }); });
+    const steel = soft(0xd3d8dc);
+    for (const s of SIDES) mesh(torso, limb([[s * 0.15, 0.88, 0.14], [s * 0.1, 0.66, chest.front(s * 0.1, 0.66) + 0.03], [0, 0.5, chest.front(0, 0.5) + 0.04]], [0.012, 0.012, 0.012], { sides: 6, rings: 10 }), soft(BLACK), { shadow: false });
+    mesh(torso, G.cyl(0.055, 0.055, 0.06, 20), steel, { pos: [0, 0.45, chest.front(0, 0.45) + 0.06], rot: [0, 0, Math.PI / 2] });
+    mesh(torso, G.rbox(0.05, 0.04, 0.12, 0.012), steel, { pos: [0, 0.48, chest.front(0, 0.45) + 0.12] });
+    mesh(group, limb([[0, 0.55, -0.26], [-0.3, 0.2, -0.55], [-0.75, 0.1, -0.4], [-1.05, 0.35, -0.2], [-0.95, 0.72, -0.15]], [0.06, 0.055, 0.045, 0.032, 0.01], { sides: 10, rings: 34 }), pink);
+    // la ramazza: manico e saggina
+    mesh(arms[1], limb([[0, 0.75, 0.12], [0, -0.5, 0.1], [0, -0.92, 0.09]], [0.03, 0.032, 0.034], { sides: 10 }), soft(0x9a6a3e));
+    mesh(arms[1], G.torus(0.075, 0.025), soft(0xc3402f), { pos: [0, -0.9, 0.09], rot: [Math.PI / 2, 0, 0], shadow: false });
+    for (let i = -3; i <= 3; i++) mesh(arms[1], limb([[i * 0.018, -0.88, 0.09], [i * 0.045, -1.02, 0.1], [i * 0.072, -1.17, 0.1 + 0.03 * (i % 2)]], [0.03, 0.045, 0.02], { sides: 8, rings: 6 }), soft(i % 2 ? 0xd8a848 : 0xc79436));
+  },
+
+  // Il castigato: un'anatra da cortile pezzata. Piume panna, una macchia sull'occhio, becco piatto, maglione fatto a mano e cappello da asino
+  mallard(c) {
+    const { group, torso, chest, head, arms, look } = c;
+    const [bill, paper, patch] = [soft(look.bill), soft(0xf7f1df), soft(look.patch)];
+    decal(head, [0.5, 0.02, 1.15, 1.25], 1.005, 256, (g, w, h) => { // la macchia: sotto agli occhi dipinti
+      g.fillStyle = `#${look.patch.toString(16).padStart(6, '0')}`;
+      for (const [x, y, r] of [[0.5, 0.48, 0.34], [0.66, 0.36, 0.26], [0.36, 0.64, 0.24], [0.68, 0.66, 0.2]]) { g.beginPath(); g.arc(w * x, h * y, w * r, 0, 7); g.fill(); }
+    }).renderOrder = -1;
+    mesh(head, limb([[0, -0.17, 0.46], [0, -0.25, 0.72], [0, -0.22, 1.0]], [0.25, 0.25, 0.19], { sides: 24, flat: 0.42 }), bill);
+    mesh(head, limb([[0, -0.36, 0.42], [0, -0.38, 0.64], [0, -0.35, 0.82]], [0.2, 0.2, 0.13], { sides: 22, flat: 0.32 }), soft(shade(look.bill, 0.78)));
+    for (const s of SIDES) mesh(head, G.sphere(0.022, 10, 8), soft(0x5a3a12), { pos: [s * 0.075, -0.115, 0.66], scale: [0.8, 0.5, 1.4], shadow: false });
+    mesh(head, new THREE.ConeGeometry(0.42, 1.05, 32), paper, { pos: [0.07, 0.98, -0.06], rot: [-0.06, 0, -0.12], receive: false }); // il cappello, un foglio arrotolato
+    mesh(head, G.torus(0.415, 0.025), soft(0xc3402f), { pos: [0.01, 0.47, -0.03], rot: [Math.PI / 2 - 0.06, -0.12, 0], shadow: false });
+    for (const [x, y] of [[-0.02, 0.98], [0.06, 0.8], [0.0, 0.64]]) mesh(head, G.rbox(0.2, 0.03, 0.02, 0.008), soft(0xc3402f), { pos: [x + 0.05, y, 0.36 - (y - 0.47) * 0.4], rot: [-0.4, 0, y * 3], shadow: false }); // segnacci di matita rossa
+    mesh(torso, G.torus(0.145, 0.05), soft(look.trim), { pos: [0, 0.94, 0.01], rot: [Math.PI / 2 + 0.1, 0, 0] });
+    for (const y of [0.1, 0.32, 0.54]) mesh(torso, chest.patch(y, y + 0.1, () => -0.33, () => 0.33, 0.012), soft(look.trim), { shadow: false, receive: true }); // righe del maglione
+    mesh(torso, G.rbox(0.17, 0.17, 0.02, 0.01), soft(0x7f9a5a), { pos: [0.13, 0.26, chest.front(0.13, 0.26) + 0.02], rot: [0, 0.25, 0.15], shadow: false }); // toppa
+    arms.forEach((arm) => { // ali: tre penne al posto delle dita, quella in mezzo scura
+      mesh(arm, limb([[0, -0.33, 0.01], [0, -0.37, 0.02]], [0.13, 0.12], { sides: 18, rings: 3 }), soft(look.trim));
+      for (const k of [-1, 0, 1]) mesh(arm, limb([[k * 0.03, -0.4, 0.02], [k * 0.06, -0.56, 0.04], [k * 0.085, -0.72 + Math.abs(k) * 0.05, 0.08]], [0.06, 0.07, 0.02], { sides: 10, rings: 8, flat: 0.55 }), k ? soft(look.skin) : patch);
+    });
+    for (const s of SIDES) for (const a of [-0.45, 0, 0.45]) mesh(group, limb([[s * 0.17, 0.05, 0.05], [s * 0.17 + Math.sin(a) * 0.36, 0.035, 0.05 + Math.cos(a) * 0.36]], [0.09, 0.05], { sides: 10, rings: 6, flat: 0.4 }), soft(look.shoes)); // zampe palmate
+    for (const [x, y] of [[-0.08, 0.85], [0.08, 0.85], [0, 0.95]]) mesh(group, limb([[x, 0.68, -0.24], [x * 1.4, 0.74, -0.45], [x * 1.2, y, -0.55]], [0.11, 0.09, 0.015], { sides: 10, rings: 10 }), x ? soft(look.skin) : patch); // coda arricciata
   },
 
   // Carpentiere (il cantiere): caschetto, gilet ad alta visibilità sulla maglia
@@ -923,6 +1081,20 @@ export function makeCharacter(look) {
   if (tail) mergeStatic(tail);
   mergeStatic(bust);
   mergeStatic(group);
+  if (look.ghost) { // un fantasma: pallido e trasparente. Prima si scrive solo la profondità, o si vedrebbero le parti interne
+    const depth = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true });
+    const parts = [];
+    group.traverse((o) => { if (o.isMesh) parts.push(o); });
+    for (const o of parts) {
+      const skin = !o.material.map && !o.material.transparent;
+      if (skin) o.add(Object.assign(new THREE.Mesh(o.geometry, depth), { renderOrder: 1 }));
+      o.renderOrder = 2;
+      o.castShadow = false;
+      o.material = o.material.clone();
+      Object.assign(o.material, { transparent: true, opacity: skin ? 0.55 : 0.85 });
+      if (skin) o.material.color.lerp(new THREE.Color(0xd8ecff), 0.6);
+    }
+  }
 
   const phase = Math.random() * 10;
   let blinkAt = 1 + Math.random() * 3;

@@ -32,6 +32,9 @@ const PLACES = {
   gazzetta: { x: -11.7, z: -5.61, h: 3.04, text: 'La Gazzetta', color: '#f2a3b6' },
   cantiere: { x: 15, z: -1.19, h: 3.62, text: 'Il Cantiere', color: '#f0803c' },
   borgo: { x: -5.8, z: -3.05, h: 3.1, text: 'Il Borgo', color: '#f2c21a' },
+  baia: { x: 4.7, z: -10.7, h: 2.5, text: 'La Baia', color: '#2f8fa8' }, // è lontana: qui c'è l'aeroporto da cui si parte
+  castello: { x: -9.4, z: 9.7, h: 2.75, text: 'Il Castello', color: '#7a1f3a' }, // accanto a San Luca: da lì parte la Via degli Dei
+  tana: { x: 8.5, z: -5.5, h: 2.7, text: 'La Tana', color: '#f0c04a' }, // una casa col buco nel battiscopa: la città è là dentro
   sede: { x: 12.2, z: 6.97, h: 2.25, text: 'La Sede', color: '#5a7fb8' },
 };
 
@@ -41,7 +44,7 @@ const GATES = wide([[0.2, -4.4], [2.7, -4], [4.6, -2], [5.3, 0.6], [4.6, 2.9], [
 const RAIL = wide([[-24, -7.6], [-9, -5.9], [0, -5.2], [6, -4.4], [24, -0.5]]);
 const EMILIA = wide([[-24, -6.4], [-8.6, -2.2], [-4.9, -1.3], [0, 0.1], [5.3, 0.6], [12, 3], [24, 7]]);
 const PORTICO = wide([[-3.8, 3.4], [-6.1, 3], [-6.9, 3.6], [-6.3, 4.1], [-7.4, 4.3], [-7.9, 4.95]]);
-const HILLS = [[-8.2, 5.6, 1.9, 1.9], [7.2, 4.6, 1.15, 1.5], [-3.6, 8.2, 1.2, 2], [2.2, 8.6, 1.1, 2.2], [-13, 6.5, 1.7, 2.6], [12.5, 7.6, 1.6, 2.6]].map(([x, z, h, r]) => [x * SPREAD, z * SPREAD, h * 1.3, r * SPREAD]); // [x, z, altezza, larghezza]
+const HILLS = [[-8.2, 5.6, 1.9, 1.9], [7.2, 4.6, 1.15, 1.5], [-3.6, 8.2, 1.2, 2], [2.2, 8.6, 1.1, 2.2], [-13, 6.5, 1.7, 2.6], [12.5, 7.6, 1.6, 2.6], [-5.5, 5.7, 0.5, 1.5]].map(([x, z, h, r]) => [x * SPREAD, z * SPREAD, h * 1.3, r * SPREAD]); // [x, z, altezza, larghezza]
 const LUCA = { x: -13.94, z: 9.52 };
 const CRATER = { x: -14.9, z: -5.5 }; // la vecchia redazione, saltata in aria
 const HOSPITAL = { x: 11.22, z: -0.85 };
@@ -90,7 +93,7 @@ function inSuburbs(x, z) {
 
 // i nomi dei monumenti: [testo, x, z, altezza]
 const CAPTIONS = [
-  ['San Petronio', 0.34, -0.7, 2.4], ['Due Torri', 2.5, -0.5, 5.5], ['San Luca', LUCA.x, LUCA.z, 2.7], ['Stadio', -13.77, 0.7, 1.1], ['Stazione', 0.5, -8.3, 0.9], ['Fiera', 12.6, -9.2, 3.5],
+  ['San Petronio', 0.34, -0.7, 2.4], ['Due Torri', 2.5, -0.5, 5.5], ['San Luca', LUCA.x, LUCA.z, 2.7], ['Via degli Dei', PLACES.castello.x + 1.1, PLACES.castello.z + 2.9, 0.4], ['Stadio', -13.77, 0.7, 1.1], ['Stazione', 0.5, -8.3, 0.9], ['Fiera', 12.6, -9.2, 3.5],
   ["Sant'Orsola", HOSPITAL.x, HOSPITAL.z, 1.6], ['Giardini Margherita', PARK.x, PARK.z, 0.5], ['Montagnola', MONTAGNOLA.x, MONTAGNOLA.z, 0.6], ['Santo Stefano', 2.6, 6, 1.25], ['San Domenico', 0.2, 4.7, 1.8], ['San Francesco', -3.3, -2.2, 2], ['Teatro Comunale', 5.1, -1.6, 1.1], ['Vecchia Gazzetta', CRATER.x, CRATER.z, 1.5],
 ];
 // dove c'è già qualcosa: [x, z, raggio]
@@ -208,6 +211,9 @@ const chart = ({ x0, x1, z0, z1 }, px) => canvasTexture(px, Math.round((px * (z1
     line(track, 0.22, '#6f6153', [0.04, 0.08]);
     for (const e of [-0.06, 0.06]) line(track.map(([x, z]) => [x, z + e]), 0.025, '#efeae0');
   }
+
+  const { x: cx, z: cz } = PLACES.castello; // la Via degli Dei: da San Luca al castello, e poi giù verso la Toscana
+  line([[LUCA.x + 0.6, LUCA.z + 0.5], [cx - 2.4, cz - 0.2], [cx, cz], [cx + 1.2, cz + 2.6], [cx + 0.4, cz + 8]], 0.13, '#a8653a', [0.2, 0.16]);
 
   // i luoghi del gioco stanno su uno spiazzo del loro colore
   for (const { x, z, color } of Object.values(PLACES)) {
@@ -723,6 +729,20 @@ function signpost(text, { main, small }) {
   return s;
 }
 
+/** Aereo rossoblù, col muso verso +x. */
+function airliner(parent) {
+  const g = new THREE.Group();
+  const [white, red, blue] = [soft(0xf6f4ee), soft(0xc3202f), soft(0x1f3f8f)];
+  mesh(g, limb([[-0.62, 0.06, 0], [-0.4, 0.02, 0], [0.4, 0, 0], [0.62, -0.03, 0]], [0.04, 0.12, 0.13, 0.05], { sides: 20 }), white);
+  mesh(g, G.rbox(0.26, 0.025, 1.25, 0.01), blue, { pos: [0, -0.04, 0] });
+  mesh(g, G.rbox(0.16, 0.02, 0.5, 0.01), blue, { pos: [-0.52, 0.07, 0] });
+  mesh(g, G.rbox(0.2, 0.3, 0.03, 0.01), red, { pos: [-0.54, 0.22, 0], rot: [0, 0, 0.35] });
+  for (const s of [-1, 1]) mesh(g, G.cyl(0.055, 0.045, 0.2, 16), red, { pos: [0.06, -0.09, s * 0.32], rot: [0, 0, Math.PI / 2] });
+  mergeStatic(g);
+  parent.add(g);
+  return g;
+}
+
 /** I luoghi del gioco. Ritorna quello che si muove: { ball, jib }. */
 function places(still, moving) {
   const at = (id, parent = still) => {
@@ -838,6 +858,51 @@ function places(still, moving) {
   mesh(town, G.torus(0.46, 0.02, Math.PI), white, { pos: [0, 1.0, 0.32] });
   for (const s of [-1, 1]) mesh(town, G.cyl(0.02, 0.025, 1.0, 8), white, { pos: [s * 0.62, 0.5, 0.32] });
   for (let i = 0; i <= 12; i++) mesh(town, G.sphere(0.035, 10, 8), flat([0xff4a3a, 0xffd23f, 0x3fc46a, 0x4aa8ff][i % 4]), { pos: [Math.cos((i / 12) * Math.PI) * 0.62, 1.0 + Math.sin((i / 12) * Math.PI) * 0.62, 0.36], shadow: false });
+
+  // il castello: mura coi merli, portone, mastio con la bandiera, cipressi
+  const fort = at('castello');
+  const [wall, crimson] = [soft(0xd8b988), soft(0x7a1f3a)];
+  mesh(fort, G.rbox(1.9, 0.62, 1.1, 0.03), wall, { pos: [0, 0.28, -0.1] });
+  for (let i = 0; i < 8; i++) mesh(fort, G.rbox(0.13, 0.13, 0.12, 0.01), wall, { pos: [-0.84 + i * 0.24, 0.65, 0.4] });
+  for (const s of [-1, 1]) {
+    mesh(fort, G.cyl(0.22, 0.25, 0.95, 20), wall, { pos: [s * 0.95, 0.44, 0.42] });
+    mesh(fort, new THREE.ConeGeometry(0.29, 0.36, 20), std(TILE, 0.9), { pos: [s * 0.95, 1.08, 0.42] });
+  }
+  mesh(fort, G.rbox(0.42, 0.46, 0.06, 0.03), std(0x4b2c25, 0.7), { pos: [0, 0.23, 0.45] });
+  mesh(fort, G.rbox(0.5, 1.45, 0.5, 0.02), wall, { pos: [0.3, 0.8, -0.25] });
+  mesh(fort, G.rbox(0.66, 0.2, 0.66, 0.02), wall, { pos: [0.3, 1.55, -0.25] });
+  mesh(fort, G.cyl(0.012, 0.012, 0.5, 6), ink, { pos: [0.3, 1.88, -0.25] });
+  mesh(fort, G.rbox(0.34, 0.2, 0.015, 0.004), crimson, { pos: [0.48, 2.02, -0.25] });
+  for (const [x, z, h] of [[-1.35, 0.1, 0.9], [-1.2, 0.75, 0.75], [1.4, 0.2, 0.95], [1.25, 0.8, 0.7], [-0.6, 0.95, 0.62], [0.6, 0.95, 0.62]]) mesh(fort, G.sphere(1, 14, 12), soft(0x3f6b3f), { pos: [x, h * 0.45, z], scale: [0.11, h * 0.52, 0.11] });
+
+  // la tana: l'angolo di una stanza col buco nel battiscopa, e attorno le prime case dei topi
+  const nook = at('tana');
+  mesh(nook, G.rbox(2.3, 0.08, 1.6, 0.03), std(0x8a5b43, 0.8), { pos: [0, 0.04, 0.15] });
+  mesh(nook, G.rbox(2.3, 1.75, 0.22, 0.03), soft(0x6f7fb8), { pos: [0, 0.9, -0.6] });
+  mesh(nook, G.rbox(2.36, 0.62, 0.3, 0.04), white, { pos: [0, 0.38, -0.58] });
+  mesh(nook, G.cyl(0.27, 0.27, 0.05, 28), flat(0xffc35a), { pos: [0, 0.3, -0.43], rot: [Math.PI / 2, 0, 0], shadow: false });
+  mesh(nook, G.rbox(0.54, 0.26, 0.05, 0.01), flat(0xffc35a), { pos: [0, 0.18, -0.43], shadow: false });
+  const wedge = new THREE.Shape([[-0.42, 0], [0.42, 0], [0.42, 0.5]].map((q) => new THREE.Vector2(...q)));
+  mesh(nook, new THREE.ExtrudeGeometry(wedge, { depth: 0.36, bevelEnabled: false }), soft(0xf6c84c), { pos: [0.68, 0.08, 0.05] });
+  for (const [x, y] of [[0.75, 0.2], [0.95, 0.32], [0.98, 0.15]]) mesh(nook, G.sphere(0.05, 12, 8), std(0xd98a2b, 0.8), { pos: [x, y, 0.41], scale: [1, 1, 0.3], shadow: false });
+  mesh(nook, G.rbox(0.42, 0.75, 0.42, 0.02), white, { pos: [-0.75, 0.45, -0.1] }); // un cartone del latte con le finestre
+  mesh(nook, new THREE.ConeGeometry(0.31, 0.25, 4), soft(0x3f7fb0), { pos: [-0.75, 0.94, -0.1], rot: [0, Math.PI / 4, 0] });
+  for (const [x, y] of [[-0.85, 0.4], [-0.65, 0.4], [-0.85, 0.62], [-0.65, 0.62]]) mesh(nook, G.rbox(0.1, 0.12, 0.02, 0.005), flat(0xffc35a), { pos: [x, y, 0.115], shadow: false });
+  mesh(nook, G.rbox(0.3, 0.02, 1, 0.005), soft(0xeebb3d), { pos: [0, 0.09, 0.15] }); // il metro da sarto
+
+  // l'aeroporto per la baia: pista, terminal, torre di controllo, un aereo pronto
+  const port = at('baia');
+  const tar = std(0x565b63, 0.95);
+  mesh(port, G.rbox(2.5, 0.03, 0.42, 0.01), tar, { pos: [0, 0.02, 0.62] });
+  mesh(port, G.rbox(1.2, 0.03, 0.6, 0.01), tar, { pos: [0.4, 0.018, 0.2] });
+  for (let i = 0; i < 8; i++) mesh(port, G.rbox(0.16, 0.01, 0.035, 0.004), white, { pos: [-1.05 + i * 0.3, 0.04, 0.62], shadow: false });
+  mesh(port, G.rbox(1.35, 0.42, 0.42, 0.05), white, { pos: [0.35, 0.22, -0.3] });
+  mesh(port, G.rbox(1.2, 0.2, 0.03, 0.01), std(0x2b5f86, 0.2, 0.2), { pos: [0.35, 0.22, -0.08] });
+  mesh(port, G.rbox(1.45, 0.06, 0.52, 0.02), soft(0x1f3f8f), { pos: [0.35, 0.45, -0.3] });
+  mesh(port, G.cyl(0.09, 0.13, 1.05, 20), white, { pos: [-0.75, 0.52, -0.3] });
+  mesh(port, G.cyl(0.26, 0.18, 0.24, 8), std(0x2b5f86, 0.2, 0.2), { pos: [-0.75, 1.14, -0.3] });
+  mesh(port, G.cyl(0.28, 0.28, 0.05, 8), soft(0xc3202f), { pos: [-0.75, 1.28, -0.3] });
+  airliner(port).position.set(0.3, 0.2, 0.5);
 
   // la sede: cemento e marmo nero in cima al colle, col telefono rosso sul tetto
   const hq = at('sede');
@@ -995,6 +1060,12 @@ export function buildCity(scene, shown, sun, names = {}) {
     return { ...c, x, stroll, i };
   });
 
+  const jet = shown.includes('baia') && airliner(moving); // va e viene dalla baia
+  if (jet) {
+    jet.scale.setScalar(1.5);
+    jet.rotation.order = 'YXZ';
+  }
+
   let last = 0;
   function update(t, camera) {
     if (camera) layPins(camera);
@@ -1003,6 +1074,11 @@ export function buildCity(scene, shown, sun, names = {}) {
     signs.visible = !document.body.classList.contains('leaving'); // avvicinandosi, quelli degli altri luoghi coprirebbero tutto
     for (const move of movers) move(t);
     ball.rotation.y = t * 0.6;
+    if (jet) {
+      const a = t * 0.16 + 2.4;
+      jet.position.set(Math.cos(a) * 13, 5.6 + Math.sin(a * 2) * 0.5, -5 + Math.sin(a) * 7);
+      jet.rotation.set(0.25, Math.atan2(-Math.cos(a) * 7, -Math.sin(a) * 13), 0);
+    }
     jib.rotation.y = 0.5 + Math.sin(t * 0.22) * 1.1;
     puffs.forEach((m, i) => {
       const k = (t * 0.22 + i / 4) % 1;

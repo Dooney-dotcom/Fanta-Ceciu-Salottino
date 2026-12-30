@@ -18,7 +18,7 @@ node test/parser.test.mjs     # test del parser
 
 ## La mappa (`mappa.html`)
 
-Il centro del gioco: Bologna in miniatura, nord in alto, con i luoghi da cliccare (salottino, bar, borgo, Gazzetta, sede, cantiere). Da ognuno si torna con "Mappa".
+Il centro del gioco: Bologna in miniatura, nord in alto, con i luoghi da cliccare (salottino, bar, borgo, Gazzetta, sede, cantiere; tana; per la baia c'è l'aeroporto). Da ognuno si torna con "Mappa".
 Bordo campo si raggiunge solo dal salottino, le fogne solo dal bar. Un luogo senza testi in `studio` è chiuso: niente cartello né pulsante. Ci si sposta trascinando e si ingrandisce con rotella, due dita o i pulsanti + e −; da lontano i nomi dei monumenti spariscono.
 `js/mappa` (luoghi e dove portano), `js/city` (scenografia: luoghi in `PLACES`, nomi dei monumenti in `CAPTIONS`, spazi dove non si costruisce in `TAKEN`, strade, case, chi passeggia), `js/room`.
 
@@ -48,7 +48,7 @@ Il menu "Tema" salta a una sezione, "Salottino" torna al salotto.
 
 ## Grafica
 
-`css/style.css` ha colori e componenti comuni (variabili in `:root`); `gazzetta.css`, `sede.css`, `borgo.css` e `cantiere.css` cambiano solo quello che è diverso. Il carattere è Archivo
+`css/style.css` ha colori e componenti comuni (variabili in `:root`); `gazzetta.css`, `sede.css`, `borgo.css`, `baia.css` (sopra `borgo.css`) e `cantiere.css` cambiano solo quello che è diverso. Il carattere è Archivo
 (`asset/fonts`), variabile in peso e larghezza; "Archivo Scena" è lo stesso file, stretto, per le scritte dentro le scene 3D. Le icone stanno in `asset/icons.svg`.
 
 ## Dati di lavagna, coppe e personaggi
@@ -66,7 +66,7 @@ Con il login dalla tabella `gioco`, altrimenti da `demo/`:
 ## La sede (`sede.html`)
 
 La sede della lega: gli agenti dei servizi segreti, il librone del regolamento e i podi di tutte le stagioni.
-`js/sede` (agenti e cosa si clicca), `js/hq` (scenografia), `js/room` (camera, click e dialoghi, in comune con la Gazzetta). I testi stanno in `studio`, alla voce
+`js/sede` (agenti e cosa si clicca), `js/hq` (scenografia), `js/puma` (il puma nero che cammina qui e nella sala trofei del cantiere), `js/room` (camera, click e dialoghi, in comune con la Gazzetta). I testi stanno in `studio`, alla voce
 `sede`: `{ motto, regolamento: [{ titolo, articoli: [testo] }], albo: [{ stagione, torneo, podio: [{ squadra, chi }], nota }], agenti: { a66, a65, sv, a500: [testo] }, presidente: { nome, frasi: [testo], ritratto } }`,
 con l'albo dalla stagione più recente e il podio vuoto se il torneo è in corso.
 
@@ -97,6 +97,30 @@ La sede di una squadra, in piazza: palazzo col presidente al balcone, pasticceri
 bilancio: { crediti, valore, cari: [{ nome, costo }] }, comunicati: [{ data, titolo, testo }], manifesti: [{ titolo, testo }], incantesimi: [{ titolo, testo, esito }],
 risultati (come in squadre), gente: { presidente, mister, candidato, fantasista, ala, lungo: { nome, ruolo, frasi: [testo], ritratto } } }`.
 `nome` è anche il cartello sulla mappa; `esonero` è una data: il cartello conta i giorni da solo.
+
+## La baia (`baia.html`)
+
+La sede di una squadra rimasta in ritiro al mare: albergo col presidente al balconcino, reception, set del mister, banco del bar, computer col Wi-Fi in un'altra lingua.
+`js/baia` (chi c'è e cosa si clicca), `js/seaside` (scenografia), `js/room`. I testi stanno in `studio`, alla voce
+`baia`: `{ nome, insegna, motto, tv, bar, striscione, ciak: { titolo, regia, scena, ripresa }, manifesto: { nome, slogan }, vetrina, bilancio, comunicati, manifesti, risultati (come nel borgo),
+copione: [{ titolo, testo, esito }], wifi: { titolo, avviso, aiuto, conferma, annulla, esiti: [testo] },
+gente: { presidente, mister, cortigiana, capitano, ammonito, panchina, bagnante: { nome, ruolo, frasi: [testo], ritratto } } }`. `panchina` sono due persone con una voce sola.
+
+## Il castello (`castello.html`)
+
+La sede di una squadra che si è fatta impero, accanto a San Luca, sulla Via degli Dei. Due luoghi nella stessa scena: la campagna all'alba (aia del contadino, cantina, foglietto delle prove, strada coi cipressi)
+e la corte dentro le mura (trono, editti, segrete, arazzo della stagione). Dal portone si va dall'una all'altra in volo: sono i `places` di `js/room`.
+`js/castello` (chi c'è, dove e cosa si clicca), `js/castle` (paesaggio e castello), `js/room`. I testi stanno in `studio`, alla voce
+`castello`: `{ nome, insegna, motto, tv, bar, cartello, vetrina, bilancio, comunicati, risultati (come nel borgo), segrete, foglietto: [{ titolo, testo, esito }],
+gente: { contadino, cuccioli, imperatore, direttore, capitano, fantasma, incedibile: { nome, ruolo, frasi: [testo], ritratto } } }`. `cuccioli` sono due persone con una voce sola.
+
+## La tana (`tana.html`)
+
+La sede di una squadra dentro il muro di una casa: una città di topi fatta con le cose perse dagli umani, in scala, con la cucina e il gatto oltre il buco nel battiscopa. Due luoghi nella stessa scena, come nel castello:
+la città e, giù dal tombino, la cantina dei giochi truccati. Il dado fa saltellare chi è in castigo, che torna sempre al via; la ruota estrae un castigo. La sveglia segna l'ora vera. Personaggi originali: il topo è `sweeper`, l'anatra pezzata `mallard` (`js/characters`).
+`js/tana` (chi c'è, dove e cosa si clicca), `js/burrow` (scenografia, dado e ruota), `js/room`. I testi stanno in `studio`, alla voce
+`tana`: `{ nome, insegna, motto, tv, bar, cartello, cantina, vetrina, bilancio, comunicati, risultati (come nel borgo), gatto, giochi, castighi: [{ titolo, testo, esito }],
+gente: { mister, vice, capitano, vicecapitano, bomber, castigato, guardia, dimenticato: { nome, ruolo, frasi: [testo], ritratto } } }`.
 
 ## Il cantiere (`cantiere.html`)
 

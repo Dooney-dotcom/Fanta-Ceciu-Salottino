@@ -1,0 +1,20 @@
+/* La baia usa le schermate del borgo (borgo.css): qui solo colori, pintxos e Wi-Fi */
+.baia { --ink: #14283a; --soft: #4d6474; --paper: #fbfdfc; --mist: #e6f0f1; --line: #c6d8dc; --accent: #c3202f; --on-accent: #fff; --tomato: #c3202f; --ring: #1f3f8f; --backdrop: rgba(12, 34, 48, .55); background: #a9cbd2; }
+.baia [data-kind="posters"] h3 { color: #1f3f8f; }
+[data-kind="script"] .panel-outcome { color: #fff; background: #1d2a36; }
+
+/* il pintxo: fetta di pane con lo stecchino */
+.baia .tray li::before { width: 32px; height: 18px; border: 0; border-radius: 9px 9px 5px 5px; background: linear-gradient(#c3202f 45%, #dfa85a 45%); }
+.baia .tray.empty li::before { background: linear-gradient(transparent 45%, #dfa85a 45%); }
+.baia .tray.oven li::before { background: linear-gradient(#e9c9a0 45%, #ecd9b5 45%); }
+
+.wifi-window { padding: 22px; border: 1px solid var(--line); border-radius: 14px; text-align: center; background: var(--mist); }
+.wifi-window p { margin: 0 0 18px; font-size: 22px; font-weight: 750; }
+.wifi-window div { display: flex; justify-content: center; gap: 12px; }
+.wifi-window button { min-width: 130px; min-height: 48px; padding: 0 20px; border: 1px solid var(--line); border-radius: 12px; font: inherit; font-weight: 750; color: var(--ink); background: var(--paper); cursor: pointer; }
+.wifi-window button:last-child { border-color: transparent; color: #fff; background: #1f3f8f; }
+.wifi-says { min-height: 3em; margin: 18px 0; font-size: 18px; line-height: 1.45; }
+.wifi-count { margin: 0; color: var(--soft); }
+.wifi-count b { margin-right: 8px; font-size: 30px; font-weight: 850; font-variant-numeric: tabular-nums; color: var(--ink); }
+
+@media (max-width: 600px) { .baia .lounge-nav { box-sizing: border-box; width: calc(100% - 16px); } } /* sei pulsanti */

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1c2148">
+  <title>La Tana</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/borgo.css">
+  <link rel="stylesheet" href="css/tana.css">
+  <link rel="preload" as="font" type="font/woff2" href="asset/fonts/archivo.woff2" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="lounge borgo tana">
+  <header class="toolbar">
+    <a class="pill" href="mappa.html"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#map"/></svg>Mappa</a>
+    <p id="notice" class="pill" role="status" hidden></p>
+  </header>
+
+  <canvas id="stage" aria-label="Una città di topi dentro il muro di una casa, di notte, e sotto la cantina dei giochi"></canvas>
+  <span id="tag" class="tag" aria-hidden="true"></span>
+
+  <section class="dialog" aria-live="polite">
+    <img class="portrait" alt="" hidden>
+    <div class="dialog-name"></div>
+    <p class="dialog-text"></p>
+    <span class="dialog-arrow" aria-hidden="true"></span>
+    <span class="dialog-counter" hidden></span>
+  </section>
+
+  <!-- le stesse cose che si cliccano in scena; room.js aggiunge i personaggi, per la tastiera -->
+  <nav class="lounge-nav" aria-label="Tana">
+    <button type="button" data-spot="tombino" hidden class="main"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#hatch"/></svg>Cantina</button>
+    <button type="button" data-spot="dispensa" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#cheese"/></svg>Formaggi</button>
+    <button type="button" data-spot="bacheca" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#news"/></svg>Bacheca</button>
+    <button type="button" data-spot="telefono" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#phone"/></svg>Stagione</button>
+    <button type="button" data-spot="gatto" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#cat"/></svg>Gatto</button>
+    <button type="button" data-spot="uscita" hidden class="main"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#map"/></svg>Risali</button>
+    <button type="button" data-spot="dado" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#die"/></svg>Dado</button>
+    <button type="button" data-spot="ruota" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#wheel"/></svg>Ruota</button>
+    <button type="button" data-spot="scatole" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#chest"/></svg>Giochi</button>
+  </nav>
+
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="panel-box">
+      <header class="panel-head"><h2 id="panel-title"></h2><button type="button" class="panel-close" aria-label="Chiudi"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#close"/></svg></button></header>
+      <div class="panel-body"></div>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/tana.js"></script>
+</body>
+</html>
