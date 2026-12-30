@@ -91,11 +91,12 @@ Chi manca in `gente` non compare in scena; `ritratto` è facoltativo.
 
 ## Il borgo (`borgo.html`)
 
-La sede di una squadra, in piazza: palazzo col presidente al balcone, pasticceria, palco del comizio, maxischermo e vicolo degli stregoni.
-`js/borgo` (chi c'è e cosa si clicca), `js/village` (scenografia), `js/room`. I testi stanno in `studio`, alla voce
+La sede di una squadra, la sera della festa patronale. Due luoghi nella stessa scena, come nel castello: la piazza (si entra dal portico sotto le luminarie; scalinata, palazzo col presidente al balcone, pasticceria, panchina, Ape del comizio, maxischermo sulla cassarmonica)
+e, giù dal pozzo, il frantoio degli stregoni. "Festa" e "Taranta" fanno partire la pizzica: luci in corsa, tutti ballano, fuochi d'artificio e tamburello; "Macina" estrae un incantesimo.
+`js/borgo` (chi c'è, dove e cosa si clicca), `js/village` (piazza), `js/luminarie` (lampadine, fuochi, pizzica), `js/cave` (frantoio), `js/room`. I testi stanno in `studio`, alla voce
 `borgo`: `{ nome, insegna, motto, tv, bar, zerbino, esonero, candidato: { nome, slogan }, vetrina: { nota, pupilli, bidoni, forno: [{ nome, costo, nota }] },
 bilancio: { crediti, valore, cari: [{ nome, costo }] }, comunicati: [{ data, titolo, testo }], manifesti: [{ titolo, testo }], incantesimi: [{ titolo, testo, esito }],
-risultati (come in squadre), gente: { presidente, mister, candidato, fantasista, ala, lungo: { nome, ruolo, frasi: [testo], ritratto } } }`.
+risultati (come in squadre), gente: { presidente, mister, candidato, fantasista, ala, lungo, strega, paziente: { nome, ruolo, frasi: [testo], ritratto } } }`.
 `nome` è anche il cartello sulla mappa; `esonero` è una data: il cartello conta i giorni da solo.
 
 ## La baia (`baia.html`)
@@ -124,13 +125,25 @@ gente: { mister, vice, capitano, vicecapitano, bomber, castigato, guardia, dimen
 
 ## Il cantiere (`cantiere.html`)
 
-Un piccolo RPG con gli stessi personaggi: si gira per il cantiere, si parla con la squadra, si fa una missione e si apre la sala trofei.
-Comandi: frecce o WASD, oppure tocco dove andare; Spazio / Invio / E per parlare. La partita ricomincia a ogni visita.
+Una torre in costruzione su un'isola sospesa, aperta davanti come una casa di bambola: sei piani uniti da un montacarichi, e più si sale più è tardi.
+All'ingresso si sceglie: **turno di lavoro** (una storia con missioni, salvata nel browser e da riprendere) o **visita libera** (tutto aperto, nessun compito).
+`#gioca` e `#visita` nell'indirizzo saltano la scelta. In tutti e due i modi si contano le curiosità trovate.
+Comandi: frecce o WASD, oppure tocco dove andare; Spazio / Invio / E per parlare; "Piani" chiama il montacarichi da dovunque.
 
-`js/cantiere` (movimento, camera, dialoghi), `js/yard` (scenografia), `js/quest` (condizioni e obiettivi). Personaggi (con `ritratto` facoltativo), battute e missioni
-stanno in un JSON: con il login quello vero, dalla tabella `gioco` di Supabase, altrimenti la demo inventata `demo/cantiere.json`.
-In locale vince `data/cantiere.json`, se c'è (non versionato).
-`node test/cantiere.test.mjs [file.json]` controlla che la storia si possa finire.
+- `js/cantiere`: movimento, camera, montacarichi, dialoghi, modalità. `js/quest`: condizioni e obiettivi.
+- `js/tower`: `AREAS` (quota, confini e camera di ogni piano), isola, scheletro, gru, calendario, cielo che cambia con l'altezza.
+- `js/yard` (piazzale) e `js/floors` (fondamenta, sogni, progetto, consiglio): le scenografie. `js/curios`: le curiosità, una funzione per `kind`.
+- `js/games`: la gru e i rigori.
+
+Tutti i testi stanno in un JSON: con il login quello vero, dalla tabella `gioco` di Supabase, altrimenti la demo inventata `demo/cantiere.json`,
+che fa da esempio del formato. In locale vince `data/cantiere.json`, se c'è (non versionato).
+
+- `npcs`, `items` e `secrets` hanno `floor` (senza, `piazzale`) e `x`, `z` rispetto al piano. `floors[].if` = segni che servono per entrarci.
+- Segni: parlare (`set`), raccogliere o usare qualcosa (il suo `id`), arrivare a un piano (`piano:<id>`), `visita`. Gli obiettivi (`at`) puntano a uno di questi `id`.
+- `chatter`: le nuvolette che escono da sole quando nessuno parla col giocatore (con `js/banter`): `{ if?, lines: [[id, testo], ...] }`, tutti dello stesso piano.
+- `game` in una risposta o in una curiosità fa partire un gioco: `gru` o `rigori`. `front`, nel codice, è per le cose grandi da guardare di fronte.
+
+`node test/cantiere.test.mjs [file.json]` gioca la storia fino in fondo e controlla che non si blocchi.
 
 ## Formato di una puntata
 

@@ -3,9 +3,9 @@ const PAUSE_MS = 22000; // e fra uno e l'altro
 
 /**
  * I battibecchi a riposo: ogni tanto due personaggi si parlano in un fumetto, senza spostare la camera.
- * idle() dice se il salotto è tranquillo: appena smette di esserlo il fumetto sparisce.
+ * idle() dice se il salotto è tranquillo: appena smette di esserlo il fumetto sparisce. can(battibecco) dice se adesso si può fare.
  */
-export function createBanter(bubble, stage, idle, { first = FIRST_MS, pause = PAUSE_MS } = {}) {
+export function createBanter(bubble, stage, idle, { first = FIRST_MS, pause = PAUSE_MS, can = () => true } = {}) {
   let queue = [];
   let all = [];
   let lines = null; // battibecco in corso
@@ -40,7 +40,9 @@ export function createBanter(bubble, stage, idle, { first = FIRST_MS, pause = PA
       if (lines) at++;
       else {
         if (!queue.length) queue = all.map((l) => [Math.random(), l]).sort((a, b) => a[0] - b[0]).map((p) => p[1]);
-        lines = queue.pop();
+        const next = queue.findLastIndex(can);
+        if (next < 0) { queue = []; until = now + 1500; return; }
+        [lines] = queue.splice(next, 1);
         at = 0;
       }
       say(now);

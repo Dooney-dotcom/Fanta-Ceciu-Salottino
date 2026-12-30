@@ -36,4 +36,5 @@
   <symbol id="phone" viewBox="0 0 24 24"><path d="M2.500 6.500h19v11h-19zM18.500 11v2M6 14l3-3 2.500 2 3-3.500"/></symbol>
   <symbol id="die" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8v.01M16 8v.01M12 12v.01M8 16v.01M16 16v.01"/></symbol>
   <symbol id="wheel" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.500"/><path d="M12 4.500v17M3.500 13h17M6 7l12 12M18 7 6 19M10.500 1.500h3L12 4.500z"/></symbol>
+  <symbol id="floors" viewBox="0 0 24 24"><path d="M4 21h16M4 14.500h16M4 8h16M6 21V8M18 21V8M9.500 4.500 12 2l2.500 2.500"/></symbol>
 </svg>

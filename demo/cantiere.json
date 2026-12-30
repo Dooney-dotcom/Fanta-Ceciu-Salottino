@@ -1,66 +1,1179 @@
 {
-  "title": "Il Cantiere dell'Atletico Ciabatta",
-  "finished": "Assunto! Gira pure per il cantiere",
-  "player": { "look": {} },
-  "intro": [
-    ["", "Cantiere dell'Atletico Ciabatta. È il tuo primo giorno: caschetto bianco, carpentiere in prova."],
-    ["", "Il mister ti aspetta al banco dei disegni."]
+ "title": "Il Cantiere dell'Atletico Ciabatta",
+ "finished": "Assunto! Gira pure per il cantiere",
+ "player": {
+  "look": {}
+ },
+ "intro": [
+  [
+   "",
+   "Cantiere dell'Atletico Ciabatta. È il tuo primo giorno: caschetto bianco, carpentiere in prova."
   ],
-  "objectives": [
-    { "until": "inizio", "text": "Presentati a Massimo", "at": "mister" },
-    { "until": "muro", "text": "Porta 3 sacchi di cemento a Tramezzi", "count": ["sacco1", "sacco2", "sacco3"], "at": "difensore" },
-    { "until": "carota", "text": "Trova una carota", "at": "carota" },
-    { "until": "chiave", "text": "Offri la carota al cavallo", "at": "cavallo" },
-    { "until": "sala", "text": "Entra nella sala trofei", "at": "porta" },
-    { "until": "fine", "text": "Torna da Massimo", "at": "mister" }
-  ],
-  "npcs": [
-    { "id": "mister", "name": "MASSIMO", "cast": "massimo", "x": 0, "z": -3.4, "talk": [
-      { "if": ["fine"], "lines": ["Testa alla prossima."] },
-      { "if": ["sala"], "set": "fine", "lines": ["Hai visto la bacheca. Il gruppo è unito, le coppe meno.", "Sei assunto. Lo stipendio lo pensiamo partita per partita."] },
-      { "if": ["inizio"], "lines": ["Noi pensiamo mattone per mattone."] },
-      { "set": "inizio", "lines": ["Guardi, qui si lavora con umiltà.", "La difesa ha tre buchi. Servono tre sacchi di cemento, portali a Tramezzi."] }
-    ] },
-    { "id": "difensore", "name": "TRAMEZZI", "x": -7.3, "z": 0.6, "look": { "skin": 15846556, "hair": 4863523, "beard": true }, "talk": [
-      { "if": ["muro"], "lines": ["Di qui non passa più nessuno. Nemmeno io: ho lasciato dentro le chiavi."] },
-      { "if": ["sacco1", "sacco2", "sacco3"], "set": "muro", "lines": ["Tre sacchi, tre buchi. Finalmente una difesa a tre.", "Ora il cavallo: sta in scuderia e ha mangiato la chiave della sala trofei. Trovagli una carota."] },
-      { "lines": ["Il muro ha tre buchi. Li chiamiamo moduli."] }
-    ] },
-    { "id": "bomber", "name": "BOMBARDONI", "x": 9.6, "z": 5.4, "look": { "skin": 12945759, "hair": 1973790, "stubble": 0.4 }, "talk": [
-      { "lines": ["In panchina sono stato il migliore in campo."], "choices": [
-        { "text": "Quanti gol hai fatto?", "lines": ["Con la betoniera o senza?"] }
-      ] }
-    ] },
-    { "id": "cavallo", "kind": "cavallo", "name": "IL CAVALLO", "color": "#7a2b1e", "x": 12, "z": -6.4, "talk": [
-      { "if": ["chiave"], "lines": ["Iiih!"] },
-      { "if": ["carota"], "set": "chiave", "lines": ["Gnam. Iiih!", ["", "Il cavallo sputa la chiave della sala trofei. È un po' umida."]] },
-      { "lines": ["Prrr.", ["", "Ha qualcosa di metallico fra i denti."]] }
-    ] },
-    { "id": "rosa", "kind": "cartello", "name": "la rosa", "sign": "LA ROSA", "x": 5, "z": -6.4, "talk": [
-      { "lines": [["", "La rosa dell'Atletico Ciabatta."]], "board": { "title": "La rosa", "caption": "Tutta inventata", "rows": [
-        { "label": "D", "chips": [{ "name": "Tramezzi", "detail": "12 crediti" }] },
-        { "label": "A", "chips": [{ "name": "Bombardoni", "detail": "90 crediti" }] }
-      ] } }
-    ] }
-  ],
-  "items": [
-    { "id": "sacco1", "kind": "sacco", "x": 8.6, "z": -4.4, "if": ["inizio"], "label": "Prendi il sacco", "lines": [["", "Un sacco di cemento a presa rapida."]] },
-    { "id": "sacco2", "kind": "sacco", "x": -14.5, "z": 6.5, "if": ["inizio"], "label": "Prendi il sacco", "lines": [["", "Un sacco di cemento. Pesa quanto un attacco titolare."]] },
-    { "id": "sacco3", "kind": "sacco", "x": 14.8, "z": 7.8, "if": ["inizio"], "label": "Prendi il sacco", "lines": [["", "Un sacco di cemento usato come palo della porta."]] },
-    { "id": "carota", "kind": "carota", "x": -14.2, "z": -5, "if": ["muro"], "label": "Prendi la carota", "lines": [["", "Una carota croccante."]] }
-  ],
-  "secrets": [
-    { "id": "bagno", "kind": "bagno", "x": -16.6, "z": -4.1, "near": 2.2, "label": "Bussa", "lines": [["VOCE DAL BAGNO", "Occupato! Dal girone d'andata."]] }
-  ],
-  "secretsDone": [["", "Li hai trovati tutti. Era uno."]],
-  "door": {
-    "if": ["chiave"],
-    "locked": [["", "Chiusa a chiave. Sulla maniglia ci sono segni di denti. Denti da cavallo."]],
-    "welcome": [["", "La sala trofei. L'eco è notevole."]]
-  },
-  "trophies": [
-    { "plaque": "TORNEO DEL BAR", "kind": "coppa", "color": "bronzo", "lines": [["", "Terzo posto al torneo del bar. Le squadre erano tre."]] },
-    { "plaque": "FAIR PLAY", "kind": "pallone", "color": "oro", "lines": [["", "Premio fair play: nessun avversario colpito. Nemmeno il pallone."]] },
-    { "plaque": "SCUDETTO", "kind": "vuota", "lines": [["", "Teca vuota. Il ragno, però, è di proprietà."]] }
+  [
+   "",
+   "Il mister ti aspetta al banco dei disegni."
   ]
+ ],
+ "objectives": [
+  {
+   "until": "inizio",
+   "text": "Presentati a Massimo",
+   "at": "mister"
+  },
+  {
+   "until": "muro",
+   "text": "Porta 3 sacchi di cemento a Tramezzi",
+   "count": [
+    "sacco1",
+    "sacco2",
+    "sacco3"
+   ],
+   "at": "difensore"
+  },
+  {
+   "until": "carota",
+   "text": "Trova una carota",
+   "at": "carota"
+  },
+  {
+   "until": "chiave",
+   "text": "Offri la carota al cavallo",
+   "at": "cavallo"
+  },
+  {
+   "until": "piano:consiglio",
+   "text": "Sali al consiglio",
+   "at": "piano:consiglio"
+  },
+  {
+   "until": "urna",
+   "text": "Fai votare la demolizione",
+   "at": "urna"
+  },
+  {
+   "until": "gru",
+   "text": "Butta giù il calendario",
+   "at": "gru"
+  },
+  {
+   "until": "fine",
+   "text": "Torna da Massimo",
+   "at": "mister"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "mister",
+   "name": "MASSIMO",
+   "cast": "massimo",
+   "x": 0,
+   "z": -3.4,
+   "talk": [
+    {
+     "if": [
+      "visita"
+     ],
+     "lines": [
+      "Un visitatore. Guardi pure, ma con umiltà."
+     ]
+    },
+    {
+     "if": [
+      "fine"
+     ],
+     "lines": [
+      "Testa alla prossima."
+     ]
+    },
+    {
+     "if": [
+      "gru"
+     ],
+     "set": "fine",
+     "lines": [
+      "Il calendario è caduto. Il gruppo è unito, le lastre meno.",
+      "Sei assunto. Lo stipendio lo pensiamo partita per partita."
+     ]
+    },
+    {
+     "if": [
+      "inizio"
+     ],
+     "lines": [
+      "Noi pensiamo mattone per mattone."
+     ]
+    },
+    {
+     "set": "inizio",
+     "lines": [
+      "Guardi, qui si lavora con umiltà.",
+      "La difesa ha tre buchi. Servono tre sacchi di cemento: uno è qui, gli altri sono in giro per i piani. Portali a Tramezzi."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "difensore",
+   "name": "TRAMEZZI",
+   "x": -7.3,
+   "z": 0.6,
+   "look": {
+    "skin": 15846556,
+    "hair": 4863523,
+    "beard": true
+   },
+   "talk": [
+    {
+     "if": [
+      "muro"
+     ],
+     "lines": [
+      "Di qui non passa più nessuno. Nemmeno io: ho lasciato dentro le chiavi."
+     ]
+    },
+    {
+     "if": [
+      "sacco1",
+      "sacco2",
+      "sacco3"
+     ],
+     "set": "muro",
+     "lines": [
+      "Tre sacchi, tre buchi. Finalmente una difesa a tre.",
+      "Ora il cavallo: sta in scuderia e ha mangiato la chiave della sala trofei. Trovagli una carota."
+     ]
+    },
+    {
+     "lines": [
+      "Il muro ha tre buchi. Li chiamiamo moduli."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bomber",
+   "name": "BOMBARDONI",
+   "x": 9.6,
+   "z": 5.4,
+   "look": {
+    "skin": 12945759,
+    "hair": 1973790,
+    "stubble": 0.4
+   },
+   "talk": [
+    {
+     "lines": [
+      "In panchina sono stato il migliore in campo."
+     ],
+     "choices": [
+      {
+       "text": "Quanti gol hai fatto?",
+       "lines": [
+        "Con la betoniera o senza?"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cavallo",
+   "kind": "cavallo",
+   "name": "IL CAVALLO",
+   "color": "#7a2b1e",
+   "x": 12,
+   "z": -6.4,
+   "talk": [
+    {
+     "if": [
+      "visita"
+     ],
+     "lines": [
+      "Iiih!",
+      [
+       "",
+       "Non esce dalla vasca da martedì."
+      ]
+     ]
+    },
+    {
+     "if": [
+      "chiave"
+     ],
+     "lines": [
+      "Iiih!"
+     ]
+    },
+    {
+     "if": [
+      "carota"
+     ],
+     "set": "chiave",
+     "lines": [
+      "Gnam. Iiih!",
+      [
+       "",
+       "Il cavallo sputa la chiave della sala trofei. È un po' umida."
+      ]
+     ]
+    },
+    {
+     "lines": [
+      "Prrr.",
+      [
+       "",
+       "Ha qualcosa di metallico fra i denti."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rosa",
+   "kind": "cartello",
+   "name": "la rosa",
+   "sign": "LA ROSA",
+   "x": 6.4,
+   "z": -6.2,
+   "talk": [
+    {
+     "lines": [
+      [
+       "",
+       "La rosa dell'Atletico Ciabatta."
+      ]
+     ],
+     "board": {
+      "title": "La rosa",
+      "caption": "Tutta inventata",
+      "rows": [
+       {
+        "label": "D",
+        "chips": [
+         {
+          "name": "Tramezzi",
+          "detail": "12 crediti"
+         }
+        ]
+       },
+       {
+        "label": "A",
+        "chips": [
+         {
+          "name": "Bombardoni",
+          "detail": "90 crediti"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "portiere",
+   "name": "PARACARRI",
+   "x": 11.6,
+   "z": 1.3,
+   "look": {
+    "skin": 15385247,
+    "hair": 7029804,
+    "shirt": 3122268,
+    "vest": 9158728
+   },
+   "talk": [
+    {
+     "lines": [
+      "Cinque rigori. Io scelgo un lato, tu un altro."
+     ],
+     "choices": [
+      {
+       "text": "Tiro!",
+       "lines": [
+        "Prego. Io mi tuffo comunque."
+       ],
+       "game": "rigori"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "minatore",
+   "floor": "fondamenta",
+   "name": "CAVEDANI",
+   "x": -3.4,
+   "z": 2.2,
+   "rot": 0.3,
+   "look": {
+    "skin": 15055244,
+    "hair": 2761248,
+    "stubble": 0.2
+   },
+   "talk": [
+    {
+     "lines": [
+      "Reggo il pilastro da agosto. Se lo lascio, scendiamo in seconda categoria."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sonnambulo",
+   "floor": "sogni",
+   "name": "PISOLI",
+   "x": 4.4,
+   "z": 0.6,
+   "rot": -0.3,
+   "look": {
+    "skin": 15318676,
+    "hair": 2761248,
+    "mood": 0.2
+   },
+   "talk": [
+    {
+     "lines": [
+      "Shh. Sto contando i palloni."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "abbozzo",
+   "floor": "progetto",
+   "name": "ABBOZZATI",
+   "x": 2.6,
+   "z": 0.4,
+   "rot": -0.3,
+   "look": {
+    "skin": 7884351,
+    "hair": 1973790,
+    "mood": -0.4
+   },
+   "talk": [
+    {
+     "lines": [
+      "Sono fuori progetto. L'ho visto: al posto mio c'è una betoniera."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "presidente",
+   "floor": "consiglio",
+   "name": "IL PRESIDENTE",
+   "color": "#a3252f",
+   "x": -6,
+   "z": 0.4,
+   "look": {
+    "outfit": "bomber",
+    "skin": 16042146,
+    "hair": 7030831,
+    "tee": 7614524,
+    "shirt": 2763308,
+    "pants": 5000270,
+    "shoes": 2828585,
+    "mood": 0.9
+   },
+   "talk": [
+    {
+     "if": [
+      "visita"
+     ],
+     "lines": [
+      "La seduta è aperta. Le finestre pure."
+     ]
+    },
+    {
+     "if": [
+      "urna"
+     ],
+     "lines": [
+      "Il popolo ha votato. La gru è sul tetto."
+     ]
+    },
+    {
+     "lines": [
+      "Vuoi demolire il calendario? Si vota. L'urna è lì a sinistra."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gruista",
+   "floor": "tetto",
+   "name": "VERTIGINI",
+   "x": 5.8,
+   "z": 1.4,
+   "rot": -0.4,
+   "look": {
+    "skin": 14133882,
+    "hair": 2761248,
+    "stubble": 0.3
+   },
+   "talk": [
+    {
+     "lines": [
+      "Io la gru la guardo e basta. Soffro."
+     ]
+    }
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "sacco1",
+   "kind": "sacco",
+   "x": 8.2,
+   "z": -3.6,
+   "if": [
+    "inizio"
+   ],
+   "label": "Prendi il sacco",
+   "lines": [
+    [
+     "",
+     "Un sacco di cemento a presa rapida."
+    ]
+   ]
+  },
+  {
+   "id": "sacco2",
+   "kind": "sacco",
+   "x": 11.2,
+   "z": 5.6,
+   "if": [
+    "inizio"
+   ],
+   "label": "Prendi il sacco",
+   "lines": [
+    [
+     "",
+     "Un sacco di cemento. Pesa quanto un attacco titolare."
+    ]
+   ],
+   "floor": "fondamenta"
+  },
+  {
+   "id": "sacco3",
+   "kind": "sacco",
+   "x": 10.4,
+   "z": 1.4,
+   "if": [
+    "inizio"
+   ],
+   "label": "Prendi il sacco",
+   "lines": [
+    [
+     "",
+     "Un sacco di cemento usato come palo della porta."
+    ]
+   ],
+   "floor": "sogni"
+  },
+  {
+   "id": "carota",
+   "kind": "carota",
+   "x": -10.6,
+   "z": 0.6,
+   "if": [
+    "muro"
+   ],
+   "label": "Prendi la carota",
+   "lines": [
+    [
+     "",
+     "Una carota disegnata. Appena la tocchi, si colora."
+    ]
+   ],
+   "floor": "progetto"
+  }
+ ],
+ "secrets": [
+  {
+   "id": "bagno",
+   "kind": "bagno",
+   "x": -16.4,
+   "z": 2.2,
+   "near": 2.2,
+   "label": "Bussa",
+   "lines": [
+    [
+     "VOCE DAL BAGNO",
+     "Occupato! Dal girone d'andata."
+    ]
+   ]
+  },
+  {
+   "id": "quadro",
+   "kind": "quadro",
+   "floor": "fondamenta",
+   "x": -11.7,
+   "z": -8.4,
+   "near": 2.4,
+   "text": "CORRENTE\nSFUSA",
+   "label": "Guarda nel secchio",
+   "lines": [
+    [
+     "",
+     "Un quadro elettrico con più nastro che fili. Sotto c'è un secchio: \"Corrente sfusa, si vende a peso\"."
+    ],
+    [
+     "TU",
+     "Allora esiste."
+    ]
+   ]
+  },
+  {
+   "id": "idolo",
+   "kind": "idolo",
+   "floor": "fondamenta",
+   "x": 0,
+   "z": -4.6,
+   "text": "3-3",
+   "alt": "4-3",
+   "after": "gru",
+   "near": 3.8,
+   "label": "Guarda l'idolo",
+   "lines": [
+    [
+     "",
+     "Un idolo di pietra con un pareggio in fronte. Ti fissa."
+    ]
+   ],
+   "done": [
+    [
+     "",
+     "L'idolo canticchia. In fronte adesso c'è scritto 4-3: non ci credeva più nessuno."
+    ]
+   ],
+   "height": 5.5
+  },
+  {
+   "id": "carrello",
+   "kind": "carrello",
+   "floor": "fondamenta",
+   "x": -9,
+   "z": -2.6,
+   "text": "GOL SUBITI",
+   "near": 2.6,
+   "label": "Conta i palloni",
+   "lines": [
+    [
+     "",
+     "Sono i gol subiti. Ne arriva un altro mentre conti."
+    ]
+   ]
+  },
+  {
+   "id": "grotta",
+   "kind": "grotta",
+   "floor": "fondamenta",
+   "x": 11.4,
+   "z": -3.4,
+   "near": 2.6,
+   "label": "Guarda nella grotta",
+   "lines": [
+    [
+     "CONSULENTE IN GROTTA",
+     "Ricevo solo su appuntamento. E solo al buio."
+    ]
+   ]
+  },
+  {
+   "id": "bacchetta",
+   "kind": "bacchetta",
+   "floor": "fondamenta",
+   "x": 4.6,
+   "z": -5,
+   "text": "ROMPERE IN CASO DI PARI",
+   "label": "Leggi il vetro",
+   "lines": [
+    [
+     "",
+     "Una bacchetta magica, da usare solo in emergenza."
+    ]
+   ]
+  },
+  {
+   "id": "pigiama",
+   "kind": "pigiama",
+   "floor": "sogni",
+   "x": 4.4,
+   "z": -3,
+   "text": "TVB",
+   "label": "Guarda il pigiama",
+   "lines": [
+    [
+     "",
+     "Un pigiama a righe con un ricamo."
+    ]
+   ]
+  },
+  {
+   "id": "flacone",
+   "kind": "flacone",
+   "floor": "sogni",
+   "x": -11,
+   "z": -0.6,
+   "text": "SONNI\nD'ORO",
+   "label": "Leggi l'etichetta",
+   "lines": [
+    [
+     "",
+     "Pastiglie per dormire. Effetti collaterali: editoriali."
+    ]
+   ]
+  },
+  {
+   "id": "passato",
+   "kind": "fantasma",
+   "floor": "sogni",
+   "x": -4.2,
+   "z": 2,
+   "hat": "lume",
+   "label": "Parla con il fantasma",
+   "lines": [
+    [
+     "FANTASMA DEL CAMPIONATO PASSATO",
+     "Terzi. Eravate terzi."
+    ]
+   ]
+  },
+  {
+   "id": "pacco",
+   "kind": "pacco",
+   "floor": "sogni",
+   "x": 9,
+   "z": -2.6,
+   "text": "UOMO NUOVO\naprire a gennaio",
+   "label": "Tocca il pacco",
+   "lines": [
+    [
+     "",
+     "Dal pacco si sente tossire."
+    ]
+   ]
+  },
+  {
+   "id": "timbro",
+   "kind": "timbro",
+   "floor": "progetto",
+   "x": -6.4,
+   "z": -1.2,
+   "text": "FUORI PROGETTO",
+   "label": "Guarda il timbro",
+   "lines": [
+    [
+     "",
+     "STONK. Fuori progetto. STONK."
+    ]
+   ]
+  },
+  {
+   "id": "sagoma",
+   "kind": "sagoma",
+   "floor": "progetto",
+   "x": 10.6,
+   "z": -1,
+   "text": "RISERVATO",
+   "label": "Guarda la sagoma",
+   "lines": [
+    [
+     "",
+     "Il posto di qualcuno che forse arriva a gennaio."
+    ]
+   ]
+  },
+  {
+   "id": "urna",
+   "kind": "urna",
+   "floor": "consiglio",
+   "x": -11.2,
+   "z": -3.3,
+   "text": "SI VOTA",
+   "label": "Vota",
+   "lines": [
+    [
+     "",
+     "Si vota: demolire il calendario?"
+    ]
+   ],
+   "leave": "Ci penso",
+   "once": true,
+   "choices": [
+    {
+     "text": "Sì",
+     "lines": [
+      [
+       "",
+       "Approvato all'unanimità."
+      ]
+     ]
+    },
+    {
+     "text": "No",
+     "lines": [
+      [
+       "",
+       "Approvato all'unanimità."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specchio",
+   "kind": "specchio",
+   "floor": "consiglio",
+   "x": -6,
+   "z": -4.4,
+   "names": [
+    "PRESIDENTE",
+    "PUMA",
+    "MISTER"
+   ],
+   "near": 2.4,
+   "label": "Specchiati",
+   "lines": [
+    [
+     "",
+     "Tre riflessi. Nessuno è il tuo."
+    ]
+   ]
+  },
+  {
+   "id": "ricalcolo",
+   "kind": "calcolatrice",
+   "floor": "consiglio",
+   "x": -0.4,
+   "z": -3.9,
+   "text": "66,0",
+   "label": "Ricalcola",
+   "lines": [
+    [
+     "",
+     "La macchina ricalcola la giornata. Il risultato non cambia, ma adesso è ufficiale."
+    ]
+   ]
+  },
+  {
+   "id": "lista",
+   "kind": "cordone",
+   "floor": "consiglio",
+   "x": -11.4,
+   "z": 1.4,
+   "text": "INTOCCABILI",
+   "rows": [
+    "Tramezzi",
+    "Bombardoni",
+    "Il cavallo"
+   ],
+   "rot": 0.5,
+   "label": "Leggi la lista",
+   "lines": [
+    [
+     "",
+     "La lista degli intoccabili. Qualcuno l'ha toccata."
+    ]
+   ]
+  },
+  {
+   "id": "cannocchiale",
+   "kind": "cannocchiale",
+   "floor": "tetto",
+   "x": -4.8,
+   "z": 2.6,
+   "label": "Guarda nel cannocchiale",
+   "lines": [
+    [
+     "",
+     "In lontananza si vedono le isole degli altri."
+    ]
+   ]
+  },
+  {
+   "id": "sfera",
+   "kind": "sfera",
+   "floor": "tetto",
+   "x": -9.6,
+   "z": -2.8,
+   "near": 2.4,
+   "label": "Consulta la sfera",
+   "lines": [
+    [
+     "LA CARTOMANTE",
+     "Vedo una gru. Ah no, è lì."
+    ]
+   ]
+  },
+  {
+   "id": "gru",
+   "kind": "leva",
+   "floor": "tetto",
+   "x": 5.2,
+   "z": -1.2,
+   "text": "GRU",
+   "label": "Aziona la gru",
+   "lines": [
+    [
+     "",
+     "Il pallone va da solo da una parte all'altra. Sgancialo davanti a una lastra."
+    ]
+   ],
+   "game": "gru",
+   "done": [
+    [
+     "",
+     "Il calendario non c'è più. La gru si gode il panorama."
+    ]
+   ]
+  }
+ ],
+ "secretsDone": [
+  [
+   "",
+   "Hai trovato tutte le curiosità del cantiere!"
+  ]
+ ],
+ "trophies": [
+  {
+   "plaque": "TORNEO DEL BAR",
+   "kind": "coppa",
+   "color": "bronzo",
+   "lines": [
+    [
+     "",
+     "Terzo posto al torneo del bar. Le squadre erano tre."
+    ]
+   ]
+  },
+  {
+   "plaque": "FAIR PLAY",
+   "kind": "pallone",
+   "color": "oro",
+   "lines": [
+    [
+     "",
+     "Premio fair play: nessun avversario colpito. Nemmeno il pallone."
+    ]
+   ]
+  },
+  {
+   "plaque": "SCUDETTO",
+   "kind": "vuota",
+   "lines": [
+    [
+     "",
+     "Teca vuota. Il ragno, però, è di proprietà."
+    ]
+   ]
+  }
+ ],
+ "start": {
+  "text": "Una torre in costruzione, sei piani e un calendario da demolire. Come vuoi entrare?",
+  "gioca": [
+   "Inizia il turno",
+   "Sei il nuovo carpentiere: una storia da finire"
+  ],
+  "visita": [
+   "Visita il cantiere",
+   "Tutti i piani aperti, nessun compito"
+  ],
+  "riprendi": [
+   "Riprendi il turno",
+   "Da dove avevi lasciato"
+  ]
+ },
+ "visit": [
+  [
+   "",
+   "Visita libera: i piani sono tutti aperti. Il montacarichi è a sinistra, dietro il piazzale."
+  ]
+ ],
+ "floors": [
+  {
+   "id": "tetto",
+   "name": "Il tetto",
+   "note": "La gru, il calendario di pietra e la notte",
+   "if": [
+    "urna"
+   ],
+   "closed": "Serve il permesso del consiglio",
+   "locked": [
+    [
+     "",
+     "Per il tetto serve un permesso firmato. Dal consiglio, al terzo piano."
+    ]
+   ]
+  },
+  {
+   "id": "consiglio",
+   "name": "Il consiglio",
+   "note": "Otto poltrone, una sala trofei, un puma",
+   "if": [
+    "chiave"
+   ],
+   "closed": "Chiuso a chiave",
+   "locked": [
+    [
+     "",
+     "Chiuso a chiave. Sulla serratura ci sono segni di denti. Denti da cavallo."
+    ]
+   ]
+  },
+  {
+   "id": "progetto",
+   "name": "Fuori progetto",
+   "note": "Qui è tutto ancora da disegnare",
+   "if": [
+    "inizio"
+   ],
+   "closed": "Prima presentati al mister",
+   "locked": [
+    [
+     "",
+     "Prima presentati a Massimo."
+    ]
+   ]
+  },
+  {
+   "id": "sogni",
+   "name": "I sogni del mister",
+   "note": "Si dorme poco, ma in alto",
+   "if": [
+    "inizio"
+   ],
+   "closed": "Prima presentati al mister",
+   "locked": [
+    [
+     "",
+     "Prima presentati a Massimo."
+    ]
+   ]
+  },
+  {
+   "id": "piazzale",
+   "name": "Il piazzale",
+   "note": "Muro, campetto e scuderia con idromassaggio"
+  },
+  {
+   "id": "fondamenta",
+   "name": "Le fondamenta",
+   "note": "Sotto c'è una maledizione",
+   "if": [
+    "inizio"
+   ],
+   "closed": "Prima presentati al mister",
+   "locked": [
+    [
+     "",
+     "Prima presentati a Massimo."
+    ]
+   ]
+  }
+ ],
+ "crane": {
+  "title": "IL CALENDARIO",
+  "slabs": [
+   [
+    "GIORNATA 4",
+    "Real Divano"
+   ],
+   [
+    "GIORNATA 6",
+    "Dinamo Lasagna"
+   ],
+   [
+    "GIORNATA 10",
+    "Sporting Pisolino"
+   ]
+  ]
+ },
+ "gru": {
+  "button": "Sgancia!",
+  "start": "Sgancia davanti a una lastra: barra spaziatrice o tocco",
+  "hit": [
+   "Giù una! Ne restano due",
+   "Giù due! Ne resta una"
+  ],
+  "win": "Calendario demolito!",
+  "miss": [
+   "A vuoto",
+   "Aria pura",
+   "Vicino, ma no"
+  ],
+  "results": [
+   {
+    "max": 3,
+    "lines": [
+     [
+      "",
+      "Tre lastre in # colpi. Il gruista prende appunti."
+     ]
+    ]
+   },
+   {
+    "lines": [
+     [
+      "",
+      "Calendario demolito in # colpi."
+     ]
+    ]
+   }
+  ]
+ },
+ "rigori": {
+  "keeper": "portiere",
+  "button": "Tira!",
+  "start": "Gol",
+  "goal": "GOL!",
+  "saved": "Parato!",
+  "out": "Fuori",
+  "results": [
+   {
+    "min": 4,
+    "lines": [
+     "# su 5. Mi tuffavo dall'altra parte per educazione."
+    ]
+   },
+   {
+    "lines": [
+     "# su 5. Il dischetto è lì apposta: riprova."
+    ]
+   }
+  ]
+ },
+ "plan": {
+  "labels": [
+   "TAV. 90",
+   "altezza: vedremo",
+   "PUNTA (vedi betoniera)",
+   "scala: quella rotta",
+   "NORD: circa",
+   "90 crediti"
+  ]
+ },
+ "dreams": {
+  "words": [
+   "3-3"
+  ]
+ },
+ "council": {
+  "title": "CONSIGLIO DI LEGA",
+  "hall": "SALA TROFEI"
+ },
+ "chatter": [
+  {
+   "lines": [
+    [
+     "difensore",
+     "È dritto, il muro?"
+    ],
+    [
+     "mister",
+     "Dipende da dove lo guardi."
+    ]
+   ]
+  },
+  {
+   "lines": [
+    [
+     "cavallo",
+     "Iiih!"
+    ],
+    [
+     "mister",
+     "Dopo. Adesso si lavora."
+    ]
+   ]
+  },
+  {
+   "lines": [
+    [
+     "portiere",
+     "Chi ha preso il flessibile?"
+    ],
+    [
+     "difensore",
+     "Quale flessibile?"
+    ]
+   ]
+  },
+  {
+   "lines": [
+    [
+     "bagno",
+     "Occupato!"
+    ]
+   ]
+  },
+  {
+   "if": [
+    "!gru"
+   ],
+   "lines": [
+    [
+     "minatore",
+     "Posso grattarmi il naso?"
+    ],
+    [
+     "idolo",
+     "Tre."
+    ]
+   ]
+  },
+  {
+   "lines": [
+    [
+     "grotta",
+     "Qui non c'è nessun rame."
+    ]
+   ]
+  },
+  {
+   "lines": [
+    [
+     "sonnambulo",
+     "Uno, due, tre..."
+    ],
+    [
+     "passato",
+     "L'hai già contata."
+    ]
+   ]
+  },
+  {
+   "lines": [
+    [
+     "abbozzo",
+     "La scala porta qui. L'ho fatta tre volte."
+    ]
+   ]
+  },
+  {
+   "lines": [
+    [
+     "presidente",
+     "Si vota!"
+    ],
+    [
+     "urna",
+     "Bip."
+    ]
+   ]
+  },
+  {
+   "lines": [
+    [
+     "gruista",
+     "Chi ha acceso la betoniera?"
+    ],
+    [
+     "sfera",
+     "Lo vedo... no."
+    ]
+   ]
+  }
+ ]
 }

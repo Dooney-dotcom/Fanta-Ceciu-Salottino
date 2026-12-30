@@ -1,38 +1,16 @@
 import * as THREE from 'three';
 import { std, soft, flat, vinyl, mesh, G, canvasTexture, mergeStatic } from './toon.js';
 import { limb } from './sculpt.js';
-import { ballTexture, heading, trophy } from './studio.js';
-import { makePuma } from './puma.js';
+import { ballTexture, heading } from './studio.js';
+import { glowMap } from './luminarie.js';
+import { AREAS, blocker, plate, sign, rnd } from './tower.js';
 
-// Il cantiere: piazzale, campetto, scuderia, muro della difesa, e la sala trofei (una stanza a parte, lontana dal piazzale).
-export const HALL_X = 80;
-export const YARD = { x0: -17, x1: 17, z0: -7.2, z1: 9 };
-export const HALL = { x0: HALL_X - 8, x1: HALL_X + 8, z0: -3.2, z1: 4.2 };
-export const DOOR = { x: -11, z: -7 };
-export const EXIT = { x: HALL_X, z: 4 };
-
-const PROWL = [[-6.4, 0.6], [-3.5, 2.1], [0, 0.9], [3.2, 2.7], [6.4, 1], [3.2, -0.9], [0, -0.6], [-3.5, -0.9]]; // il giro del puma nella sala: largo da chi entra
+// Il piazzale del cantiere: muro della difesa, campetto, scuderia con l'idromassaggio, banco del mister; e gli oggetti da raccogliere.
 
 const WOOD = 0xb98246;
 const BRICK = 0xb9553a;
 const CONCRETE = 0xb4b2ab;
 const STEEL = 0x8b929a;
-const YELLOW = 0xffc62e;
-
-const sign = (w, h, text, { bg = '#0f1b3d', fg = '#ffffff', size = h * 0.62 } = {}) => canvasTexture(w, h, (g) => {
-  g.fillStyle = bg;
-  g.fillRect(0, 0, w, h);
-  g.strokeStyle = fg;
-  g.lineWidth = h * 0.05;
-  g.strokeRect(h * 0.07, h * 0.07, w - h * 0.14, h - h * 0.14);
-  g.fillStyle = fg;
-  g.font = heading(size);
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillText(text, w / 2, h * 0.54, w - h * 0.4);
-});
-const plate = (parent, tex, w, h, pos) => mesh(parent, new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }), { pos, shadow: false });
-
 /** Terra battuta con chiazze, sassi e segni di gomme. */
 const dirt = () => canvasTexture(1024, 1024, (g, w, h) => {
   g.fillStyle = '#c4a57e';
@@ -95,49 +73,69 @@ function goal(parent, x, z) {
   mesh(parent, new THREE.PlaneGeometry(4, 2.2), new THREE.MeshBasicMaterial({ map: net, transparent: true, depthWrite: false }), { pos: [x, 1, z - 0.45], rot: [0.42, 0, 0], shadow: false });
 }
 
-/** Palazzina in costruzione: solette, pilastri, ponteggio e telo. */
-function building(parent, x, z) {
-  const concrete = std(CONCRETE, 0.9);
-  const steel = std(0xd8dde2, 0.5, 0.3);
-  const plank = std(WOOD, 0.8);
-  for (let f = 0; f < 3; f++) {
-    mesh(parent, G.rbox(9, 0.3, 4, 0.04), concrete, { pos: [x, f * 2.4 + 0.15, z] });
-    if (f === 2) continue;
-    for (const px of [-4, -1.4, 1.4, 4]) for (const pz of [-1.5, 1.5]) mesh(parent, G.rbox(0.36, 2.4, 0.36, 0.04), concrete, { pos: [x + px, f * 2.4 + 1.35, z + pz] });
-    mesh(parent, new THREE.BoxGeometry(5.2, 1.5 + (1 - f) * 0.9, 0.24), std(BRICK, 0.9), { pos: [x - 1.4, f * 2.4 + 1.05 + (1 - f) * 0.45, z - 0.6] });
+/** Murale sul muro di fondo: il cavallo che esce dal sole. */
+const mural = () => canvasTexture(1300, 560, (g, w, h) => {
+  g.fillStyle = '#c8202f';
+  g.fillRect(0, 0, w, h);
+  g.save();
+  g.translate(w / 2, h * 0.86);
+  for (let i = 0; i < 24; i++) { // raggi
+    g.rotate((Math.PI * 2) / 24);
+    g.fillStyle = i % 2 ? '#d93a3f' : '#a81826';
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.lineTo(1000, -130);
+    g.lineTo(1000, 130);
+    g.fill();
   }
-  for (let i = 0; i < 5; i++) mesh(parent, G.cyl(0.05, 0.05, 6.4, 10), steel, { pos: [x - 4.4 + i * 2.2, 3.2, z + 2.7] });
-  for (const y of [2, 4]) {
-    mesh(parent, G.rbox(9.2, 0.09, 0.8, 0.02), plank, { pos: [x, y, z + 2.5] });
-    for (const up of [0.5, 0.95]) mesh(parent, G.cyl(0.035, 0.035, 9, 8), steel, { pos: [x, y + up, z + 2.7], rot: [0, 0, Math.PI / 2] });
-  }
-  for (let i = 0; i < 9; i++) mesh(parent, G.cyl(0.03, 0.03, 0.9, 6), std(0x8a4a30, 0.9), { pos: [x - 4 + i, 5.4, z + (i % 2 ? 1.5 : -1.5)] });
-}
+  g.restore();
+  g.fillStyle = '#ffc62e';
+  g.beginPath();
+  g.arc(w / 2, h * 0.86, 230, 0, 7);
+  g.fill();
+  g.fillStyle = '#1c1b20';
+  g.translate(w / 2 - 190, h * 0.1);
+  g.scale(3.6, 3.6);
+  g.fill(new Path2D('M8 128 C6 96 14 74 30 58 C40 47 48 40 54 28 L52 10 L62 20 L70 6 L74 22 C84 30 90 42 97 55 C101 62 103 68 97 73 C92 77 87 74 82 70 C76 67 70 68 65 71 C70 86 72 104 66 128 Z')); // testa di cavallo
+  g.fillStyle = '#c8202f';
+  for (let i = 0; i < 6; i++) g.fill(new Path2D(`M${44 - i * 7} ${34 + i * 13} q-20 -4 -26 8 q16 -2 22 6 z`)); // la criniera è fuoco
+  g.fillStyle = '#fff3da';
+  g.beginPath();
+  g.arc(72, 38, 4, 0, 7);
+  g.fill();
+});
 
-/** Gru a torre; ritorna il braccio, che gira piano. */
-function crane(parent, still, x, z) {
-  const yellow = std(YELLOW, 0.5);
-  const truss = (to, len, vertical) => {
-    for (const a of [-0.3, 0.3]) for (const b of [-0.3, 0.3]) mesh(to, G.rbox(vertical ? 0.1 : len, vertical ? len : 0.1, 0.1, 0.02), yellow, { pos: vertical ? [a, len / 2, b] : [len / 2, a, b] });
-    for (let i = 0; i < len / 0.8; i++) for (const b of [-0.3, 0.3])
-      mesh(to, G.rbox(0.07, 0.95, 0.06, 0.02), yellow, { pos: vertical ? [0, i * 0.8 + 0.4, b] : [i * 0.8 + 0.4, 0, b], rot: [0, 0, (i % 2 ? 1 : -1) * 0.7] });
-  };
-  const tower = new THREE.Group();
-  tower.position.set(x, 0, z);
-  still.add(tower);
-  mesh(tower, G.rbox(2, 0.5, 2, 0.05), std(CONCRETE, 0.9), { pos: [0, 0.25, 0] });
-  truss(tower, 9.6, true);
-  const jib = new THREE.Group();
-  jib.position.set(x, 10, z);
-  parent.add(jib);
-  mesh(jib, G.rbox(1, 1.1, 1, 0.1), std(0xffffff, 0.5), { pos: [0, -0.1, 0.7] });
-  truss(jib, 9, false);
-  mesh(jib, G.rbox(2.6, 0.3, 0.5, 0.05), yellow, { pos: [-1.5, 0, 0] });
-  mesh(jib, G.rbox(0.9, 1.1, 0.9, 0.08), std(CONCRETE, 0.9), { pos: [-2.6, -0.3, 0] });
-  mesh(jib, G.cyl(0.02, 0.02, 3, 6), std(0x33343c), { pos: [7, -1.6, 0] });
-  mesh(jib, G.sphere(0.5, 32, 22), new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 }), { pos: [7, -3.5, 0] }); // al gancio c'è un pallone
-  mergeStatic(jib, { deep: true });
-  return jib;
+/** Doghe di legno della tinozza. */
+const staves = () => canvasTexture(512, 64, (g, w, h) => {
+  for (let i = 0; i < 16; i++) {
+    g.fillStyle = ['#a8703c', '#b98246', '#9c6534'][i % 3];
+    g.fillRect(i * 32, 0, 32, h);
+    g.fillStyle = 'rgba(60,30,12,.5)';
+    g.fillRect(i * 32, 0, 3, h);
+  }
+}, { repeat: [2, 1] });
+
+/** Escavatore giallo; ritorna il braccio, che dondola. */
+function digger(parent, still, x, z) {
+  const yellow = std(0xffb52e, 0.45);
+  const black = std(0x2b2b30, 0.8);
+  for (const s of [-1, 1]) {
+    mesh(still, limb([[x - 1.5, 0.42, z + s], [x, 0.42, z + s], [x + 1.5, 0.42, z + s]], [0.42, 0.42, 0.42], { sides: 16 }), black);
+    for (const d of [-1.2, -0.4, 0.4, 1.2]) mesh(still, G.cyl(0.26, 0.26, 0.86, 18), std(STEEL, 0.5, 0.3), { pos: [x + d, 0.42, z + s], rot: [Math.PI / 2, 0, 0] });
+  }
+  mesh(still, G.rbox(3.1, 1.1, 2.1, 0.25), yellow, { pos: [x - 0.2, 1.5, z] });
+  mesh(still, G.rbox(1.35, 1.5, 1.3, 0.16), yellow, { pos: [x + 0.3, 2.7, z + 0.3] });
+  mesh(still, G.rbox(1.05, 0.95, 1.34, 0.08), std(0x9fd4ee, 0.12, 0.2), { pos: [x + 0.34, 2.8, z + 0.31] });
+  mesh(still, G.cyl(0.1, 0.1, 0.8, 12), black, { pos: [x - 1.3, 2.4, z - 0.5] });
+  const arm = new THREE.Group();
+  arm.position.set(x + 1.3, 1.6, z);
+  parent.add(arm);
+  mesh(arm, limb([[0, 0, 0], [1.3, 1.9, 0], [2.7, 2, 0]], [0.24, 0.22, 0.17]), yellow);
+  mesh(arm, limb([[2.7, 2, 0], [3.1, 1, 0], [3.2, 0.2, 0]], [0.17, 0.15, 0.13]), yellow);
+  mesh(arm, limb([[0.6, 0.4, 0.3], [1.6, 1.6, 0.3]], [0.06, 0.06]), std(STEEL, 0.3, 0.6));
+  mesh(arm, new THREE.CylinderGeometry(0.62, 0.62, 1.1, 20, 1, false, 0, Math.PI), std(0x6a7078, 0.6, 0.3), { pos: [3.1, 0, 0], rot: [Math.PI / 2, 0.6, 0] });
+  mergeStatic(arm);
+  return arm;
 }
 
 function mixer(parent, x, z) {
@@ -210,98 +208,11 @@ export function makeItem(kind) {
 }
 
 /** Bagno chimico, con la porta verso +x. */
-function toilet(parent, x, z) {
+export function toilet(parent, x, z) {
   const white = std(0xf3f5f7, 0.6);
   mesh(parent, G.rbox(1.2, 2.3, 1.2, 0.08), std(0x2c8fc4, 0.6), { pos: [x, 1.15, z] });
   mesh(parent, G.rbox(1.3, 0.18, 1.3, 0.06), white, { pos: [x, 2.36, z] });
   mesh(parent, G.rbox(0.06, 1.8, 0.85, 0.03), white, { pos: [x + 0.6, 1.05, z] });
-}
-
-/**
- * Easter egg: { group, block, update(t, close) }. close = 0 lontano … 1 vicinissimo; block = ingombro [w, d] se ferma chi cammina.
- * bagno (si scuote, dentro c'è qualcuno), fantasma (appare da vicino), grotta (due occhi al buio), sfera (di cristallo), neon (insegna gigante, text).
- */
-export function makeSecret({ kind, text }) {
-  const group = new THREE.Group();
-  if (kind === 'bagno') {
-    toilet(group, 0, 0);
-    // catena e lucchetto: da fuori
-    for (const a of [0.35, -0.35]) mesh(group, G.cyl(0.035, 0.035, 1.15, 8), std(STEEL, 0.4, 0.5), { pos: [0.66, 1.2, 0], rot: [Math.PI / 2 + a, 0, 0] });
-    mesh(group, G.rbox(0.08, 0.2, 0.18, 0.03), std(0xd9ab45, 0.3, 0.7), { pos: [0.7, 1.15, 0] });
-    mergeStatic(group);
-    return { group, block: [1.3, 1.4], update(t, close) {
-      const knock = close > 0.15 && t % 1.6 < 0.7 ? close : 0; // colpi a intervalli
-      group.rotation.z = Math.sin(t * 38) * 0.05 * knock;
-      group.rotation.x = Math.sin(t * 31) * 0.03 * knock;
-    } };
-  }
-  if (kind === 'fantasma') {
-    const sheet = new THREE.MeshStandardMaterial({ color: 0xe8f3ff, emissive: 0x9cc8ff, emissiveIntensity: 0.35, transparent: true, opacity: 0, roughness: 0.6 });
-    const black = new THREE.MeshBasicMaterial({ color: 0x1c2440, transparent: true, opacity: 0 });
-    const red = new THREE.MeshStandardMaterial({ color: 0xc8202f, transparent: true, opacity: 0 });
-    mesh(group, limb([[0, 0.45, 0], [0, 1, 0], [0, 1.55, 0]], [0.62, 0.5, 0.46], { sides: 28 }), sheet, { shadow: false });
-    for (const s of [-1, 1]) {
-      mesh(group, G.sphere(0.08), black, { pos: [s * 0.17, 1.65, 0.43], scale: [1, 1.5, 0.5], shadow: false });
-      mesh(group, limb([[s * 0.45, 1.15, 0.1], [s * 0.72, 1.1, 0.28], [s * 0.8, 1.25, 0.42]], [0.14, 0.12, 0.05]), sheet, { shadow: false });
-    }
-    mesh(group, G.sphere(0.1), black, { pos: [0, 1.38, 0.45], scale: [1, 1.2, 0.4], shadow: false });
-    mesh(group, limb([[0, 1.95, 0], [0.08, 2.3, 0], [0.4, 2.35, 0]], [0.36, 0.2, 0.04]), red, { shadow: false }); // berretto di Natale
-    mesh(group, G.torus(0.36, 0.09), sheet, { pos: [0, 1.95, 0], rot: [Math.PI / 2, 0, 0], shadow: false });
-    mesh(group, G.sphere(0.11), sheet, { pos: [0.46, 2.33, 0], shadow: false });
-    mergeStatic(group);
-    return { group, update(t, close) {
-      group.visible = close > 0.01;
-      group.position.y = 0.2 + Math.sin(t * 1.8) * 0.12;
-      sheet.opacity = close * 0.8;
-      black.opacity = red.opacity = close * 0.9;
-    } };
-  }
-  if (kind === 'grotta') {
-    const rock = std(0x84868f, 1);
-    for (const [x, y, z, q] of [[0, 0.75, -0.5, 1.25], [-0.95, 0.5, -0.1, 0.75], [0.95, 0.5, -0.1, 0.75], [0, 1.45, 0, 0.62], [-0.5, 1.25, 0, 0.55], [0.5, 1.25, 0, 0.55]]) mesh(group, new THREE.DodecahedronGeometry(q, 0), rock, { pos: [x, y, z], rot: [x * 3, y * 2, z] });
-    for (const [x, y, z, q] of [[0, 1.98, 0, 0.45], [-0.6, 1.72, 0.05, 0.35], [0.6, 1.72, 0.05, 0.35]]) mesh(group, G.sphere(q), std(0xffffff, 1), { pos: [x, y, z], scale: [1.2, 0.4, 1] }); // neve
-    mesh(group, G.sphere(0.62), flat(0x0b0d16), { pos: [0, 0.6, 0.36], scale: [0.95, 1, 0.5], shadow: false });
-    const eyes = new THREE.Group();
-    eyes.position.set(0, 0.72, 0.68);
-    group.add(eyes);
-    for (const s of [-1, 1]) {
-      mesh(eyes, G.sphere(0.11), flat(0xffe14a), { pos: [s * 0.17, 0, 0], scale: [1.15, 0.8, 0.4], shadow: false });
-      mesh(eyes, G.sphere(0.045), flat(0xb3202a), { pos: [s * 0.16, 0, 0.045], scale: [1, 1, 0.4], shadow: false });
-    }
-    // dita verdi e pelose sul bordo
-    for (const x of [-0.42, -0.32, -0.22]) mesh(group, limb([[x, 0.14, 0.55], [x, 0.17, 0.78], [x, 0.06, 0.9]], [0.05, 0.06, 0.04], { sides: 10, rings: 8 }), soft(0x6cae3a));
-    mergeStatic(group);
-    return { group, block: [2.6, 1.5], update(t) { eyes.scale.y = t % 3.4 < 0.14 ? 0.08 : 1; } };
-  }
-  if (kind === 'sfera') {
-    mesh(group, G.cyl(0.62, 0.75, 0.8, 32), std(0x5b2a86, 0.9), { pos: [0, 0.4, 0] });
-    mesh(group, G.cyl(0.66, 0.66, 0.06, 32), std(0xd9ab45, 0.4, 0.5), { pos: [0, 0.81, 0] });
-    mesh(group, G.cyl(0.16, 0.22, 0.12, 24), std(0xd9ab45, 0.3, 0.7), { pos: [0, 0.89, 0] });
-    for (const [x, a] of [[-0.4, 0.4], [0.4, -0.3], [0.3, 0.5]]) mesh(group, G.rbox(0.2, 0.012, 0.3, 0.004), std(0xfbf3dc, 0.8), { pos: [x, 0.85, x > 0.35 ? 0.1 : 0.35], rot: [0, a, 0] });
-    mergeStatic(group);
-    const glass = new THREE.MeshStandardMaterial({ color: 0xb79cff, emissive: 0x7a4dff, roughness: 0.1 });
-    mesh(group, G.sphere(0.32), glass, { pos: [0, 1.2, 0] });
-    return { group, block: [1.4, 1.4], update(t, close) { glass.emissiveIntensity = 0.3 + close * (0.7 + 0.4 * Math.sin(t * 5)); } };
-  }
-  // neon: insegna appesa in alto, sulla palazzina
-  const glow = new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, map: canvasTexture(1024, 200, (g, w, h) => {
-    g.font = heading(150);
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.lineJoin = 'round';
-    g.shadowColor = '#ff2fa0';
-    g.shadowBlur = 34;
-    g.strokeStyle = '#ff5cb8';
-    g.lineWidth = 12;
-    g.strokeText(text, w / 2, h / 2 + 6, w - 90);
-    g.shadowBlur = 0;
-    g.strokeStyle = '#fff0f8';
-    g.lineWidth = 4;
-    g.strokeText(text, w / 2, h / 2 + 6, w - 90);
-  }) });
-  mesh(group, G.rbox(6.3, 1.4, 0.12, 0.05), std(0x1c1b26, 0.6), { pos: [0, 3.05, -2.05] });
-  mesh(group, new THREE.PlaneGeometry(6.1, 1.2), glow, { pos: [0, 3.05, -1.97], shadow: false });
-  return { group, update(t) { glow.opacity = Math.sin(t * 2.1) > 0.93 ? 0.35 + 0.5 * Math.abs(Math.sin(t * 40)) : 1; } }; // ogni tanto sfarfalla
 }
 
 /** Tabellone su due gambe. */
@@ -313,39 +224,23 @@ export function makeSign(text) {
   return g;
 }
 
-function buildYard(blocks) {
+/** Ritorna g (il gruppo), patches (le toppe del muro), ball (il pallone dei rigori) e update(t). */
+export function buildYard(scene) {
   const yard = new THREE.Group();
+  scene.add(yard);
   const still = new THREE.Group();
   yard.add(still);
-  const block = (x, z, w, d) => blocks.push({ x, z, w, d });
+  const block = blocker(AREAS.piazzale);
   const wood = std(WOOD, 0.8);
 
-  mesh(still, new THREE.PlaneGeometry(160, 110), std(0x7fb765, 1), { rot: [-Math.PI / 2, 0, 0], pos: [0, -0.03, -20] }).castShadow = false;
-  mesh(still, new THREE.PlaneGeometry(38, 28), new THREE.MeshStandardMaterial({ map: dirt(), roughness: 1 }), { rot: [-Math.PI / 2, 0, 0], pos: [0, 0, -2.5] }).castShadow = false;
+  mesh(still, new THREE.PlaneGeometry(38, 30.6), new THREE.MeshStandardMaterial({ map: dirt(), roughness: 1 }), { rot: [-Math.PI / 2, 0, 0], pos: [0, 0, -4.9] }).castShadow = false;
 
-  // colline e montagne con la neve
-  for (const [x, z, r, c] of [[-34, -44, 20, 0x5f9f63], [-8, -50, 24, 0x6cab69], [24, -46, 21, 0x5a9a62], [48, -50, 24, 0x68a868]]) mesh(still, G.sphere(r, 40, 20), std(c, 1), { pos: [x, -r * 0.62, z], scale: [1.3, 1, 1], shadow: false });
-  for (const [x, h] of [[-46, 24], [-26, 31], [-4, 25], [16, 33], [40, 27]]) {
-    mesh(still, new THREE.ConeGeometry(h * 0.75, h, 7), std(0x8296b8, 1), { pos: [x, h / 2 - 3, -72], shadow: false });
-    mesh(still, new THREE.ConeGeometry(h * 0.235, h * 0.31, 7), std(0xffffff, 1), { pos: [x, h * 0.85 - 2.9, -71.8], shadow: false });
-  }
-
-  building(still, 0, -12);
-  const jib = crane(yard, still, 7.5, -13);
-
-  // sala trofei, da fuori
-  mesh(still, G.rbox(8, 4, 3.6, 0.1), std(0xf1e3c4, 0.9), { pos: [-11, 2, -9.9] });
-  mesh(still, G.rbox(8.6, 0.35, 4.2, 0.08), std(0x14265c, 0.6), { pos: [-11, 4.1, -9.9] });
-  for (const x of [-14.3, -12.6, -9.4, -7.7]) mesh(still, G.cyl(0.2, 0.24, 3.4, 20), std(0xffffff, 0.7), { pos: [x, 1.7, -7.95] });
-  mesh(still, G.rbox(8, 0.5, 0.7, 0.05), std(0xffffff, 0.7), { pos: [-11, 3.6, -7.95] });
-  mesh(still, G.rbox(1.8, 2.7, 0.16, 0.05), std(0xd9ab45, 0.3, 0.6), { pos: [-11, 1.35, -8.08] });
-  for (const s of [-1, 1]) {
-    mesh(still, G.rbox(0.76, 2.4, 0.16, 0.05), std(0x7a4e33, 0.6), { pos: [-11 + s * 0.41, 1.25, -8.02] });
-    mesh(still, G.sphere(0.06, 12, 8), std(0xd9ab45, 0.3, 0.7), { pos: [-11 + s * 0.12, 1.25, -7.9] });
-  }
-  plate(still, sign(1024, 120, 'SALA TROFEI'), 4.6, 0.54, [-11, 4.62, -7.75]);
-  mesh(still, G.rbox(4.7, 0.62, 0.1, 0.03), std(0xd9ab45, 0.3, 0.6), { pos: [-11, 4.62, -7.82] });
-  trophy(still, -11, 4.25, -9, 3);
+  // sotto la torre: muro di fondo col murale, bancali, tubi e la scala che non arriva
+  mesh(still, G.rbox(25, 7.4, 0.4, 0.04), std(CONCRETE, 0.95), { pos: [0, 3.7, -18.6] });
+  plate(still, mural(), 13, 5.6, [0, 3.4, -18.36]);
+  for (let i = 0; i < 9; i++) mesh(still, G.rbox(2.6, 0.3, 0.62, 0.03), std(0xc8c5bc, 0.9), { pos: [-9.6, 0.2 + i * 0.36, -11.6 - i * 0.6] });
+  for (let i = 0; i < 6; i++) mesh(still, G.cyl(0.34, 0.34, 3.4, 20), std(i % 2 ? 0xe8743a : 0xf08a4a, 0.7), { pos: [5.6 + (i % 3) * 0.72 + (i > 2 ? 0.36 : 0), 0.36 + (i > 2 ? 0.62 : 0), -14], rot: [Math.PI / 2, 0, 0] });
+  const scoop = digger(yard, still, -3.6, -11.2);
 
   // scuderia
   for (const x of [9.6, 14.4]) for (const z of [-10.6, -7.8]) mesh(still, G.rbox(0.3, 3.1, 0.3, 0.04), wood, { pos: [x, 1.55, z] });
@@ -358,12 +253,32 @@ function buildYard(blocks) {
   mesh(still, G.rbox(2.9, 0.58, 0.08, 0.03), wood, { pos: [12, 2.85, -7.66] });
   for (const [x, z] of [[10.4, -9.6], [13.7, -9.9]]) mesh(still, G.cyl(0.55, 0.55, 0.9, 24), std(0xe8c55f, 1), { pos: [x, 0.55, z], rot: [0, 0, Math.PI / 2] });
 
+  // l'idromassaggio: una tinozza di legno con l'acqua che bolle
+  const TUB = { x: 12, z: -6.4, r: 1.5 };
+  mesh(still, new THREE.CylinderGeometry(TUB.r, TUB.r * 0.94, 1.02, 40, 1, true), new THREE.MeshStandardMaterial({ map: staves(), roughness: 0.8, side: THREE.DoubleSide }), { pos: [TUB.x, 0.51, TUB.z] });
+  for (const h of [0.2, 0.82]) mesh(still, G.torus(TUB.r + 0.01, 0.04), std(0xd9ab45, 0.3, 0.7), { pos: [TUB.x, h, TUB.z], rot: [Math.PI / 2, 0, 0] });
+  mesh(still, G.torus(TUB.r, 0.09), wood, { pos: [TUB.x, 1.03, TUB.z], rot: [Math.PI / 2, 0, 0] });
+  const water = mesh(yard, new THREE.CircleGeometry(TUB.r - 0.03, 40), new THREE.MeshStandardMaterial({ color: 0x4fd6e0, emissive: 0x1f8fa0, emissiveIntensity: 0.5, roughness: 0.15, transparent: true, opacity: 0.86 }), { pos: [TUB.x, 0.86, TUB.z], rot: [-Math.PI / 2, 0, 0], shadow: false });
+  const foam = new THREE.InstancedMesh(G.sphere(0.13, 12, 8), std(0xffffff, 0.3), 26);
+  yard.add(foam);
+  const duck = new THREE.Group();
+  yard.add(duck);
+  mesh(duck, G.sphere(0.15, 18, 12), soft(0xffd23a), { scale: [1, 0.8, 1.25] });
+  mesh(duck, G.sphere(0.1, 18, 12), soft(0xffd23a), { pos: [0, 0.17, 0.09] });
+  mesh(duck, new THREE.ConeGeometry(0.04, 0.1, 10), soft(0xff7a2a), { pos: [0, 0.16, 0.21], rot: [Math.PI / 2, 0, 0] });
+  const steam = Array.from({ length: 5 }, () => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowMap(), transparent: true, depthWrite: false }));
+    yard.add(s);
+    return s;
+  });
+
   // campetto con la porta
   mesh(still, new THREE.PlaneGeometry(9.6, 8), new THREE.MeshStandardMaterial({ map: turf(), roughness: 1 }), { rot: [-Math.PI / 2, 0, 0], pos: [11.6, 0.015, 3.6] }).castShadow = false;
   goal(still, 11.6, 0.2);
   block(11.6, -0.2, 4.4, 0.7);
   const ball = new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 });
-  for (const [x, z] of [[11, 4.8], [14.6, 6.2]]) mesh(still, G.sphere(0.24), ball, { pos: [x, 0.24, z], rot: [x, z, 0] });
+  const penalty = mesh(yard, G.sphere(0.24), ball, { pos: [11.6, 0.24, 5.4] });
+  for (const [x, z] of [[8.2, 6.6], [14.6, 6.2]]) mesh(still, G.sphere(0.24), ball, { pos: [x, 0.24, z], rot: [x, z, 0] });
 
   // muro della difesa: le toppe compaiono quando è finito
   const wallMat = new THREE.MeshStandardMaterial({ map: bricks(), roughness: 0.95 });
@@ -405,79 +320,34 @@ function buildYard(blocks) {
     mesh(still, G.rbox(0.12, 0.9, 0.12, 0.03), wood, { pos: [x - 1.4, 0.45, 9.9] });
     if (i !== 6) mesh(still, G.rbox(2.8, 0.2, 0.06, 0.02), std(i % 2 ? 0xd8392e : 0xffffff, 0.7), { pos: [x, 0.68, 9.9] });
   }
-  for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { // alberi ai lati
-    const [x, z] = [s * (20.5 + (i % 2) * 2), -9 + i * 3.6];
+  for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { // alberi ai lati
+    const [x, z] = [s * (19 + (i % 2) * 1.2), -17 + i * 5.6];
     mesh(still, G.cyl(0.2, 0.28, 1.4, 12), std(0x7a4e33, 0.9), { pos: [x, 0.7, z] });
-    for (const [dx, y, r] of [[0, 2.4, 1.3], [0.7, 1.9, 0.9], [-0.7, 2, 0.95]]) mesh(still, G.sphere(r, 20, 14), soft(i % 2 ? 0x4fa35a : 0x3f8f50), { pos: [x + dx, y, z] });
+    for (const [dx, y, r] of [[0, 2.4, 1.3], [0.7, 1.9, 0.9], [-0.7, 2, 0.95]]) mesh(still, G.sphere(r, 20, 14), soft(i % 2 ? 0x4fa35a : 0x3f8f50), { pos: [x + dx * 0.8, y, z] });
   }
 
   mergeStatic(still, { deep: true });
   mergeStatic(patches);
-  return { yard, jib, patches };
-}
-
-/** Sala trofei: una teca per ogni voce di trophies. Ritorna i punti dove stanno. */
-/** Fa camminare il puma: si ferma e guarda chi gli si mette davanti. Ritorna update(t, dt, pos). */
-function prowl(puma, blocks) {
-  const block = { x: 0, z: 0, w: 0, d: 0 };
-  blocks.push(block);
-  let walked = 0;
-  let speed = 0;
-  return (t, dt, pos) => {
-    const { group: { position: p }, heading: h } = puma;
-    const [dx, dz] = [pos.x - HALL_X - p.x, pos.z - p.z];
-    const blocked = Math.hypot(dx - h.x * 1.2, dz - h.z * 1.2) < 1.3;
-    speed += ((blocked ? 0 : 0.8) - speed) * (1 - Math.exp(-dt * (blocked ? 9 : 3)));
-    walked += speed * dt;
-    const side = Math.atan2(dx * h.z - dz * h.x, dx * h.x + dz * h.z);
-    puma.update(walked, t, Math.hypot(dx, dz) < 3.5 ? THREE.MathUtils.clamp(side, -0.8, 0.8) * (1 - speed / 1.6) : 0);
-    Object.assign(block, { x: HALL_X + p.x, z: p.z, w: 0.5 + Math.abs(h.x) * 1.7, d: 0.5 + Math.abs(h.z) * 1.7 });
-  };
-}
-
-function buildHall(trophies, blocks) {
-  const hall = new THREE.Group();
-  hall.position.x = HALL_X;
-  const gold = std(0xd9ab45, 0.3, 0.7);
-  const wood = std(0xf3f1ec, 0.5);
-  mesh(hall, new THREE.PlaneGeometry(40, 30), std(0x0f1b3d, 0.9), { rot: [-Math.PI / 2, 0, 0], pos: [0, -0.02, 0] }).castShadow = false;
-  mesh(hall, new THREE.PlaneGeometry(17.4, 9.4), std(0xcdc5ba, 0.7), { rot: [-Math.PI / 2, 0, 0], pos: [0, 0, 0.6] }).castShadow = false;
-  mesh(hall, G.rbox(3, 0.03, 9, 0.01), std(0xc93a20, 1), { pos: [0, 0.01, 0.6] });
-  mesh(hall, G.rbox(17, 0.03, 1.8, 0.01), std(0xc93a20, 1), { pos: [0, 0.01, -1.3] });
-  mesh(hall, G.rbox(17.6, 7, 0.3, 0.03), std(0x2f80d0, 0.9), { pos: [0, 3.5, -4.3] });
-  for (const s of [-1, 1]) mesh(hall, G.rbox(0.3, 7, 9.4, 0.03), std(0x2f80d0, 0.9), { pos: [s * 8.85, 3.5, 0.4] });
-  mesh(hall, G.rbox(17.4, 1.1, 0.1, 0.03), wood, { pos: [0, 0.55, -4.1] });
-  mesh(hall, G.rbox(17.4, 0.08, 0.14, 0.02), gold, { pos: [0, 1.14, -4.08] });
-  plate(hall, sign(1400, 170, 'SALA TROFEI'), 6, 0.73, [0, 3.75, -4.1]);
-
-  const places = trophies.map((t, i) => {
-    const n = trophies.length;
-    const x = n < 2 ? 0 : -6.8 + (13.6 * i) / (n - 1);
-    const z = -3.1;
-    mesh(hall, G.rbox(1.3, 1, 0.9, 0.05), std(0x0f1b3d, 0.5), { pos: [x, 0.5, z] });
-    mesh(hall, G.rbox(1.4, 0.1, 1, 0.03), gold, { pos: [x, 1.05, z] });
-    plate(hall, sign(420, 130, t.plaque, { bg: '#ffc933', fg: '#0f1b3d' }), 1.1, 0.34, [x, 0.62, z + 0.46]);
-    const color = { oro: 0xf2c14e, argento: 0xc9d2da, bronzo: 0xb87333 }[t.color] ?? 0xf2c14e;
-    if (t.kind === 'coppa') trophy(hall, x, 1.1, z, 2.1, color);
-    else if (t.kind === 'pallone') {
-      mesh(hall, G.torus(0.2, 0.05), std(color, 0.25, 0.8), { pos: [x, 1.15, z], rot: [Math.PI / 2, 0, 0] });
-      mesh(hall, G.sphere(0.4), new THREE.MeshStandardMaterial({ map: ballTexture(), color, roughness: 0.3, metalness: 0.4 }), { pos: [x, 1.55, z] });
-    } else for (const a of [0, 2, 4]) mesh(hall, limb([[x, 1.55, z], [x + Math.cos(a) * 0.25, 1.52, z + Math.sin(a) * 0.2], [x + Math.cos(a) * 0.55, 1.12, z + Math.sin(a) * 0.4]], [0.012, 0.01, 0.01], { sides: 6 }), std(0xe9e7e2)); // vuota: un ragno
-    mesh(hall, G.rbox(1.3, 1.5, 0.9, 0.03), new THREE.MeshStandardMaterial({ color: 0xcfe6ff, transparent: true, opacity: 0.14, roughness: 0.1, depthWrite: false }), { pos: [x, 1.85, z], shadow: false });
-    blocks.push({ x: HALL_X + x, z, w: 1.3, d: 0.9 });
-    return { x: HALL_X + x, z };
-  });
-  mergeStatic(hall, { deep: true });
-  const puma = makePuma(PROWL);
-  hall.add(puma.group);
-  return { hall, places, puma: prowl(puma, blocks) };
-}
-
-/** Tutta la scenografia. blocks = ingombri { x, z, w, d } che fermano chi cammina. */
-export function buildWorld(scene, trophies) {
-  const blocks = [];
-  const { yard, jib, patches } = buildYard(blocks);
-  const { hall, places, puma } = buildHall(trophies, blocks);
-  scene.add(yard, hall);
-  return { yard, hall, jib, patches, places, blocks, puma };
+  mergeStatic(duck);
+  const o = new THREE.Object3D();
+  return { g: yard, patches, ball: penalty, update(t) {
+    scoop.rotation.z = -0.1 + Math.sin(t * 0.5) * 0.16;
+    for (let i = 0; i < 26; i++) { // le bolle salgono, si gonfiano e scoppiano
+      const [a, r, k] = [rnd(i) * 6.28, Math.sqrt(rnd(i + 30)) * 1.3, (t * (0.5 + rnd(i + 60)) + rnd(i + 90)) % 1];
+      o.position.set(TUB.x + Math.cos(a) * r, 0.84 + k * 0.1, TUB.z + Math.sin(a) * r);
+      o.scale.setScalar(Math.sin(k * Math.PI) * (0.5 + rnd(i + 5)));
+      o.updateMatrix();
+      foam.setMatrixAt(i, o.matrix);
+    }
+    foam.instanceMatrix.needsUpdate = true;
+    water.position.y = 0.86 + Math.sin(t * 3) * 0.012;
+    duck.position.set(TUB.x + Math.cos(t * 0.35) * 1.12, 0.93 + Math.sin(t * 3) * 0.03, TUB.z + Math.sin(t * 0.35) * 1.12);
+    duck.rotation.y = -t * 0.35;
+    steam.forEach((s, i) => {
+      const k = (t * 0.22 + i / 5) % 1;
+      s.position.set(TUB.x + Math.sin(i * 2.4 + k * 2) * 0.8, 1.1 + k * 2.6, TUB.z + 0.4);
+      s.scale.setScalar(0.8 + k * 1.6);
+      s.material.opacity = Math.sin(k * Math.PI) * 0.4;
+    });
+  } };
 }

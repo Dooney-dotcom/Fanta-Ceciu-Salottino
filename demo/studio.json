@@ -916,6 +916,20 @@
     "frasi": [
      "Mi hanno preso per i colpi di testa. E per le luminarie."
     ]
+   },
+   "strega": {
+    "nome": "LA STREGA",
+    "ruolo": "Capa del reparto",
+    "frasi": [
+     "La pozione è pronta. Per cosa, lo scopriamo dopo."
+    ]
+   },
+   "paziente": {
+    "nome": "IL PAZIENTE",
+    "ruolo": "In cura",
+    "frasi": [
+     "Mi hanno detto dieci giri di macina. Sono al quattrocentesimo."
+    ]
    }
   }
  }

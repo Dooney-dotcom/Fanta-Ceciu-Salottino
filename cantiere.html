@@ -18,10 +18,11 @@
     }
   </script>
 </head>
-<body>
+<body class="starting">
   <header class="toolbar">
     <p id="goal" class="pill" role="status">Carico il cantiere…</p>
-    <button id="restart" class="pill" type="button">Ricomincia</button>
+    <button id="floors" class="pill" type="button" disabled><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#floors"/></svg>Piani</button>
+    <button id="menu" class="pill" type="button">Menu</button>
     <a class="pill" href="mappa.html">Mappa</a>
   </header>
 
@@ -29,8 +30,24 @@
   <div id="fade"></div>
   <div id="board" class="board" hidden></div>
 
-  <p id="help" class="pill">Frecce o WASD, oppure tocca dove vuoi andare</p>
+  <main id="start" hidden>
+    <h1></h1>
+    <p></p>
+    <button type="button" value="riprendi" hidden><strong></strong><small></small></button>
+    <button type="button" value="gioca"><strong></strong><small></small></button>
+    <button type="button" value="visita"><strong></strong><small></small></button>
+  </main>
+
+  <p id="place" role="status"><b></b><span></span></p>
+  <p id="note" role="status" hidden></p>
+  <p id="bubble" class="bubble" aria-hidden="true"></p>
+  <p id="help" class="pill" hidden>Frecce o WASD, oppure tocca dove vuoi andare</p>
   <button id="act" type="button" hidden></button>
+
+  <dialog id="lift" aria-label="Montacarichi">
+    <form method="dialog"><h2>Montacarichi</h2><button aria-label="Chiudi">×</button></form>
+    <ol></ol>
+  </dialog>
 
   <section class="dialog" aria-live="polite" hidden>
     <img class="portrait" alt="" hidden>

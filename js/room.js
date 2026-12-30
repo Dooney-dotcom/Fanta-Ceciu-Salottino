@@ -283,7 +283,7 @@ async function enter({ key, closed, background, sun, light, build, people, objec
     // guardano tutti la stessa cosa: chi parla, il mouse, o la stanza da un lato all'altro
     const gaze = speaker ? camera.position.x : aim.x + (pointer ?? (reducedMotion ? 0 : Math.sin(t * 0.5) * 0.8)) * slope() * eye.distanceTo(aim);
     for (const a of actors) {
-      let walk = 0;
+      let walk = a.walk ?? 0; // la scenografia può far camminare qualcuno (walk) o metterlo in posa (act): vedi update di build
       let turn = speaker === a ? 0 : a.turn ?? 0;
       if (a.patrol && !reducedMotion && speaker !== a) {
         pace += dt * 0.45;
@@ -295,7 +295,7 @@ async function enter({ key, closed, background, sun, light, build, people, objec
       a.group.rotation.y += (turn - a.group.rotation.y) * (1 - Math.exp(-dt * 5));
       a.group.worldToLocal(tmp.set(gaze, 0, 6));
       const talking = a === speaker;
-      a.update(t, dt, { talking, speaking: talking && dialog.typing, walk, yaw: THREE.MathUtils.clamp(Math.atan2(tmp.x, tmp.z), -0.9, 0.9) });
+      a.update(t, dt, { talking, speaking: talking && dialog.typing, walk: talking ? 0 : walk, act: a.act, yaw: THREE.MathUtils.clamp(Math.atan2(tmp.x, tmp.z), -0.9, 0.9) });
     }
     update?.(reducedMotion ? 0 : t, camera, actors);
     renderer.render(scene, camera);

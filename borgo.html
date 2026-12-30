@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f0a878">
+  <meta name="theme-color" content="#2a2d6b">
   <title>Il Borgo</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/borgo.css">
@@ -24,7 +24,7 @@
     <p id="notice" class="pill" role="status" hidden></p>
   </header>
 
-  <canvas id="stage" aria-label="Il borgo: la piazza con il palazzo, la pasticceria, il palco e il maxischermo"></canvas>
+  <canvas id="stage" aria-label="Il borgo la sera della festa: la piazza sotto le luminarie, la scalinata fino al palazzo e, sotto il pozzo, la grotta degli stregoni"></canvas>
   <span id="tag" class="tag" aria-hidden="true"></span>
 
   <section class="dialog" aria-live="polite">
@@ -37,11 +37,16 @@
 
   <!-- le stesse cose che si cliccano in scena; room.js aggiunge i personaggi, per la tastiera -->
   <nav class="lounge-nav" aria-label="Borgo">
-    <button type="button" data-spot="pastries" hidden class="main"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#pastry"/></svg>Vetrina</button>
+    <button type="button" data-spot="pozzo" hidden class="main"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#hatch"/></svg>Pozzo</button>
+    <button type="button" data-spot="pastries" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#pastry"/></svg>Vetrina</button>
     <button type="button" data-spot="palace" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#flag"/></svg>Palazzo</button>
-    <button type="button" data-spot="spells" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#cauldron"/></svg>Stregoni</button>
     <button type="button" data-spot="posters" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#horn"/></svg>Manifesti</button>
     <button type="button" data-spot="tv" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#score"/></svg>TV</button>
+    <button type="button" data-spot="festa" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#bell"/></svg>Festa</button>
+    <button type="button" data-spot="uscita" hidden class="main"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#map"/></svg>Risali</button>
+    <button type="button" data-spot="macina" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#wheel"/></svg>Macina</button>
+    <button type="button" data-spot="spells" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#book"/></svg>Librone</button>
+    <button type="button" data-spot="taranta" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#bell"/></svg>Taranta</button>
   </nav>
 
   <dialog id="panel" aria-labelledby="panel-title">

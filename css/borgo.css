@@ -1,7 +1,9 @@
 /* Solo quello che il borgo ha di diverso dal salottino (style.css): pietra chiara, rosso e giallo delle luminarie */
-.borgo { --ink: #33201a; --soft: #6f5140; --paper: #fffaf0; --mist: #f7ead0; --line: #e4cfa6; --accent: #f2c21a; --on-accent: #33201a; --tomato: #b81f2d; --ring: #b81f2d; --backdrop: rgba(48, 22, 20, .55); background: #f2b58c; }
+.borgo { --ink: #33201a; --soft: #6f5140; --paper: #fffaf0; --mist: #f7ead0; --line: #e4cfa6; --accent: #f2c21a; --on-accent: #33201a; --tomato: #b81f2d; --ring: #b81f2d; --backdrop: rgba(48, 22, 20, .55); background: #7a5a8f; }
 .borgo a.pill { margin-left: 0; }
 .borgo #panel { max-width: 640px; }
+.borgo .lounge-nav, .borgo .toolbar { transition: opacity .3s; }
+.flying .lounge-nav, .flying .toolbar { opacity: 0; pointer-events: none; }
 
 .panel-card { padding: 16px 0; }
 .panel-card + .panel-card { border-top: 1px solid var(--line); }
@@ -32,6 +34,6 @@
 .tray.oven b { font-size: 16px; }
 
 @media (max-width: 600px) {
-  .borgo .lounge-nav:not(.home-nav) button { min-width: 0; flex: 1; padding-inline: 4px; } /* ci stanno tutti e cinque */
+  .borgo .lounge-nav:not(.home-nav) button { min-width: 0; flex: 1; padding-inline: 4px; } /* ci stanno tutti */
   .tray.oven ul { grid-template-columns: 1fr; }
 }
