@@ -418,6 +418,60 @@
      ]
     }
    ]
+  },
+  {
+   "id": "archivista",
+   "floor": "archivio",
+   "name": "PICCOLETTI",
+   "cast": "massimo",
+   "x": 0,
+   "z": -2.6,
+   "seat": true,
+   "scale": 0.62,
+   "height": 1.7,
+   "talk": [
+    {
+     "lines": [
+      "Oh! Di qua non si entra!",
+      [
+       "TU",
+       "Chi ha parlato?"
+      ],
+      "Più giù."
+     ],
+     "choices": [
+      {
+       "text": "Chi sei?",
+       "set": "archivista",
+       "lines": [
+        "Il vice di Massimo. Nessuno me lo chiede mai."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "talpa",
+   "floor": "archivio",
+   "kind": "talpa",
+   "name": "LA TALPA",
+   "color": "#6b5557",
+   "x": 9.8,
+   "z": 3,
+   "height": 2.3,
+   "talk": [
+    {
+     "lines": [
+      "Chi è? Non ci vedo.",
+      [
+       "TU",
+       "Sono il carpentiere."
+      ],
+      "Allora non ho detto niente."
+     ]
+    }
+   ]
   }
  ],
  "items": [
@@ -828,6 +882,219 @@
      "Il calendario non c'è più. La gru si gode il panorama."
     ]
    ]
+  },
+  {
+   "id": "camicia",
+   "kind": "camicia",
+   "floor": "fondamenta",
+   "x": -15.1,
+   "z": 1.2,
+   "rot": 0.75,
+   "near": 2.6,
+   "height": 3.4,
+   "to": "archivio",
+   "after": "piano:archivio",
+   "enter": "Infilati nel cunicolo",
+   "once": true,
+   "leave": "La lascio lì",
+   "label": "Guarda la camicia",
+   "lines": [
+    [
+     "",
+     "Una camicia appesa a un chiodo, in mezzo alla roccia. È stirata."
+    ]
+   ],
+   "choices": [
+    {
+     "text": "Tiro la manica",
+     "lines": [
+      [
+       "",
+       "Clac. La roccia si sposta: dietro c'è un cunicolo."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "valigia",
+   "kind": "valigia",
+   "floor": "archivio",
+   "x": -15.6,
+   "z": 2.4,
+   "text": "MARE",
+   "near": 2.6,
+   "label": "Apri la valigia",
+   "lines": [
+    [
+     "",
+     "Cappello, pinne, cazzuola. La vacanza premio era per la vittoria dopo."
+    ]
+   ]
+  },
+  {
+   "id": "ritratti",
+   "kind": "ritratti",
+   "floor": "archivio",
+   "x": -8.2,
+   "z": -7.7,
+   "near": 3.2,
+   "height": 4.6,
+   "rows": [
+    [
+     "Scarponi",
+     "#f0c39a",
+     "#3a2a20"
+    ],
+    [
+     "Traversa",
+     "#7a4e35",
+     "#1d1716"
+    ],
+    [
+     "Rimpalli",
+     "#f3cda8",
+     "#8a5f38"
+    ]
+   ],
+   "label": "Guarda i ritratti",
+   "lines": [
+    [
+     "",
+     "Quelli dell'anno scorso. Ceduti, non dimenticati."
+    ]
+   ]
+  },
+  {
+   "id": "museo",
+   "kind": "panchina",
+   "floor": "archivio",
+   "x": -8.4,
+   "z": 1.8,
+   "near": 2.8,
+   "text": "MUSEO DEL BONUS",
+   "rows": [
+    "TRAVERSA",
+    "RIMPALLI",
+    "SCARPONI"
+   ],
+   "label": "Visita il museo",
+   "lines": [
+    [
+     "",
+     "Tre gol, tutti in panchina, tutti la stessa domenica."
+    ]
+   ]
+  },
+  {
+   "id": "inno",
+   "kind": "grammofono",
+   "floor": "archivio",
+   "x": -3.4,
+   "z": 3.4,
+   "near": 2.4,
+   "height": 3.6,
+   "text": "INNO",
+   "label": "Ascolta il disco",
+   "lines": [
+    [
+     "",
+     "L'inno della squadra. Il coro è uno solo, registrato quattro volte."
+    ]
+   ]
+  },
+  {
+   "id": "indagini",
+   "kind": "bacheca",
+   "floor": "archivio",
+   "x": 0,
+   "z": -7.65,
+   "near": 3,
+   "height": 4.6,
+   "text": "CHI È STATO?",
+   "rows": [
+    "CALENDARIO",
+    "ARBITRO",
+    "METEO",
+    "IL CAVALLO"
+   ],
+   "label": "Studia la bacheca",
+   "lines": [
+    [
+     "",
+     "Il filo rosso parte dal calendario e torna al calendario."
+    ]
+   ]
+  },
+  {
+   "id": "cassaforte",
+   "kind": "cassaforte",
+   "floor": "archivio",
+   "x": 6.6,
+   "z": -6.7,
+   "near": 2.6,
+   "text": "1 2 3",
+   "label": "Prova la cassaforte",
+   "lines": [
+    [
+     "",
+     "Dentro c'è la ricevuta della cassaforte."
+    ]
+   ]
+  },
+  {
+   "id": "lettera",
+   "kind": "scrivania",
+   "floor": "archivio",
+   "x": 4.6,
+   "z": 2,
+   "near": 2.6,
+   "label": "Leggi la lettera",
+   "lines": [
+    [
+     "",
+     "\"Caro cavallo, torna presto\". Il cestino è pieno di prove."
+    ]
+   ]
+  },
+  {
+   "id": "telo",
+   "kind": "telo",
+   "floor": "archivio",
+   "x": 12.6,
+   "z": -5.4,
+   "near": 3.2,
+   "height": 3.4,
+   "text": "NIENTE DA\nVEDERE",
+   "label": "Alza il telo",
+   "lines": [
+    [
+     "",
+     "Una macchina enorme. Manca il libretto."
+    ]
+   ]
+  },
+  {
+   "id": "podcast",
+   "kind": "podcast",
+   "floor": "archivio",
+   "x": 15.4,
+   "z": 1.6,
+   "near": 2.6,
+   "height": 3.5,
+   "text": "RADIO UOVO",
+   "poster": "VOTA\nUOVO",
+   "label": "Fai l'ospite",
+   "lines": [
+    [
+     "UOVO",
+     "..."
+    ],
+    [
+     "TU",
+     "Bella domanda."
+    ]
+   ]
   }
  ],
  "secretsDone": [
@@ -971,6 +1238,11 @@
      "Prima presentati a Massimo."
     ]
    ]
+  },
+  {
+   "id": "archivio",
+   "name": "Il doppio fondo",
+   "note": "L'archivio segreto dell'Atletico Ciabatta"
   }
  ],
  "crane": {
@@ -1174,6 +1446,25 @@
      "Lo vedo... no."
     ]
    ]
+  },
+  {
+   "lines": [
+    [
+     "talpa",
+     "Che ore sono?"
+    ],
+    [
+     "archivista",
+     "Tardi."
+    ]
+   ]
   }
- ]
+ ],
+ "archive": {
+  "title": "ARCHIVIO",
+  "years": [
+   "ANNO SCORSO",
+   "QUEST'ANNO"
+  ]
+ }
 }

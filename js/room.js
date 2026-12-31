@@ -22,8 +22,8 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
  * music = il motivetto di js/tunes, se non si chiama come key.
  * build(scene, data, sun) → { spots, shots, update(t) }: spots e shots come in hq.js, update(t, camera, actors) (facoltativo) muove la scenografia, e volendo i personaggi.
  * places (facoltativo, in view) = più inquadrature nella stessa scena, ognuna { pos, look, reach, depth... }: si parte dalla prima. route = { pos: [...], look: [...] }: i punti da cui passa la camera andando dalla prima alla seconda (al ritorno li rifà all'indietro). from = { pos, look }: da dove arriva quando si apre la pagina. Oggetti e personaggi con place si vedono e si cliccano solo da lì; go(indice) ci porta.
- * people(data) → [{ id, name, color, lines, portrait, x, y, z, turn, patrol, look }]: y = altezza da terra, turn = dove guarda quando non parla
- * view (facoltativo) = inquadratura larga: fov, pos, look, drift (metri di cui la camera segue il mouse), reach (fin dove si può trascinare di lato, se non ci sta tutto), depth (distanza da quello che si trascina, se non è pos.z), reachZ (lo stesso, in profondità), zoom ([da, a]: di quanto si può avvicinare e allontanare, con rotella, due dita o pulsanti [data-zoom]), far (fin dove si vede)
+ * people(data) → [{ id, name, color, lines, portrait, x, y, z, turn, patrol, look }]: y = altezza da terra, turn = dove guarda quando non parla, make = chi lo costruisce, se non è un omino (il lupo)
+ * view (facoltativo) = inquadratura larga: fov, pos, look, drift (metri di cui la camera segue il mouse), reach (fin dove si può trascinare di lato, se non ci sta tutto), depth (distanza da quello che si trascina, se non è pos.z), reachZ (lo stesso, in profondità), zoom ([da, a]: di quanto si può avvicinare e allontanare, con rotella, due dita o pulsanti [data-zoom]), far (fin dove si vede), ground ((x, z) → altezza del terreno: spostandosi la camera ci sale sopra)
  * objects(data, { panels, look, leave, go, db, say }) → { id: { label, ready, open } }: label e open ricevono l'indice dello spot; look(shot, show) avvicina la camera e apre una schermata; leave(shot, href) si avvicina e cambia pagina; say(id) fa parlare un personaggio, se intanto non succede altro.
  */
 async function enter({ key, music = key, closed, background, sun, light, build, people, objects, view }) {
@@ -52,7 +52,7 @@ async function enter({ key, music = key, closed, background, sun, light, build, 
   const { spots, shots, update } = build(scene, data, dim.sun);
 
   const actors = people(data).map((a) => {
-    const actor = makeCharacter(a.look);
+    const actor = (a.make ?? makeCharacter)(a.look);
     actor.group.position.set(a.x, a.y ?? 0, a.z);
     scene.add(actor.group);
     return { ...a, ...actor };
@@ -278,10 +278,11 @@ async function enter({ key, music = key, closed, background, sun, light, build, 
       clampPan(); // la finestra può essere cambiata
       const drift = reducedMotion ? 0 : wide.drift * (pointer ?? Math.sin(t * 0.25) * 0.6);
       aimGoal.copy(wide.look).add(tmp.set(pan.x, 0, pan.z));
+      aimGoal.y += wide.ground?.(aimGoal.x, aimGoal.z) ?? 0;
       eyeGoal.copy(wide.pos).sub(wide.look).multiplyScalar(zoom).add(aimGoal);
       eyeGoal.x += drift * zoom;
     }
-    const k = reducedMotion || flight ? 1 : 1 - Math.exp(-dt * (fingers.size && moved ? 14 : 3)); // mentre si trascina segue il dito
+    const k = reducedMotion || flight ? 1 : 1 - Math.exp(-dt * (fingers.size && moved ? 14 : wide.ground && mode.contains('leaving') ? 5 : 3)); // mentre si trascina segue il dito
     camera.position.copy(eye.lerp(eyeGoal, k));
     camera.lookAt(aim.lerp(aimGoal, k));
 

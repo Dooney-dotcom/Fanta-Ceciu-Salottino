@@ -90,10 +90,11 @@ export function hushMusic(on) {
   applyLevel?.(0.8);
 }
 
-/** Mette la musica di una stanza e il pulsante per spegnerla. Ritorna fade(volume da 0 a 1, secondi). */
+/** Mette la musica di una stanza e il pulsante per spegnerla. Ritorna fade(volume da 0 a 1, secondi); fade.change(nome) passa a un altro motivetto. */
 export function playMusic(name) {
   let on = localStorage.getItem(KEY) !== 'off';
   let feed = null;
+  let bus = null; // il motivetto in corso
   const ctx = new AudioContext();
   const out = ctx.createGain();
   out.gain.value = 0;
@@ -117,11 +118,23 @@ export function playMusic(name) {
     if (!on || document.hidden) return ctx.suspend();
     ctx.resume(); // senza un tocco resta in attesa, e con lei le note
     if (feed) return;
-    feed = makeLoop(ctx, out, TUNES[name]);
-    feed();
-    setInterval(feed, 400);
+    start();
+    setInterval(() => feed(), 400);
     fade(1, 2);
   }
+  function start() {
+    bus = ctx.createGain();
+    bus.connect(out);
+    feed = makeLoop(ctx, bus, TUNES[name]);
+    feed();
+  }
+  fade.change = (next) => {
+    if (next === name) return;
+    name = next;
+    if (!feed) return; // non è ancora partita: partirà con questa
+    bus.gain.setTargetAtTime(0, ctx.currentTime, 0.15); // le note già in coda si spengono con il loro motivetto
+    start();
+  };
   button.addEventListener('click', () => {
     on = !(on && ctx.state === 'running');
     localStorage.setItem(KEY, on ? 'on' : 'off');

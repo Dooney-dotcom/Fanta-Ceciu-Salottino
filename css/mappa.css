@@ -7,5 +7,5 @@
 .zoom button:hover { background: var(--mist); }
 .zoom button:focus-visible { outline-offset: -3px; }
 .leaving .zoom { visibility: hidden; }
-@media (max-width: 900px) { .zoom { right: 8px; bottom: 98px; } }
+@media (max-width: 1100px) { .zoom { right: 8px; bottom: 98px; } .map-nav button { min-width: 0; padding-inline: 8px; } }
 @media (max-width: 600px) { .zoom { bottom: 158px; } } /* il menu dei luoghi va su due righe */

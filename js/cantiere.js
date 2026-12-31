@@ -10,12 +10,13 @@ import { createBanter } from './banter.js';
 import { playMusic } from './music.js';
 import { met, pickTalk, objective } from './quest.js';
 import { std, mesh } from './toon.js';
-import { ballTexture } from './studio.js';
+import { armchair, ballTexture } from './studio.js';
 import { fireworks } from './luminarie.js';
 import { AREAS, HOIST, landing, buildTower } from './tower.js';
 import { buildYard, makeHorse, makeItem, makeSign } from './yard.js';
 import { buildCave, buildDreams, buildPlan, buildCouncil } from './floors.js';
 import { makeCurio } from './curios.js';
+import { buildArchive, makeMole } from './archive.js';
 import { craneGame, penaltyGame } from './games.js';
 
 // Il cantiere: una torre a più piani da girare a piedi, per lavoro (una storia con missioni) o in visita (tutto aperto).
@@ -28,6 +29,7 @@ const MAX_DPR = 2;
 const START = 'piazzale';
 const SAVE = 'cantiere-turno'; // dove si salva il turno, nel browser
 const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LIFT = Object.keys(AREAS).filter((id) => !AREAS[id].hidden); // i piani del montacarichi
 const CHAIRS = [0xc8202f, 0x7a2440, 0xf2c21a, 0x2a2a2e, 0x2f6fb8, 0xe07a2a, 0x2f8f86, 0x2c3f9a]; // le poltrone del consiglio
 // tre lampade che seguono chi gioca di piano in piano: [x, y, z, colore, intensità, portata]
 const LAMPS = {
@@ -36,6 +38,7 @@ const LAMPS = {
   sogni: [[7.4, 5.2, -2.6, 0xffe08a, 40, 12], [0, 3.6, -1, 0xff9ad8, 26, 11], [-8, 4, 1, 0xa88aff, 26, 12]],
   progetto: [[-4, 5.5, 2, 0xffffff, 26, 14], [6, 5.5, 2, 0xffffff, 26, 14], [0, 5, -2, 0x8fc0ff, 18, 12]],
   consiglio: [[-6, 5.4, 0, 0xffc27a, 60, 15], [6.6, 5.4, 0.6, 0xffc27a, 55, 15], [0.5, 3, 3, 0xff8a5a, 18, 11]],
+  archivio: [[-12.5, 6, 0.5, 0xffc27a, 130, 21], [0, 6, 0.5, 0xffd29a, 130, 21], [12.5, 6, 0.5, 0xffb870, 130, 21]],
   tetto: [[-7.5, 4.6, 0.5, 0xff5cb8, 50, 13], [0.5, 5, 1.6, 0xffd08a, 60, 14], [8.6, 4.4, 1.6, 0xffb060, 45, 12]],
 };
 
@@ -68,7 +71,7 @@ const flags = new Set(); // cosa è già successo; il turno di lavoro si salva n
 async function main() {
   const [content] = await Promise.all([loadContent(), document.fonts.load('800 20px "Archivo Scena"').catch(console.error)]);
   document.title = content.title;
-  playMusic('cantiere');
+  const music = playMusic('cantiere');
 
   // --- scena -------------------------------------------------------------------
   const canvas = $('#stage');
@@ -94,6 +97,7 @@ async function main() {
     sogni: buildDreams(tower.room('sogni'), content.dreams),
     progetto: buildPlan(tower.room('progetto'), content.plan),
     consiglio: council,
+    archivio: buildArchive(tower.room('archivio'), content.archive),
     tetto: { g: tower.roof.g, update: tower.roof.cal.update },
   };
   const party = fireworks(scene, [[-14, 48, -46], [12, 52, -50], [-2, 56, -54], [22, 46, -48]]);
@@ -108,16 +112,18 @@ async function main() {
 
   const open = (cond) => flags.has('visita') || met(cond, flags); // in visita è tutto aperto
   const people = content.npcs.map((n) => {
-    const actor = n.kind === 'cavallo' ? makeHorse() : n.kind === 'cartello' ? { group: makeSign(n.sign), update() {} }
-      : makeCharacter({ outfit: 'worker', pants: 0x2f4a7c, shoes: 0x6b4a34, shirt: 0xf2efe8, brows: -0.1, mood: 0.6, ...CAST[n.cast]?.look, ...n.look, standing: true });
+    const actor = n.kind === 'cavallo' ? makeHorse() : n.kind === 'talpa' ? makeMole() : n.kind === 'cartello' ? { group: makeSign(n.sign), update() {} }
+      : makeCharacter({ outfit: 'worker', pants: 0x2f4a7c, shoes: 0x6b4a34, shirt: 0xf2efe8, brows: -0.1, mood: 0.6, ...CAST[n.cast]?.look, ...n.look, standing: !n.seat });
+    if (n.seat) armchair(actor.group, { color: 0x6f6258, soft: 0x85776b }); // si gira con chi ci sta seduto
     const floor = n.floor ?? START;
     const z = n.z + AREAS[floor].z;
     actor.group.position.set(n.x, AREAS[floor].y, z);
     actor.group.rotation.y = n.rot ?? 0;
+    actor.group.scale.setScalar(n.scale ?? 1);
     scene.add(actor.group);
     const who = { name: n.name, color: n.color ?? CAST[n.cast]?.color ?? '#4d5a7a', portrait: n.ritratto ?? CAST[n.cast]?.portrait };
     const radius = n.kind === 'cavallo' ? 1.62 : 0.7;
-    return add({ ...n, floor, z, who, actor, radius, near: REACH + radius - 0.7, height: n.kind ? 2.7 : 2.9, label: n.kind === 'cartello' ? `Leggi: ${n.name}` : `Parla con ${n.name}`, act: () => converse(pickTalk(n.talk, flags), who) });
+    return add({ ...n, floor, z, who, actor, radius, near: REACH + radius - 0.7, height: n.height ?? (n.kind ? 2.7 : 2.9), label: n.kind === 'cartello' ? `Leggi: ${n.name}` : `Parla con ${n.name}`, act: () => converse(pickTalk(n.talk, flags), who) });
   });
 
   for (const it of content.items) {
@@ -139,6 +145,7 @@ async function main() {
     const z = s.z + area.z;
     if (model.block) area.blocks.push({ x: s.x, z, w: model.block[0], d: model.block[1] });
     return add({ ...s, floor, z, secret: model, usedAt: -99, near: s.near ?? 2.2, height: s.height ?? 3, act: async () => {
+      if (s.to && flags.has(`piano:${s.to}`)) return sneak(s.to, exits[s.to]);
       if (!open(s.if)) return say(s.locked);
       const done = s.done && flags.has(s.after ?? s.id);
       if (done && !s.after) return say(s.done);
@@ -147,14 +154,21 @@ async function main() {
       if (seen.has(s.id)) return set(s.id);
       seen.add(s.id);
       set(s.id);
-      await say([['', `Curiosità trovata: ${seen.size} su ${secrets.length}.`], ...(seen.size === secrets.length ? content.secretsDone : [])]);
+      if (s.to) set(`piano:${s.to}`); // il passaggio è scoperto: si apre, e le curiosità di là entrano nel conto
+      await say([['', `Curiosità trovata: ${seen.size} su ${total()}.`], ...(seen.size === total() ? content.secretsDone : [])]);
+      if (s.to) await sneak(s.to, exits[s.to]);
     } });
   });
+  /** Quante curiosità ci sono: quelle delle stanze nascoste solo dopo averle scoperte. */
+  const total = () => secrets.filter((s) => !AREAS[s.floor].hidden || flags.has(`piano:${s.floor}`)).length;
+  // da ogni stanza nascosta si torna dove c'è il suo passaggio
+  const exits = {};
+  for (const s of secrets) if (s.to) exits[s.to] = add({ floor: s.to, x: AREAS[s.to].door[0], z: AREAS[s.to].door[1] + 1.5, near: 1.7, height: 4, label: 'Risali', hoist: true, act: () => sneak(s.floor, s) });
   const thing = (id) => byId[id];
   const seen = new Set(); // curiosità già viste
 
   content.trophies.forEach((t, i) => add({ floor: 'consiglio', x: council.places[i].x, z: council.places[i].z + AREAS.consiglio.z, near: 1.7, label: `Guarda: ${t.plaque}`, act: () => say(t.lines) }));
-  for (const id of Object.keys(AREAS)) add({ floor: id, ...landing(AREAS[id]), near: 1.7, height: 4.4, label: 'Prendi il montacarichi', hoist: true, act: () => callLift() });
+  for (const id of LIFT) add({ floor: id, ...landing(AREAS[id]), near: 1.7, height: 4.4, label: 'Prendi il montacarichi', hoist: true, act: () => callLift() });
 
   // freccia che rimbalza sopra il prossimo obiettivo
   const arrow = new THREE.Group();
@@ -187,10 +201,13 @@ async function main() {
     const o = visiting ? null : objective(content.objectives, flags);
     const to = o && (byId[o.at]?.floor ?? o.at.replace('piano:', '')); // a che piano è il prossimo obiettivo
     const away = o && to !== here;
-    $('#goal').textContent = visiting ? `Visita libera · ${seen.size} curiosità su ${secrets.length}` : o ? `${o.text}${away ? ` · piano ${AREAS[to].n}` : ''}` : content.finished;
+    $('#goal').textContent = visiting ? `Visita libera · ${seen.size} curiosità su ${total()}` : o ? `${o.text}${away ? ` · piano ${AREAS[to].n}` : ''}` : content.finished;
     arrow.userData = { at: !o ? null : away ? things.find((t) => t.hoist && t.floor === here) : byId[o.at], floor: away ? to : null };
     yard.patches.visible = flags.has('muro');
-    for (const s of secrets) s.secret.swap?.(flags.has(s.after));
+    for (const s of secrets) {
+      s.secret.swap?.(flags.has(s.after));
+      if (s.to && flags.has(`piano:${s.to}`)) s.label = s.enter;
+    }
   }
 
   /** Dice le battute una alla volta: "testo" è di chi si ha davanti, ["NOME", "testo"] di altri ("TU" = giocatore, "" = narratore). */
@@ -281,7 +298,7 @@ async function main() {
   const lift = $('#lift');
   let picked = null;
   function callLift() {
-    $('#lift ol').replaceChildren(...Object.keys(AREAS).map((id) => {
+    $('#lift ol').replaceChildren(...LIFT.map((id) => {
       const f = planOf(id);
       const li = document.createElement('li');
       const b = Object.assign(document.createElement('button'), { type: 'button', disabled: id === here });
@@ -363,6 +380,23 @@ async function main() {
     set(`piano:${id}`);
   }
   let travelling = false;
+
+  /** Da una stanza nascosta all'altra parte del passaggio, in dissolvenza. at = la cosa accanto a cui si sbuca. */
+  async function sneak(id, at) {
+    partner = null;
+    box.hidden = true;
+    $('#fade').classList.remove('clear');
+    await pause(360);
+    here = id;
+    pos.set(at.x + 0.6, AREAS[id].y, at.z + 1.6);
+    player.group.rotation.y = 0.35;
+    snap = true;
+    light();
+    refresh();
+    music.change(AREAS[id].hidden ? id : 'cantiere');
+    $('#fade').classList.add('clear');
+    announce(id);
+  }
 
   function light() {
     lamps.forEach((l, i) => {
@@ -569,7 +603,7 @@ async function main() {
     const wide = travelling || overview;
     for (const [id, f] of Object.entries(floors)) {
       const far = Math.abs(AREAS[id].y - pos.y);
-      f.g.visible = wide || far < 8.5;
+      f.g.visible = (wide && !AREAS[id].hidden) || far < 8.5;
       if (f.g.visible && (wide || far < 1)) f.update(STILL ? 1 : t, dt, pos);
     }
     if (here === 'tetto' || wide) floors.tetto.update(t); // le lastre cadono anche con le animazioni ridotte

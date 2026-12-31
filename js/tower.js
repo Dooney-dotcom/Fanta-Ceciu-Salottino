@@ -18,6 +18,7 @@ export const AREAS = {
   sogni: storey(1),
   piazzale: { n: 0, y: 0, z: 0, x0: -17, x1: 17, z0: -7, z1: 9, cam: [6.6, 14, 1.9], blocks: [] },
   fondamenta: { n: -1, y: -10, z: 0, x0: -15.4, x1: 13, z0: -6.9, z1: 7.2, cam: [4.8, 13, 2.2], blocks: [] },
+  archivio: { n: -2, y: -80, z: 0, x0: -18.7, x1: 18.7, z0: -6.5, z1: 7, cam: [4.8, 12.6, 2.5], blocks: [], hidden: true, door: [-13, -7.7] }, // fuori dal montacarichi e dalla vista: ci si passa in dissolvenza
 };
 /** Aggiunge un ingombro a un'area, in coordinate dell'area. */
 export const blocker = (area) => (x, z, w, d) => { const b = { x, z: z + area.z, w, d }; area.blocks.push(b); return b; };
@@ -48,6 +49,7 @@ export const plate = (parent, tex, w, h, pos, rot) => mesh(parent, new THREE.Pla
 // --- cielo ------------------------------------------------------------------------------
 // un'atmosfera per altezza: cielo in alto e all'orizzonte, sole, quanta luce, stelle
 const MOODS = [
+  { y: -80, top: 0x120a0c, low: 0x1c1014, sun: 0xffd9b0, light: 0.36, env: 0.4, stars: 0 },
   { y: -10, top: 0x071a20, low: 0x0d2b31, sun: 0xa8ece2, light: 0.42, env: 0.42, stars: 0 },
   { y: -3, top: 0x4fa5ea, low: 0xd3ecff, sun: 0xfff6e8, light: 0.9, env: 0.9, stars: 0 },
   { y: 0, top: 0x4fa5ea, low: 0xd8efff, sun: 0xfff6e8, light: 1, env: 1, stars: 0 },

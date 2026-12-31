@@ -72,13 +72,13 @@ export function trophy(parent, x, y, z, size, color = 0xf2c14e) {
 }
 
 /** Poltrona a pozzetto: schienale curvo in velluto, cuscini, piedini dorati. */
-function armchair(parent, { x, y, z, rotY }) {
+export function armchair(parent, { x = 0, y = 0, z = -SIT_Z, rotY = 0, color = 0xc93a20, soft = 0xe85a3c }) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   g.rotation.y = rotY;
   parent.add(g);
-  const velvet = std(0xc93a20, 0.8);
-  const cushion = std(0xe85a3c, 0.85);
+  const velvet = std(color, 0.8);
+  const cushion = std(soft, 0.85);
   const gold = std(GOLD, 0.3, 0.7);
   // guscio: mezzo anello aperto davanti, con i bordi smussati
   const s = new THREE.Shape();

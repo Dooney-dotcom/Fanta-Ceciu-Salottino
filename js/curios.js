@@ -5,6 +5,7 @@ import { ballTexture, heading } from './studio.js';
 import { glowMap } from './luminarie.js';
 import { plate, sign } from './tower.js';
 import { toilet } from './yard.js';
+import { HIDDEN } from './archive.js';
 
 // Le curiosità del cantiere: tutto quello che si può guardare, bussare o azionare in giro per i piani.
 // Ognuna è { group, block, update(t, close, since) }: close = 0 lontano … 1 vicinissimo, since = secondi da quando la si è usata, block = ingombro [w, d].
@@ -26,6 +27,7 @@ function lamp(parent, color, r, pos) {
 const drawing = (w, h, draw) => new THREE.MeshBasicMaterial({ map: canvasTexture(w, h, draw), transparent: true, toneMapped: false, depthWrite: false });
 
 const KINDS = {
+  ...HIDDEN,
   /** Idolo di pietra con il punteggio inciso in fronte. */
   idolo({ text, alt }) {
     const group = new THREE.Group();

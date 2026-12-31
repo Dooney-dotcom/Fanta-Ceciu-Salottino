@@ -12,7 +12,12 @@ const all = [...c.npcs, ...c.items, ...c.secrets];
 const floors = new Set(c.floors.map((f) => f.id));
 const ids = new Set([...all.map((x) => x.id), ...c.floors.map((f) => `piano:${f.id}`)]);
 assert.equal(new Set(all.map((x) => x.id)).size, all.length, 'due cose con lo stesso id');
-assert.deepEqual([...floors].sort(), ['consiglio', 'fondamenta', 'piazzale', 'progetto', 'sogni', 'tetto']);
+assert.deepEqual([...floors].sort(), ['archivio', 'consiglio', 'fondamenta', 'piazzale', 'progetto', 'sogni', 'tetto']);
+// nella stanza nascosta si entra solo da una curiosità che sta su un altro piano, e niente della storia ci passa
+const ways = c.secrets.filter((s) => s.to);
+assert.deepEqual(ways.map((s) => s.to), ['archivio']);
+for (const s of ways) assert.ok(s.floor !== s.to && s.enter && s.after === `piano:${s.to}` && !s.done, `passaggio incompleto: ${s.id}`);
+for (const o of c.objectives) assert.notEqual(all.find((x) => x.id === o.at)?.floor, 'archivio', `obiettivo nella stanza nascosta: ${o.text}`);
 for (const x of all) assert.ok(floors.has(x.floor ?? 'piazzale'), `${x.id}: il piano "${x.floor}" non esiste`);
 for (const f of c.floors) assert.ok(!f.if || (f.closed && f.locked.length), `${f.id}: manca cosa dire quando è chiuso`);
 const flags = new Set();

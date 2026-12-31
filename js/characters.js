@@ -137,6 +137,13 @@ function jacket({ torso, chest, look }, { shirt = WHITE, vest, tie, stripes, bot
   cloth(0.55, 0.572, () => 0.215, () => 0.3, 0.012, ink);
 }
 
+/** Maniche corte: sotto c'è il braccio nudo, o tatuato. */
+const shortSleeves = (arms, bare, cloth) => arms.forEach((arm, i) => {
+  const s = SIDES[i];
+  mesh(arm, limb([[s * 0.017, -0.16, -0.01], [s * 0.01, -0.27, -0.005], [0, -0.42, 0.02]], [0.128, 0.122, 0.098], { sides: 18 }), bare);
+  mesh(arm, limb([[-s * 0.05, 0.01, 0], [s * 0.02, -0.08, -0.005], [s * 0.016, -0.21, -0.013]], [0.12, 0.135, 0.15], { sides: 18 }), cloth);
+});
+
 const cuffs = (arms, color) => arms.forEach((arm) => mesh(arm, G.cyl(0.108, 0.103, 0.05, 24), soft(color), { pos: [0, -0.385, 0.02], rot: [-0.12, 0, 0] }));
 
 function hand(parent, s, color) {
@@ -507,13 +514,35 @@ const OUTFITS = {
     const print = canvasTexture(256, 256, (g, w) => (look.print === 'clown' ? paintClown : paintMask)(g, w));
     const m = mesh(torso, chest.patch(0.2, 0.68, () => -0.24, () => 0.24, 0.012), new THREE.MeshStandardMaterial({ map: print, transparent: true, roughness: 0.8 }), { shadow: false, receive: true });
     m.userData.keep = true;
-    // maniche corte: sotto c'è il braccio nudo, o tatuato
-    const bare = look.tattoo ? tattoo() : soft(look.skin);
-    arms.forEach((arm, i) => {
-      const s = SIDES[i];
-      mesh(arm, limb([[s * 0.017, -0.16, -0.01], [s * 0.01, -0.27, -0.005], [0, -0.42, 0.02]], [0.128, 0.122, 0.098], { sides: 18 }), bare);
-      mesh(arm, limb([[-s * 0.05, 0.01, 0], [s * 0.02, -0.08, -0.005], [s * 0.016, -0.21, -0.013]], [0.12, 0.135, 0.15], { sides: 18 }), soft(look.shirt));
+    shortSleeves(arms, look.tattoo ? tattoo() : soft(look.skin), soft(look.shirt));
+  },
+
+  // Il padrone di casa: riccioli mossi, occhiali neri, orecchini a cerchio, maglietta bianca con la spirale
+  homebody(c) {
+    const { torso, chest, head, arms, look } = c;
+    hair(head, look.hair, { front: 0.8, nape: 2.5, volume: 0.1, strands: 12 });
+    curls(head, look.hair, 2.5);
+    locks(head, look.hair, [[-0.62, 0.72, -0.12, 0.36, 0.1, 0.15], [-0.3, 0.64, -0.12, 0.42, 0.11, 0.16], [0.02, 0.62, 0.1, 0.42, 0.11, 0.16], [0.34, 0.64, 0.14, 0.4, 0.11, 0.16], [0.66, 0.72, 0.12, 0.36, 0.1, 0.15]]);
+    glasses(head);
+    for (const s of SIDES) mesh(head, G.torus(0.058, 0.014), soft(0xc3c9d0), { pos: [s * 0.65, -0.24, 0.05], rot: [0, s * 0.6, 0], shadow: false });
+    mesh(torso, G.torus(0.15, 0.026), soft(look.shirt), { pos: [0, 0.9, 0.01], rot: [Math.PI / 2 + 0.12, 0, 0], shadow: false });
+    const spiral = canvasTexture(256, 160, (g, w, h) => {
+      g.fillStyle = '#3f7fb5';
+      g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#ffffff';
+      g.lineCap = 'round';
+      g.translate(w / 2, h / 2);
+      g.rotate(-0.35);
+      g.scale(1.75, 1);
+      for (const start of [0, Math.PI]) {
+        g.beginPath();
+        for (let a = 0.4; a < 7.6; a += 0.1) g.lineTo(Math.cos(a + start) * (5 + a * 9.5), Math.sin(a + start) * (5 + a * 9.5));
+        g.lineWidth = 11;
+        g.stroke();
+      }
     });
+    mesh(torso, chest.patch(0.44, 0.62, () => -0.135, () => 0.135, 0.012), new THREE.MeshStandardMaterial({ map: spiral, roughness: 0.8 }), { shadow: false, receive: true }).userData.keep = true;
+    shortSleeves(arms, soft(look.skin), soft(look.shirt));
   },
 
   // Quella dei pronostici: capelli lunghi con la frangia, completo nero su una maglia chiara, microfonino e cannocchiale
@@ -563,7 +592,7 @@ const OUTFITS = {
     cuffs(arms, look.tee);
   },
 
-  // Calciatore in divisa: maglia col numero, maniche corte, pantaloncini, calzettoni. Solo in piedi; look.pants = colore della pelle. cut = taglio di capelli
+  // Calciatore in divisa: maglia col numero, maniche corte, pantaloncini, calzettoni; look.pants = colore della pelle. Seduto (senza standing) porta i pantaloni della tuta. cut = taglio di capelli
   player(c) {
     const { group, torso, chest, head, arms, look } = c;
     const long = look.cut === 'long';
@@ -589,11 +618,15 @@ const OUTFITS = {
       mesh(arm, G.torus(0.142, 0.02), trim, { pos: [s * 0.016, -0.24, -0.013], rot: [Math.PI / 2, 0, 0], shadow: false });
     });
     if (look.armband) mesh(arms[1], limb([[0.017, -0.1, -0.007], [0.016, -0.17, -0.012]], [0.153, 0.158], { sides: 18, rings: 4 }), soft(0xffffff));
-    for (const s of SIDES) {
+    if (look.standing) for (const s of SIDES) {
       mesh(group, limb([[s * 0.12, 0.68, 0], [s * 0.15, 0.54, 0.01], [s * 0.165, 0.42, 0.015]], [0.17, 0.185, 0.19], { sides: 18 }), trim);
       mesh(group, limb([[s * 0.165, 0.28, 0.005], [s * 0.17, 0.14, 0]], [0.162, 0.158], { sides: 18, rings: 6 }), soft(look.socks ?? look.shirt));
     }
     if (look.beer) pint(arms[1], [0, -0.53, 0.12]);
+    if (look.mug) { // una tazza di tisana
+      mesh(arms[1], G.cyl(0.1, 0.09, 0.2, 24), soft(look.mug), { pos: [0, -0.52, 0.13] });
+      mesh(arms[1], G.cyl(0.085, 0.085, 0.01, 24), soft(0xb98a3a), { pos: [0, -0.418, 0.13], shadow: false });
+    }
     if (look.suitcase) {
       const leather = soft(0x8a4f2a);
       mesh(arms[0], G.rbox(0.62, 0.44, 0.2, 0.05), leather, { pos: [0, -0.83, 0.05] });

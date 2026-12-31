@@ -1,0 +1,41 @@
+/* La casa usa le schermate del borgo (borgo.css): qui solo colori, cornetti e la modalità silenzio */
+.casa { --ink: #1c2a3a; --soft: #526478; --paper: #fdfbf6; --mist: #e8eff5; --line: #cbd8e3; --accent: #2f6fa5; --on-accent: #fff; --tomato: #b3402c; --ring: #2f6fa5; --backdrop: rgba(14, 22, 50, .55); background: #1a2447; }
+.casa .panel-outcome { background: #dfeaf3; }
+.casa [data-kind="jars"] .panel-outcome { background: #f7dfb8; }
+
+/* il cornetto: alla crema, vuoto, ancora crudo */
+.casa .tray li::before { width: 34px; height: 20px; border: 0; border-radius: 50% 50% 42% 42% / 85% 85% 22% 22%; background: repeating-linear-gradient(100deg, #cf8a37 0 6px, #b87326 6px 8px); }
+.casa .tray.empty li::before { border: 2px dashed #b87326; background: none; }
+.casa .tray.oven li::before { background: repeating-linear-gradient(100deg, #f1d9a9 0 6px, #e2c48c 6px 8px); }
+
+/* bussando: una risposta sola, grande */
+[data-kind="knock"] .panel-card { padding: 8px 0 4px; }
+[data-kind="knock"] .panel-card p { font-size: 20px; }
+
+/* silenzio: spariscono pulsanti e riquadri, restano la finestra e una frase alla volta */
+.lounge:has(#panel[open][data-kind="quiet"]) :is(.toolbar, .lounge-nav) { opacity: 0; pointer-events: none; }
+.casa #panel[data-kind="quiet"] { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; cursor: pointer; }
+.casa #panel[data-kind="quiet"]::backdrop { background: none; }
+[data-kind="quiet"] .panel-box { position: static; height: 100%; background: none; box-shadow: none; pointer-events: none; }
+[data-kind="quiet"] .panel-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[data-kind="quiet"] .panel-close { position: fixed; right: 20px; top: 16px; pointer-events: auto; color: #fff; background: rgba(14, 22, 50, .45); }
+[data-kind="quiet"] .panel-body { position: static; overflow: visible; background: none; }
+[data-kind="quiet"] .panel-card { position: fixed; inset: auto 0 12vh; padding: 0 24px; border: 0; text-align: center; opacity: 0; animation: whisper 7s ease-in-out both; }
+[data-kind="quiet"] .panel-card h3 { font-size: clamp(24px, 3.4vw, 40px); font-weight: 600; color: #fff; text-shadow: 0 2px 18px rgba(8, 12, 34, .9), 0 0 3px rgba(8, 12, 34, .7); }
+[data-kind="quiet"] .panel-card p { display: none; }
+[data-kind="quiet"] .panel-card:nth-child(1) { animation-delay: 1.5s; }
+[data-kind="quiet"] .panel-card:nth-child(2) { animation-delay: 9s; }
+[data-kind="quiet"] .panel-card:nth-child(3) { animation-delay: 16.5s; }
+[data-kind="quiet"] .panel-card:nth-child(4) { animation-delay: 24s; }
+[data-kind="quiet"] .panel-card:nth-child(5) { animation-delay: 31.5s; }
+[data-kind="quiet"] .panel-card:nth-child(6) { animation-delay: 39s; }
+[data-kind="quiet"] .panel-card:nth-child(7) { animation-delay: 46.5s; }
+[data-kind="quiet"] .panel-card:last-child { animation-name: settle; } /* l'ultima resta */
+@keyframes whisper { 0%, 100% { opacity: 0; } 22%, 78% { opacity: 1; } }
+@keyframes settle { from { opacity: 0; } 22%, to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) { /* tutte insieme, ferme */
+  .casa [data-kind="quiet"] .panel-body { position: fixed; inset: auto 0 8vh; display: grid; gap: 6px; }
+  .casa [data-kind="quiet"] .panel-card { position: static; opacity: 1; animation: none; }
+}
+@media (max-width: 600px) { .casa .lounge-nav { display: grid; grid-template-columns: repeat(4, 1fr); box-sizing: border-box; width: calc(100% - 16px); } } /* sette pulsanti, su due righe */

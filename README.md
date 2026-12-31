@@ -15,13 +15,15 @@ Supabase e servono un account, creato da chi gestisce il sito.
 python3 -m http.server 8000   # poi apri http://localhost:8000/
 node test/parser.test.mjs     # test del parser
 node test/tunes.test.mjs      # test dei motivetti
+node test/plan.test.mjs       # test della mappa: niente si sovrappone
 ```
 
 ## La mappa (`mappa.html`)
 
-Il centro del gioco: Bologna in miniatura, nord in alto, con i luoghi da cliccare (salottino, bar, borgo, Gazzetta, sede, cantiere; tana; per la baia c'è l'aeroporto). Da ognuno si torna con "Mappa".
-Bordo campo si raggiunge solo dal salottino, le fogne solo dal bar. Un luogo senza testi in `studio` è chiuso: niente cartello né pulsante. Ci si sposta trascinando e si ingrandisce con rotella, due dita o i pulsanti + e −; da lontano i nomi dei monumenti spariscono.
-`js/mappa` (luoghi e dove portano), `js/city` (scenografia: luoghi in `PLACES`, nomi dei monumenti in `CAPTIONS`, spazi dove non si costruisce in `TAKEN`, strade, case, chi passeggia), `js/room`.
+Il centro del gioco: Bologna in miniatura, nord in alto, con i luoghi da cliccare (salottino, bar, borgo, Gazzetta, sede, cantiere, tana, casa; per la baia c'è l'aeroporto). Da ognuno si torna con "Mappa".
+Bordo campo si raggiunge solo dal salottino, le fogne solo dal bar. Un luogo senza testi in `studio` è chiuso: niente cartello né pulsante. Ci si sposta trascinando e si ingrandisce con rotella, due dita o i pulsanti + e −; da lontano al posto dei nomi dei monumenti ci sono quelli dei quartieri, e le minuzie (gente, lampioni, macchine in sosta) si spengono.
+`js/mappa` (luoghi e dove portano), `js/plan` (la pianta: luoghi in `PLACES`, monumenti in `SIGHTS`, strade, colli, isolati e cosa c'è in ognuno; `SPREAD` è la grandezza della città), `js/chart` (il disegno del terreno), `js/quarters` (case, alberi, ponti, autostrada), `js/traffic` (treni, macchine, passanti), `js/city` (modelli di monumenti e luoghi, cartelli, ombre), `js/room`.
+Per spostare o aggiungere un luogo si cambia `js/plan` e si lancia il test: dice se tocca una strada, il fiume o un altro luogo. Le case si spostano da sole.
 
 ## Il salotto a riposo
 
@@ -49,7 +51,7 @@ Il menu "Tema" salta a una sezione, "Salottino" torna al salotto.
 
 ## Grafica
 
-`css/style.css` ha colori e componenti comuni (variabili in `:root`); `gazzetta.css`, `sede.css`, `borgo.css`, `baia.css` (sopra `borgo.css`) e `cantiere.css` cambiano solo quello che è diverso. Il carattere è Archivo
+`css/style.css` ha colori e componenti comuni (variabili in `:root`); `gazzetta.css`, `sede.css`, `borgo.css`, `baia.css` e `casa.css` (sopra `borgo.css`) e `cantiere.css` cambiano solo quello che è diverso. Il carattere è Archivo
 (`asset/fonts`), variabile in peso e larghezza; "Archivo Scena" è lo stesso file, stretto, per le scritte dentro le scene 3D. Le icone stanno in `asset/icons.svg`.
 
 ## Dati di lavagna, coppe e personaggi
@@ -124,6 +126,16 @@ la città e, giù dal tombino, la cantina dei giochi truccati. Il dado fa saltel
 `tana`: `{ nome, insegna, motto, tv, bar, cartello, cantina, vetrina, bilancio, comunicati, risultati (come nel borgo), gatto, giochi, castighi: [{ titolo, testo, esito }],
 gente: { mister, vice, capitano, vicecapitano, bomber, castigato, guardia, dimenticato: { nome, ruolo, frasi: [testo], ritratto } } }`.
 
+## La casa (`casa.html`)
+
+La sede di una squadra in silenzio stampa: una casetta in sezione, di sera e sotto la neve, con la finestra sullo stadio. Il
+portavoce è il lupo che dorme sul tappeto. "Silenzio" avvicina la camera alla finestra, abbassa le luci e fa passare una frase alla volta.
+
+`js/casa` (chi c'è e cosa si clicca), `js/den` (scenografia), `js/wolf` (il lupo), `js/room`. I testi stanno in `studio`, alla voce
+`casa`: `{ nome, insegna, zerbino, chiamata, tv, vetrina, bilancio, comunicati, risultati (come nel borgo),
+dispensa, asta: [{ titolo, testo, esito }], coinquilino: [{ titolo, testo }] (una risposta ogni volta che si bussa),
+silenzio: [{ titolo, testo }] (massimo 7: i tempi sono in css/casa.css), gente: { padrone, lupo, bomber, portieri, panchinaro, veterano, autogol } }`.
+
 ## Il cantiere (`cantiere.html`)
 
 Una torre in costruzione su un'isola sospesa, aperta davanti come una casa di bambola: sei piani uniti da un montacarichi, e più si sale più è tardi.
@@ -135,6 +147,7 @@ Comandi: frecce o WASD, oppure tocco dove andare; Spazio / Invio / E per parlare
 - `js/tower`: `AREAS` (quota, confini e camera di ogni piano), isola, scheletro, gru, calendario, cielo che cambia con l'altezza.
 - `js/yard` (piazzale) e `js/floors` (fondamenta, sogni, progetto, consiglio): le scenografie. `js/curios`: le curiosità, una funzione per `kind`.
 - `js/games`: la gru e i rigori.
+- `js/archive`: la stanza nascosta (`archivio`), le sue curiosità e la talpa.
 
 Tutti i testi stanno in un JSON: con il login quello vero, dalla tabella `gioco` di Supabase, altrimenti la demo inventata `demo/cantiere.json`,
 che fa da esempio del formato. In locale vince `data/cantiere.json`, se c'è (non versionato).
@@ -142,6 +155,9 @@ che fa da esempio del formato. In locale vince `data/cantiere.json`, se c'è (no
 - `npcs`, `items` e `secrets` hanno `floor` (senza, `piazzale`) e `x`, `z` rispetto al piano. `floors[].if` = segni che servono per entrarci.
 - Segni: parlare (`set`), raccogliere o usare qualcosa (il suo `id`), arrivare a un piano (`piano:<id>`), `visita`. Gli obiettivi (`at`) puntano a uno di questi `id`.
 - `chatter`: le nuvolette che escono da sole quando nessuno parla col giocatore (con `js/banter`): `{ if?, lines: [[id, testo], ...] }`, tutti dello stesso piano.
+- Un piano con `hidden` in `AREAS` non è nel montacarichi e non si vede da fuori: ci porta solo la curiosità con `to: "<id>"` (`enter` = l'etichetta quando il passaggio è
+  aperto, `after: "piano:<id>"` lo tiene aperto). Le curiosità di là entrano nel conto solo dopo averla scoperta. Il suo motivetto, in `js/tunes`, si chiama come il piano.
+- `seat: true` = il personaggio sta seduto in poltrona; `scale` ne cambia la taglia.
 - `game` in una risposta o in una curiosità fa partire un gioco: `gru` o `rigori`. `front`, nel codice, è per le cose grandi da guardare di fronte.
 
 `node test/cantiere.test.mjs [file.json]` gioca la storia fino in fondo e controlla che non si blocchi.

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1a2447">
+  <title>La Casa</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/borgo.css">
+  <link rel="stylesheet" href="css/casa.css">
+  <link rel="preload" as="font" type="font/woff2" href="asset/fonts/archivo.woff2" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="lounge borgo casa">
+  <header class="toolbar">
+    <a class="pill" href="mappa.html"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#map"/></svg>Mappa</a>
+    <p id="notice" class="pill" role="status" hidden></p>
+  </header>
+
+  <canvas id="stage" aria-label="La casa: la finestra sullo stadio sotto la neve, il lupo sul tappeto, il tavolo, la cucina"></canvas>
+  <span id="tag" class="tag" aria-hidden="true"></span>
+
+  <section class="dialog" aria-live="polite">
+    <img class="portrait" alt="" hidden>
+    <div class="dialog-name"></div>
+    <p class="dialog-text"></p>
+    <span class="dialog-arrow" aria-hidden="true"></span>
+    <span class="dialog-counter" hidden></span>
+  </section>
+
+  <!-- le stesse cose che si cliccano in scena; room.js aggiunge i personaggi, per la tastiera -->
+  <nav class="lounge-nav" aria-label="Casa">
+    <button type="button" data-spot="finestra" hidden class="main"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#snow"/></svg>Silenzio</button>
+    <button type="button" data-spot="colazione" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#pastry"/></svg>Colazione</button>
+    <button type="button" data-spot="asta" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#ticket"/></svg>Asta</button>
+    <button type="button" data-spot="dispensa" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#jar"/></svg>Dispensa</button>
+    <button type="button" data-spot="porta" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#door"/></svg>Toc toc</button>
+    <button type="button" data-spot="frigo" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#news"/></svg>Frigo</button>
+    <button type="button" data-spot="tv" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#score"/></svg>Stagione</button>
+  </nav>
+
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="panel-box">
+      <header class="panel-head"><h2 id="panel-title"></h2><button type="button" class="panel-close" aria-label="Chiudi"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#close"/></svg></button></header>
+      <div class="panel-body"></div>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/casa.js"></script>
+</body>
+</html>

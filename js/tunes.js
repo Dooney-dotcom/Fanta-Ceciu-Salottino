@@ -106,6 +106,7 @@ function phrase(text, sing, { meter = 4, from = 0 } = {}) {
     if (at !== meter) throw new Error(`Battuta di ${at} movimenti: ${bar}`);
   });
 }
+const rnd = (i) => (((Math.sin(i * 127.1 + 3.7) * 43758.5453) % 1) + 1) % 1;
 const swing = (at) => (at % 1 === 0.5 ? at + SWING - 0.5 : at);
 
 // --- la mappa: valzer da passeggiata sotto i portici, con la fisarmonica ---
@@ -293,6 +294,55 @@ const cantiere = {
   },
 };
 
+// --- l'archivio nascosto: chitarra e basso latini, come da un disco consumato ---
+const archivio = {
+  bpm: 92,
+  beats: 16 * 4,
+  gain: 0.9,
+  play({ note, hiss }) {
+    'Am Am Dm E7 Am Am Dm E7 F C Dm Am F Dm E7 E7'.split(' ').forEach((name, i) => {
+      const at = i * 4;
+      for (const [b, up] of [[0, 0], [1.5, 7], [2.5, 12], [3, 7]]) note('triangle', root(name, 33) + up, at + b, 0.8, 0.27, { cutoff: 700 });
+      for (const b of [0.5, 1, 2, 2.5, 3.5]) voicing(name, 52).forEach((midi, n) => note('triangle', midi, at + b + n * 0.025, 0.4, b % 1 ? 0.05 : 0.035, { cutoff: 2400, pan: -0.35 })); // la plettrata
+      for (const b of [1, 3]) hiss(at + b, 0.12, 0.05, 1500, { type: 'bandpass', pan: 0.35 });
+      for (const b of [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5]) hiss(at + b, 0.09, b % 1 ? 0.012 : 0.007, 6500, { pan: 0.4 });
+      hiss(at + rnd(i) * 3, 0.05, 0.03, 3200, { type: 'bandpass' }); // i graffi del disco
+    });
+    phrase(`A4:.5 C5:.5 E5:1.5 D5:.5 C5:1 | B4:.5 C5:.5 A4:2 -:1 | D5:.5 F5:.5 A5:1.5 G5:.5 F5:1 | E5:1 G#4:1 B4:2 | A4:.5 C5:.5 E5:1.5 F5:.5 E5:1 | C5:.5 B4:.5 A4:2 -:1 | F5:1 E5:.5 D5:1.5 F5:1 | E5:3 -:1
+      | A5:1.5 G5:.5 F5:1 C5:1 | G5:1.5 F5:.5 E5:2 | F5:1 E5:.5 D5:.5 A4:2 | C5:1.5 B4:.5 A4:2 | A4:1 C5:1 F5:2 | D5:1 F5:1 A5:2 | G#5:1.5 F5:.5 E5:1 D5:1 | E5:1 -:3`, (at, midi, len) => {
+      note('sawtooth', midi, at, len * 0.95, 0.045, { cutoff: 1900, attack: 0.02, hold: 0.5, pan: 0.15, echo: 0.3 });
+      note('triangle', midi, at, len, 0.07, { cutoff: 3000, pan: 0.15 });
+    });
+  },
+};
+
+// --- la casa: ninna nanna di pianoforte in tre quarti, con la stufa che scoppietta ---
+const casa = {
+  bpm: 84,
+  beats: 24 * 3,
+  gain: 1.1,
+  play({ note, hiss }) {
+    'Fmaj7 Fmaj7 Bbmaj7 Bbmaj7 Am7 Dm7 Gm7 C7 Fmaj7 Fmaj7 Bbmaj7 Bbmaj7 Am7 Dm7 Gm7 C7 Dm7 Am7 Bbmaj7 Fmaj7 Gm7 C7 Fmaj7 C7'.split(' ').forEach((name, i) => {
+      const at = i * 3;
+      note('sine', root(name, 36), at, 3.2, 0.2, { attack: 0.02 });
+      note('triangle', root(name, 36), at, 1.6, 0.07, { cutoff: 600 });
+      voicing(name, 53).forEach((midi, n) => { // la mano sinistra culla: una nota alla volta
+        note('sine', midi, at + 0.5 + n * 0.5, 2.2, 0.05, { pan: -0.25, echo: 0.2 });
+        note('triangle', midi, at + 0.5 + n * 0.5, 0.7, 0.014, { cutoff: 1500, pan: -0.25 });
+      });
+      for (const k of [0, 1, 2]) hiss(at + rnd(i * 3 + k) * 2.8, 0.04, 0.012 + rnd(i + k * 7) * 0.02, 1400 + rnd(i * 5 + k) * 2200, { type: 'bandpass', pan: 0.45 }); // la stufa
+      if (i % 4 === 0) hiss(at, 9, 0.008, 420, { type: 'bandpass', to: 700, attack: 3, pan: -0.5 }); // il vento fuori
+    });
+    phrase(`A5:2 G5:1 | E5:2 C5:1 | D5:1.5 F5:.5 A5:1 | G5:2 -:1 | C5:1 E5:1 G5:1 | F5:2 D5:1 | Bb4:1 D5:1 F5:1 | E5:2 -:1
+      | A5:2 G5:1 | E5:2 C5:1 | D5:1.5 F5:.5 A5:1 | C6:2 -:1 | G5:1 E5:1 C5:1 | F5:2 A5:1 | G5:1.5 F5:.5 D5:1 | C5:2 -:1
+      | F5:2 E5:1 | C5:2 -:1 | D5:1 F5:1 Bb5:1 | A5:2 -:1 | G5:1.5 F5:.5 D5:1 | E5:1 G5:1 Bb4:1 | A4:3 | -:3`, (at, midi, len) => {
+      note('sine', midi, at, len + 1.2, 0.1, { pan: 0.15, echo: 0.3 });
+      note('triangle', midi, at, 0.6, 0.03, { cutoff: 2200, pan: 0.15 });
+      note('sine', midi + 12, at, 0.5, 0.012, { pan: 0.15, echo: 0.3 });
+    }, { meter: 3 });
+  },
+};
+
 // --- il salottino: bossa da salotto televisivo, piano elettrico e flauto ---
 const salottino = {
   bpm: 108,
@@ -317,4 +367,4 @@ const salottino = {
   },
 };
 
-export const TUNES = { bar, fogne, mappa, borgo, baia, castello, tana, gazzetta, sede, cantiere, salottino };
+export const TUNES = { bar, fogne, mappa, borgo, baia, castello, tana, casa, gazzetta, sede, cantiere, archivio, salottino };
