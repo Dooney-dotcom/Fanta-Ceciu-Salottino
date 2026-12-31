@@ -21,11 +21,11 @@
 .choices button:hover { background: var(--line); }
 .choosing .dialog-arrow { display: none; }
 
-#menu, #menu + a { margin-left: 0; }
+#menu, #menu ~ :is(a, .music) { margin-left: 0; }
 #floors:disabled { color: var(--soft); cursor: default; }
 
 /* ingresso: la scelta sta su un cartello di cantiere, la torre dietro */
-.starting :is(.toolbar > :not(a), #help, #act) { visibility: hidden; }
+.starting :is(.toolbar > :not(a, .music), #help, #act) { visibility: hidden; }
 #start {
   position: fixed; left: clamp(16px, 5vw, 80px); top: 50%; translate: 0 -50%; z-index: 3; width: min(440px, calc(100% - 32px)); padding: 34px 26px 26px;
   border-radius: 18px; background: var(--paper); box-shadow: var(--shadow); overflow: hidden;

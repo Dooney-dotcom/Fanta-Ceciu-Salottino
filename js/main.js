@@ -5,6 +5,7 @@ import { createPlayer } from './player.js';
 import { confetti, createIntro } from './intro.js';
 import { createPanels } from './panels.js';
 import { createBanter } from './banter.js';
+import { playMusic } from './music.js';
 import { parseEpisode, isPitchside } from './parser.js';
 import { CAST, HOST, ORACLE, PITCHSIDE, SEATS, seatsFor, reporterFor } from './cast.js';
 import { listEpisodes, loadEpisode, listElevens, loadElevens, loadStudio, episodeLabel } from './episodes.js';
@@ -290,4 +291,5 @@ async function start() {
 }
 
 authButton($('#auth'), false);
+playMusic('salottino');
 start().catch(showError);

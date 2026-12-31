@@ -4,6 +4,7 @@ import { signedClient } from './auth.js';
 import { makeCharacter } from './characters.js';
 import { createDialog } from './dialog.js';
 import { loadStudio } from './episodes.js';
+import { playMusic } from './music.js';
 import { createPanels } from './panels.js';
 import { addLights, pickSpot } from './scene.js';
 
@@ -18,13 +19,14 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * key = la voce di "studio" con i testi; closed = cosa dire se manca. Senza key si riceve tutto "studio", o {} se non si carica.
+ * music = il motivetto di js/tunes, se non si chiama come key.
  * build(scene, data, sun) → { spots, shots, update(t) }: spots e shots come in hq.js, update(t, camera, actors) (facoltativo) muove la scenografia, e volendo i personaggi.
  * places (facoltativo, in view) = più inquadrature nella stessa scena, ognuna { pos, look, reach, depth... }: si parte dalla prima. route = { pos: [...], look: [...] }: i punti da cui passa la camera andando dalla prima alla seconda (al ritorno li rifà all'indietro). from = { pos, look }: da dove arriva quando si apre la pagina. Oggetti e personaggi con place si vedono e si cliccano solo da lì; go(indice) ci porta.
  * people(data) → [{ id, name, color, lines, portrait, x, y, z, turn, patrol, look }]: y = altezza da terra, turn = dove guarda quando non parla
  * view (facoltativo) = inquadratura larga: fov, pos, look, drift (metri di cui la camera segue il mouse), reach (fin dove si può trascinare di lato, se non ci sta tutto), depth (distanza da quello che si trascina, se non è pos.z), reachZ (lo stesso, in profondità), zoom ([da, a]: di quanto si può avvicinare e allontanare, con rotella, due dita o pulsanti [data-zoom]), far (fin dove si vede)
  * objects(data, { panels, look, leave, go, db, say }) → { id: { label, ready, open } }: label e open ricevono l'indice dello spot; look(shot, show) avvicina la camera e apre una schermata; leave(shot, href) si avvicina e cambia pagina; say(id) fa parlare un personaggio, se intanto non succede altro.
  */
-async function enter({ key, closed, background, sun, light, build, people, objects, view }) {
+async function enter({ key, music = key, closed, background, sun, light, build, people, objects, view }) {
   const places = (view?.places ?? [{}]).map((p) => ({ ...VIEW, ...view, ...p }));
   let here = 0;
   let wide = places[here];
@@ -82,8 +84,10 @@ async function enter({ key, closed, background, sun, light, build, people, objec
     show();
   }
   $('#panel').addEventListener('close', () => { shot = null; });
+  const fadeMusic = playMusic(music);
   function leave(id, href) {
     look(id, () => mode.add('leaving'));
+    fadeMusic(0);
     setTimeout(() => { location.href = href; }, reducedMotion ? 0 : 900);
   }
   let flight = null; // il volo da un luogo all'altro: { path, gaze, k, seconds }
@@ -105,9 +109,10 @@ async function enter({ key, closed, background, sun, light, build, people, objec
     fly(wide, route);
     showButtons();
   }
-  addEventListener('pageshow', () => { // si può tornare con "indietro" e ritrovare la pagina com'era
+  addEventListener('pageshow', (e) => { // si può tornare con "indietro" e ritrovare la pagina com'era
     shot = null;
     mode.remove('leaving');
+    if (e.persisted) fadeMusic(1);
   });
   const SPOTS = {
     ...objects(data, { panels, look, leave, go, db, say: (id) => { if (!busy() && !mode.contains('leaving')) talk(actors.find((a) => a.id === id)); } }),

@@ -72,6 +72,9 @@ button.pill:hover, a.pill:hover { background: var(--mist); }
 button.pill { margin-left: auto; }
 a.pill { margin-left: auto; }
 #back, #to-map { margin-left: 0; }
+.pill.music { width: 44px; padding: 0; justify-content: center; }
+.pill.music .icon { margin: 0; }
+#auth ~ .music { margin-left: 0; }
 
 #notice { max-width: min(80vw, 380px); padding-block: 10px; font-weight: 550; }
 .pill[hidden] { display: none; }

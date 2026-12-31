@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { canvasTexture } from './toon.js';
 import { heading } from './studio.js';
+import { hushMusic } from './music.js';
 
 // Le luminarie da festa patronale: disegni di legno bianco tempestati di lampadine, i fuochi d'artificio e la pizzica.
 // Tutte le lampadine sono punti di una mesh sola: migliaia, ma un disegno solo per la scheda video.
@@ -241,6 +242,7 @@ export const glowMap = () => canvasTexture(128, 128, (g, w) => {
 let audio = null;
 let out = null;
 let started = -99;
+let ending = 0;
 
 /** Fa partire la festa; se c'è già, la ferma. */
 export function togglePizzica() {
@@ -248,6 +250,8 @@ export function togglePizzica() {
   audio ??= new AudioContext();
   audio.resume();
   started = now();
+  hushMusic(true); // il sottofondo della piazza lascia il posto
+  ending = setTimeout(hushMusic, FESTA * 1000, false);
   out = audio.createGain();
   out.gain.value = 0.5;
   out.connect(audio.destination);
@@ -291,6 +295,8 @@ export function togglePizzica() {
 }
 export function stopPizzica() {
   started = -99;
+  clearTimeout(ending);
+  hushMusic(false);
   out?.gain.setTargetAtTime(0, audio.currentTime, 0.05);
 }
 /** A che punto è la festa: k = quanto è forte (0–1), beat = passi dall'inizio. */

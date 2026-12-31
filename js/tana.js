@@ -8,12 +8,12 @@ const KIT = { outfit: 'player', standing: true, shirt: 0x1f7f78, trim: 0xf0c04a,
 const player = (skin, look) => ({ ...KIT, skin, pants: skin, ...look }); // pantaloncini: sotto si vede la pelle
 const below = (x, y, z) => ({ place: 1, x: CELLAR.x + x, y: CELLAR.y + y, z: CELLAR.z + z });
 const PEOPLE = {
-  mister: { place: 0, x: 0, y: 1.1, z: -0.6, color: '#0f5f5a', look: { outfit: 'sweeper', standing: true, earless: true, skin: 0xb8703f, hair: 0x6a3d22, iris: 0x3a5a2a, shirt: 0x0f5f5a, trim: 0xf08a3c, cap: 0x8a6a48, pants: 0x0f5f5a, shoes: 0x3a2c3c, gloves: 0xe59a8e, brows: 0.5, mood: 0.9 } },
+  mister: { place: 0, x: 0, y: 1.1, z: -0.6, color: '#22335f', look: { outfit: 'sweeper', standing: true, earless: true, skin: 0xb8703f, hair: 0x6a3d22, iris: 0x3a5a2a, shirt: 0x22335f, trim: 0xf4f2ec, cap: 0x22335f, pants: 0x22335f, shoes: 0xf1eee8, gloves: 0xf7f5f0, brows: 0.5, mood: 0.9 } },
   vice: { place: 0, x: -6.1, z: 1.9, turn: 0.25, color: '#2f7a3f', look: { outfit: 'manager', standing: true, skin: 0xf2c49c, hair: 0x4a3024, beard: 0x5a3c2a, shirt: 0x2f6f43, tee: 0xf6f1e6, tie: 0x34558c, pants: 0x2b3350, shoes: 0x5a321c, brows: -0.1, mood: 0.7 } },
   capitano: { place: 0, x: -10.6, z: 1.2, turn: -0.35, look: player(0xf0c39c, { cut: 'quiff', hair: 0x2b2220, stubble: 0.3, number: 14, armband: true }) },
   vicecapitano: { place: 0, x: 2.2, z: -4.6, patrol: 1.1, look: player(0xf0c39c, { cut: 'quiff', hair: 0x4a3024, stubble: 0.25, number: 11 }) },
   bomber: { place: 0, x: 10.2, z: 1.6, turn: -0.3, look: player(0xf4cfae, { cut: 'fade', hair: 0xd8b070, number: 9 }) },
-  castigato: { ...below(START[0], 0.22, START[1]), color: '#2f6a4a', look: { outfit: 'mallard', standing: true, earless: true, skin: 0xf3ecdc, patch: 0x8a6242, hair: 0x5a3e2a, iris: 0x4a2f1c, shirt: 0x8a5a7a, trim: 0xe0b04a, bill: 0xe8b23a, pants: 0xf3ecdc, shoes: 0xf0803c, gloves: 0xf3ecdc, brows: -0.9, mood: -0.8 } },
+  castigato: { ...below(START[0], 0.22, START[1]), color: '#2a62b5', look: { outfit: 'mallard', standing: true, earless: true, skin: 0xf8f6f0, hair: 0x3a3430, iris: 0x2b2624, shirt: 0x2f6cc4, trim: 0xffffff, bill: 0xf0b02e, pants: 0xf8f6f0, shoes: 0x2c2c30, gloves: 0xf0862c, brows: -0.9, mood: -0.8 } },
   guardia: { ...below(7.6, 0.2, 1.1), turn: -0.35, look: player(0x6a4530, { cut: 'fade', hair: 0x17120f, number: 15, brows: 0.3 }) },
   dimenticato: { ...below(-8.6, 0.2, 0.4), turn: 0.35, look: player(0xf0c39c, { cut: 'curly', hair: 0x5a3c28, shirt: 0xf0803c, socks: 0xf0803c, trim: 0x2f2236, number: 95, mood: -0.4, brows: -0.5 }) },
 };

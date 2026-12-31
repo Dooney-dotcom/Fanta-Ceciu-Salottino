@@ -322,7 +322,7 @@ function city(p, { insegna, bar, cartello, cantina }) {
     for (const s of [-1, 1]) { g.beginPath(); g.ellipse(w / 2 + s * 74, 128, 26, 56, s * 0.7, 0, 7); g.fill(); }
     g.beginPath(); g.ellipse(w / 2, 196, 74, 66, 0, 0, 7); g.fill();
     g.fillStyle = '#f3dcb8'; g.beginPath(); g.ellipse(w / 2, 226, 36, 30, 0, 0, 7); g.fill();
-    g.fillStyle = '#0f5f5a'; g.beginPath(); g.ellipse(w / 2, 142, 78, 30, 0, 0, 7); g.fill();
+    g.fillStyle = '#22335f'; g.beginPath(); g.ellipse(w / 2, 142, 78, 30, 0, 0, 7); g.fill();
     write(g, '10 c', w - 78, k - 58, 44, '#7a2f22');
   }), 1.75, 2.1, [0, 2.3, 0.14], [-0.08, 0, 0]);
 

@@ -22,6 +22,7 @@ const isOpen = (studio, id) => !PLACES[id].voce || !!studio[PLACES[id].voce];
 authButton(document.querySelector('#auth'), !!(await signedClient().catch(console.error)));
 
 openRoom({
+  music: 'mappa',
   background: 0xcfe6f2, sun: 0xfff0d8, light: 0.86,
   build: (scene, studio, sun) => buildCity(scene, Object.keys(PLACES).filter((id) => isOpen(studio, id)), sun, { borgo: studio.borgo?.nome, baia: studio.baia?.nome, castello: studio.castello?.nome, tana: studio.tana?.nome }),
   view: { pos: new Vector3(0, 28.4, 26), look: new Vector3(0, 0, 0.2), depth: 38.3, drift: 0.6, reach: 22, reachZ: 19, zoom: [0.24, 1.15], far: 180 },

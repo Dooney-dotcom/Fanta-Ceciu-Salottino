@@ -7,6 +7,7 @@ import { addLights } from './scene.js';
 import { createDialog } from './dialog.js';
 import { createBoard } from './board.js';
 import { createBanter } from './banter.js';
+import { playMusic } from './music.js';
 import { met, pickTalk, objective } from './quest.js';
 import { std, mesh } from './toon.js';
 import { ballTexture } from './studio.js';
@@ -67,6 +68,7 @@ const flags = new Set(); // cosa è già successo; il turno di lavoro si salva n
 async function main() {
   const [content] = await Promise.all([loadContent(), document.fonts.load('800 20px "Archivo Scena"').catch(console.error)]);
   document.title = content.title;
+  playMusic('cantiere');
 
   // --- scena -------------------------------------------------------------------
   const canvas = $('#stage');

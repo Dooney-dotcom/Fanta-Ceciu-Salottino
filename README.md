@@ -14,6 +14,7 @@ Supabase e servono un account, creato da chi gestisce il sito.
 ```sh
 python3 -m http.server 8000   # poi apri http://localhost:8000/
 node test/parser.test.mjs     # test del parser
+node test/tunes.test.mjs      # test dei motivetti
 ```
 
 ## La mappa (`mappa.html`)
@@ -44,7 +45,7 @@ Il menu "Tema" salta a una sezione, "Salottino" torna al salotto.
 
 `parser` (md → battute), `cast` (personaggi, alias, colori), `toon` (materiali, texture), `sculpt` (superfici scolpite: capelli, vestiti, mani), `faces` (volti dipinti),
 `characters` (personaggi chibi), `studio` (scenografia: maxischermo, poltrone, arredo), `pitchside` (bordo campo, dentro la TV), `scene` (luci, camera), `dialog` (box testo), `board` (grafiche), `panels` (schermate che si aprono dagli oggetti), `banter` (battibecchi), `decor` (Natale, cornetti, freccia), `garden` (l'orto a bordo campo),
-`intro` (sigla), `logo` (il logo che si compone), `jingle` (la musica, generata dal codice), `player` (avanti/indietro), `episodes` (elenco e caricamento puntate), `auth` (login Supabase), `login` (pagina iniziale), `main` (collega tutto il salotto).
+`intro` (sigla), `logo` (il logo che si compone), `jingle` (la musica della sigla, generata dal codice), `music` e `tunes` (sottofondo: ogni stanza vuole un motivetto in `tunes`, con il nome della sua voce di `studio`), `player` (avanti/indietro), `episodes` (elenco e caricamento puntate), `auth` (login Supabase), `login` (pagina iniziale), `main` (collega tutto il salotto).
 
 ## Grafica
 
@@ -118,7 +119,7 @@ gente: { contadino, cuccioli, imperatore, direttore, capitano, fantasma, incedib
 ## La tana (`tana.html`)
 
 La sede di una squadra dentro il muro di una casa: una città di topi fatta con le cose perse dagli umani, in scala, con la cucina e il gatto oltre il buco nel battiscopa. Due luoghi nella stessa scena, come nel castello:
-la città e, giù dal tombino, la cantina dei giochi truccati. Il dado fa saltellare chi è in castigo, che torna sempre al via; la ruota estrae un castigo. La sveglia segna l'ora vera. Personaggi originali: il topo è `sweeper`, l'anatra pezzata `mallard` (`js/characters`).
+la città e, giù dal tombino, la cantina dei giochi truccati. Il dado fa saltellare chi è in castigo, che torna sempre al via; la ruota estrae un castigo. La sveglia segna l'ora vera. Personaggi originali: il topo è `sweeper`, l'anatra in castigo `mallard` (`js/characters`).
 `js/tana` (chi c'è, dove e cosa si clicca), `js/burrow` (scenografia, dado e ruota), `js/room`. I testi stanno in `studio`, alla voce
 `tana`: `{ nome, insegna, motto, tv, bar, cartello, cantina, vetrina, bilancio, comunicati, risultati (come nel borgo), gatto, giochi, castighi: [{ titolo, testo, esito }],
 gente: { mister, vice, capitano, vicecapitano, bomber, castigato, guardia, dimenticato: { nome, ruolo, frasi: [testo], ritratto } } }`.

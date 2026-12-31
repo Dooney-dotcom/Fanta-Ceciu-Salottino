@@ -1,6 +1,7 @@
 import { CAST, HOST, SEATS } from './cast.js';
 import { playJingle, BAR, BEAT, BARS } from './jingle.js';
 import { createLogo, LOGO_BEATS } from './logo.js';
+import { hushMusic } from './music.js';
 
 // La sigla: luci che si accendono, un'inquadratura a ospite con il nome in grande, il logo che si compone, coriandoli.
 // Qui ci sono tempi, scritte e musica; camera, luci e gesti li muove scene.js leggendo shot().
@@ -46,6 +47,7 @@ export function createIntro(root, stage) {
   async function play(label, fromBar = 0) {
     audio ??= new AudioContext();
     onTap = () => {};
+    hushMusic(true);
     // immagini e musica partono insieme; se l'audio non si sblocca subito non si aspetta oltre
     await Promise.race([audio.resume().catch(console.error), new Promise((r) => setTimeout(r, 400))]);
     const volume = audio.createGain();
@@ -87,6 +89,7 @@ export function createIntro(root, stage) {
     onTap = null;
     volume.gain.setTargetAtTime(0, audio.currentTime, time() >= END ? 0.4 : 0.06);
     setTimeout(() => volume.disconnect(), 2500);
+    hushMusic(false);
     stage.setIntro(null);
     document.body.classList.remove('intro-playing');
     root.replaceChildren();

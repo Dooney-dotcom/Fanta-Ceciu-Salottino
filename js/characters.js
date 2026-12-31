@@ -667,7 +667,7 @@ const OUTFITS = {
     mesh(arms[1], limb([[0, -0.38, 0.1], [0.02, -0.7, 0.08], [0, -1.12, 0.09]], [0.045, 0.035, 0.03], { sides: 10 }), soft(0x7a5232));
   },
 
-  // Il mister della tana: topo di campagna rossiccio, muso lungo, un orecchio morsicato, coppola, tuta col fischietto e la ramazza
+  // Il mister della tana: topo di campagna rossiccio, muso lungo, un orecchio morsicato, coppola, tuta blu con le righe bianche (come nel ritratto), fischietto e ramazza
   sweeper(c) {
     const { group, torso, chest, head, arms, look } = c;
     const [fur, pale, pink, felt] = [soft(look.skin), soft(0xf3dcb8), soft(0xe59a8e), soft(look.cap)];
@@ -694,10 +694,14 @@ const OUTFITS = {
     mesh(head, G.sphere(0.6, 36, 22), felt, { pos: [0.05, 0.5, -0.02], rot: [0.12, 0, -0.14], scale: [1.02, 0.42, 1.08], receive: false });
     mesh(head, limb([[-0.34, 0.45, 0.44], [0.03, 0.42, 0.72], [0.4, 0.38, 0.44]], [0.06, 0.13, 0.06], { sides: 14, flat: 0.35 }), felt);
     mesh(head, G.sphere(0.05, 12, 8), soft(look.trim), { pos: [0.1, 0.75, -0.02], shadow: false });
-    // tuta: cerniera, righe sulle maniche, fischietto
+    // tuta: cerniera, righe lungo maniche e gambe, scudetto sulla coscia, fischietto
     mesh(torso, chest.patch(-0.04, 0.84, () => -0.012, () => 0.012, 0.012), soft(look.trim), { shadow: false });
     mesh(torso, G.torus(0.17, 0.05), soft(look.trim), { pos: [0, 0.89, 0.01], rot: [Math.PI / 2 + 0.12, 0, 0] });
-    arms.forEach((arm, i) => { for (const y of [-0.12, -0.2]) mesh(arm, G.torus(0.116, 0.016), soft(look.trim), { pos: [SIDES[i] * 0.016, y, -0.01], rot: [Math.PI / 2, 0, 0], shadow: false }); });
+    for (const [i, side] of SIDES.entries()) for (const z of [-0.035, 0.035]) {
+      mesh(arms[i], limb([[side * 0.075, 0.07, z], [side * 0.142, -0.08, z], [side * 0.125, -0.22, z - 0.01], [side * 0.1, -0.34, z + 0.02]], [0.013, 0.013, 0.013, 0.013], { sides: 6, rings: 14 }), soft(look.trim), { shadow: false });
+      mesh(group, limb([[side * 0.29, 0.64, z], [side * 0.312, 0.4, z + 0.015], [side * 0.322, 0.16, z]], [0.013, 0.013, 0.013], { sides: 6, rings: 10 }), soft(look.trim), { shadow: false });
+    }
+    mesh(group, new THREE.PlaneGeometry(0.13, 0.16), crest(), { pos: [-0.19, 0.46, 0.185], rot: [-0.05, -0.15, 0], shadow: false }).userData.keep = true;
     const steel = soft(0xd3d8dc);
     for (const s of SIDES) mesh(torso, limb([[s * 0.15, 0.88, 0.14], [s * 0.1, 0.66, chest.front(s * 0.1, 0.66) + 0.03], [0, 0.5, chest.front(0, 0.5) + 0.04]], [0.012, 0.012, 0.012], { sides: 6, rings: 10 }), soft(BLACK), { shadow: false });
     mesh(torso, G.cyl(0.055, 0.055, 0.06, 20), steel, { pos: [0, 0.45, chest.front(0, 0.45) + 0.06], rot: [0, 0, Math.PI / 2] });
@@ -709,29 +713,34 @@ const OUTFITS = {
     for (let i = -3; i <= 3; i++) mesh(arms[1], limb([[i * 0.018, -0.88, 0.09], [i * 0.045, -1.02, 0.1], [i * 0.072, -1.17, 0.1 + 0.03 * (i % 2)]], [0.03, 0.045, 0.02], { sides: 8, rings: 6 }), soft(i % 2 ? 0xd8a848 : 0xc79436));
   },
 
-  // Il castigato: un'anatra da cortile pezzata. Piume panna, una macchia sull'occhio, becco piatto, maglione fatto a mano e cappello da asino
+  // Il castigato: un'anatra bianca col ciuffo, in divisa azzurra e scarpini (come nel ritratto), e il cappello da asino
   mallard(c) {
     const { group, torso, chest, head, arms, look } = c;
-    const [bill, paper, patch] = [soft(look.bill), soft(0xf7f1df), soft(look.patch)];
-    decal(head, [0.5, 0.02, 1.15, 1.25], 1.005, 256, (g, w, h) => { // la macchia: sotto agli occhi dipinti
-      g.fillStyle = `#${look.patch.toString(16).padStart(6, '0')}`;
-      for (const [x, y, r] of [[0.5, 0.48, 0.34], [0.66, 0.36, 0.26], [0.36, 0.64, 0.24], [0.68, 0.66, 0.2]]) { g.beginPath(); g.arc(w * x, h * y, w * r, 0, 7); g.fill(); }
-    }).renderOrder = -1;
+    const [bill, paper, feather, trim] = [soft(look.bill), soft(0xf7f1df), soft(look.skin), soft(look.trim)];
     mesh(head, limb([[0, -0.17, 0.46], [0, -0.25, 0.72], [0, -0.22, 1.0]], [0.25, 0.25, 0.19], { sides: 24, flat: 0.42 }), bill);
     mesh(head, limb([[0, -0.36, 0.42], [0, -0.38, 0.64], [0, -0.35, 0.82]], [0.2, 0.2, 0.13], { sides: 22, flat: 0.32 }), soft(shade(look.bill, 0.78)));
     for (const s of SIDES) mesh(head, G.sphere(0.022, 10, 8), soft(0x5a3a12), { pos: [s * 0.075, -0.115, 0.66], scale: [0.8, 0.5, 1.4], shadow: false });
     mesh(head, new THREE.ConeGeometry(0.42, 1.05, 32), paper, { pos: [0.07, 0.98, -0.06], rot: [-0.06, 0, -0.12], receive: false }); // il cappello, un foglio arrotolato
     mesh(head, G.torus(0.415, 0.025), soft(0xc3402f), { pos: [0.01, 0.47, -0.03], rot: [Math.PI / 2 - 0.06, -0.12, 0], shadow: false });
     for (const [x, y] of [[-0.02, 0.98], [0.06, 0.8], [0.0, 0.64]]) mesh(head, G.rbox(0.2, 0.03, 0.02, 0.008), soft(0xc3402f), { pos: [x + 0.05, y, 0.36 - (y - 0.47) * 0.4], rot: [-0.4, 0, y * 3], shadow: false }); // segnacci di matita rossa
-    mesh(torso, G.torus(0.145, 0.05), soft(look.trim), { pos: [0, 0.94, 0.01], rot: [Math.PI / 2 + 0.1, 0, 0] });
-    for (const y of [0.1, 0.32, 0.54]) mesh(torso, chest.patch(y, y + 0.1, () => -0.33, () => 0.33, 0.012), soft(look.trim), { shadow: false, receive: true }); // righe del maglione
-    mesh(torso, G.rbox(0.17, 0.17, 0.02, 0.01), soft(0x7f9a5a), { pos: [0.13, 0.26, chest.front(0.13, 0.26) + 0.02], rot: [0, 0.25, 0.15], shadow: false }); // toppa
-    arms.forEach((arm) => { // ali: tre penne al posto delle dita, quella in mezzo scura
-      mesh(arm, limb([[0, -0.33, 0.01], [0, -0.37, 0.02]], [0.13, 0.12], { sides: 18, rings: 3 }), soft(look.trim));
-      for (const k of [-1, 0, 1]) mesh(arm, limb([[k * 0.03, -0.4, 0.02], [k * 0.06, -0.56, 0.04], [k * 0.085, -0.72 + Math.abs(k) * 0.05, 0.08]], [0.06, 0.07, 0.02], { sides: 10, rings: 8, flat: 0.55 }), k ? soft(look.skin) : patch);
+    for (const [x, y, z] of [[-0.24, 0.72, 0.6], [-0.06, 0.8, 0.68], [0.14, 0.74, 0.64]]) mesh(head, limb([[x * 0.5, 0.44, 0.5], [x * 0.8, 0.58, 0.6], [x, y, z]], [0.06, 0.05, 0.01], { sides: 10, rings: 10 }), feather); // il ciuffo esce da sotto
+    // maglia: colletto, scudetto, maniche corte
+    mesh(torso, G.torus(0.155, 0.04), trim, { pos: [0, 0.91, 0.01], rot: [Math.PI / 2 + 0.12, 0, 0], shadow: false });
+    for (const s of SIDES) mesh(torso, limb([[s * 0.13, 0.88, 0.13], [s * 0.07, 0.78, chest.front(s * 0.07, 0.78) + 0.01], [s * 0.015, 0.7, chest.front(0, 0.7) + 0.01]], [0.045, 0.04, 0.012], { sides: 10, rings: 10, flat: 0.5 }), trim, { shadow: false });
+    mesh(torso, chest.patch(0.42, 0.62, () => 0.08, () => 0.24, 0.014), crest(), { shadow: false, receive: true }).userData.keep = true;
+    arms.forEach((arm, i) => {
+      const s = SIDES[i];
+      mesh(arm, limb([[s * 0.017, -0.16, -0.01], [s * 0.01, -0.27, -0.005], [0, -0.43, 0.02]], [0.13, 0.126, 0.11], { sides: 18 }), feather);
+      mesh(arm, limb([[-s * 0.05, 0.01, 0], [s * 0.02, -0.08, -0.005], [s * 0.016, -0.21, -0.013]], [0.12, 0.135, 0.15], { sides: 18 }), soft(look.shirt));
+      mesh(arm, G.torus(0.142, 0.024), trim, { pos: [s * 0.016, -0.24, -0.013], rot: [Math.PI / 2, 0, 0], shadow: false });
     });
-    for (const s of SIDES) for (const a of [-0.45, 0, 0.45]) mesh(group, limb([[s * 0.17, 0.05, 0.05], [s * 0.17 + Math.sin(a) * 0.36, 0.035, 0.05 + Math.cos(a) * 0.36]], [0.09, 0.05], { sides: 10, rings: 6, flat: 0.4 }), soft(look.shoes)); // zampe palmate
-    for (const [x, y] of [[-0.08, 0.85], [0.08, 0.85], [0, 0.95]]) mesh(group, limb([[x, 0.68, -0.24], [x * 1.4, 0.74, -0.45], [x * 1.2, y, -0.55]], [0.11, 0.09, 0.015], { sides: 10, rings: 10 }), x ? soft(look.skin) : patch); // coda arricciata
+    for (const s of SIDES) { // pantaloncini con la riga, calzettoni con l'anello
+      mesh(group, limb([[s * 0.12, 0.68, 0], [s * 0.15, 0.54, 0.01], [s * 0.165, 0.42, 0.015]], [0.17, 0.185, 0.19], { sides: 18 }), trim);
+      mesh(group, limb([[s * 0.29, 0.66, 0], [s * 0.335, 0.54, 0.01], [s * 0.355, 0.42, 0.015]], [0.022, 0.022, 0.022], { sides: 8, rings: 8 }), soft(look.shirt), { shadow: false });
+      mesh(group, limb([[s * 0.165, 0.29, 0.005], [s * 0.17, 0.14, 0]], [0.165, 0.16], { sides: 18, rings: 6 }), trim);
+      mesh(group, G.torus(0.158, 0.018), soft(look.shirt), { pos: [s * 0.167, 0.24, 0.004], rot: [Math.PI / 2, 0, 0], shadow: false });
+    }
+    for (const [x, y] of [[-0.08, 0.85], [0.08, 0.85], [0, 0.95]]) mesh(group, limb([[x, 0.68, -0.24], [x * 1.4, 0.74, -0.45], [x * 1.2, y, -0.55]], [0.11, 0.09, 0.015], { sides: 10, rings: 10 }), feather); // coda arricciata
   },
 
   // Carpentiere (il cantiere): caschetto, gilet ad alta visibilità sulla maglia
@@ -1011,6 +1020,20 @@ function abacus(arm) {
     mesh(g, G.sphere(0.036, 14, 8), soft(0xb3303a), { pos: [x, i % 2 ? 0.115 : 0.145, 0], scale: [1, 0.62, 1], shadow: false });
   });
 }
+
+/** Scudetto tricolore, da cucire su maglie e tute. */
+const crest = () => {
+  const map = canvasTexture(128, 160, (g, w, h) => {
+    const shield = (m) => { g.beginPath(); g.moveTo(m, m); g.lineTo(w - m, m); g.lineTo(w - m, h * 0.6); g.quadraticCurveTo(w - m, h * 0.84, w / 2, h - m); g.quadraticCurveTo(m, h * 0.84, m, h * 0.6); g.closePath(); };
+    shield(4);
+    g.fillStyle = '#d9b45a';
+    g.fill();
+    shield(13);
+    g.clip();
+    ['#1f8a4c', '#ffffff', '#cf2f36'].forEach((c, i) => { g.fillStyle = c; g.fillRect((w * i) / 3, 0, w / 3 + 1, h); });
+  });
+  return new THREE.MeshStandardMaterial({ map, transparent: true, roughness: 0.8 });
+};
 
 /** Personaggio animato. update(t, dt, { talking, speaking, yaw, offering, act, walk, dig }) a ogni frame. walk (0–1) = cammina (solo look.standing). dig = zappa (solo look.hoe). act (0–1) = in posa per la sigla. */
 export function makeCharacter(look) {
