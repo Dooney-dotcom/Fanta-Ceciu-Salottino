@@ -370,6 +370,32 @@ const vetta = {
   },
 };
 
+// --- lo stadio: vigilia di coppa. Tamburi e battimani della curva, archi che salgono, tromba in re minore ---
+const stadio = {
+  bpm: 104,
+  beats: 16 * 4,
+  gain: 0.8,
+  play({ note, hiss }) {
+    'Dm Dm Bb C Dm Dm Gm A7 Bb C F Dm Gm Bb A7 A7'.split(' ').forEach((name, i) => {
+      const at = i * 4;
+      for (const b of [0, 1.5, 2, 3.5]) note('triangle', root(name, 36), at + b, 0.6, 0.26, { cutoff: 700 });
+      for (const b of [0, 1, 2, 2.5, 3]) { // ta, ta, ta-ta-ta: il tamburo con le mani dietro
+        note('sine', 45, at + b, 0.45, 0.24, { slide: 31 });
+        if (i >= 4) hiss(at + b, 0.16, 0.045, 1500, { type: 'bandpass', pan: b % 2 ? 0.35 : -0.35 });
+      }
+      for (const midi of voicing(name, 55)) {
+        note('sawtooth', midi, at, 3.9, 0.018, { cutoff: 1300, attack: 0.5, hold: 0.7, pan: -0.3 });
+        if (i >= 8) for (let b = 0; b < 4; b += 0.5) note('triangle', midi + 12, at + b, 0.22, 0.02, { cutoff: 3000, pan: 0.4 });
+      }
+    });
+    phrase(`-:4 | -:4 | D5:1.5 C5:.5 Bb4:2 | C5:1 E5:1 G5:2 | F5:1.5 E5:.5 D5:2 | A4:3 D5:1 | Bb4:1 D5:1 G5:2 | E5:3 -:1
+      | F5:1.5 D5:.5 Bb4:1 F5:1 | G5:1.5 E5:.5 C5:1 G5:1 | A5:3 G5:1 | F5:1 E5:1 D5:2 | Bb5:1.5 A5:.5 G5:1 D5:1 | F5:1.5 E5:.5 D5:2 | C#5:1 E5:1 A5:2 | A5:3 -:1`, (at, midi, len) => {
+      note('sawtooth', midi, at, len, 0.04, { attack: 0.04, hold: 0.75, cutoff: 2400, pan: 0.15, echo: 0.25 });
+      note('triangle', midi, at, len, 0.07, { attack: 0.03, hold: 0.7, pan: 0.15, echo: 0.2 });
+    });
+  },
+};
+
 // --- il salottino: bossa da salotto televisivo, piano elettrico e flauto ---
 const salottino = {
   bpm: 108,
@@ -394,4 +420,4 @@ const salottino = {
   },
 };
 
-export const TUNES = { bar, fogne, mappa, borgo, baia, castello, tana, casa, vetta, gazzetta, sede, cantiere, archivio, salottino };
+export const TUNES = { bar, fogne, mappa, borgo, baia, castello, tana, casa, vetta, stadio, gazzetta, sede, cantiere, archivio, salottino };

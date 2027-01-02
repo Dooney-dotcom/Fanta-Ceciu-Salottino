@@ -21,13 +21,14 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /**
  * key = la voce di "studio" con i testi; closed = cosa dire se manca. Senza key si riceve tutto "studio", o {} se non si carica.
  * music = il motivetto di js/tunes, se non si chiama come key.
- * build(scene, data, sun) → { spots, shots, update(t) }: spots e shots come in hq.js, update(t, camera, actors) (facoltativo) muove la scenografia, e volendo i personaggi.
+ * build(scene, data, sun) → { spots, shots, update(t) }: spots e shots come in hq.js, update(t, camera, actors, luogo) (facoltativo) muove la scenografia, e volendo i personaggi.
  * places (facoltativo, in view) = più inquadrature nella stessa scena, ognuna { pos, look, reach, depth... }: si parte dalla prima. route = { pos: [...], look: [...] }: i punti da cui passa la camera per arrivarci da un luogo che viene prima (al ritorno li rifà all'indietro); in view vale per tutti, senza si va dritti. I pulsanti [data-go] portano a un luogo. from = { pos, look }: da dove arriva quando si apre la pagina. Oggetti e personaggi con place si vedono e si cliccano solo da lì; go(indice) ci porta.
  * people(data) → [{ id, name, color, lines, portrait, x, y, z, turn, patrol, look }]: y = altezza da terra, turn = dove guarda quando non parla, make = chi lo costruisce, se non è un omino (il lupo)
+ * scripts (in people, facoltativo) = [[{ chi, testo }]]: al posto di lines, un botta e risposta fra più personaggi; un click per battuta, uno diverso ogni volta. Chi parla insieme riceve lo stesso elenco.
  * tall (in people, facoltativo) = quanto è alto, se non è una persona (i gatti). heard(actor) (facoltativo) = qualcuno ha detto una frase.
  * chatter(data) (facoltativo) → [[{ chi, testo }]]: i battibecchi che fanno da soli, nel fumetto #bubble.
  * view (facoltativo) = inquadratura larga: fov, pos, look, drift (metri di cui la camera segue il mouse), reach (fin dove si può trascinare di lato, se non ci sta tutto), depth (distanza da quello che si trascina, se non è pos.z), reachZ (lo stesso, in profondità; [verso il fondo, verso chi guarda] se non è uguale), zoom ([da, a]: di quanto si può avvicinare e allontanare, con rotella, due dita o pulsanti [data-zoom]), far (fin dove si vede), ground ((x, z) → altezza del terreno: spostandosi la camera ci sale sopra)
- * objects(data, { panels, look, leave, go, db, say }) → { id: { label, ready, open } }: label e open ricevono l'indice dello spot; look(shot, show) avvicina la camera e apre una schermata; leave(shot, href) si avvicina e cambia pagina; say(id) fa parlare un personaggio, se intanto non succede altro.
+ * objects(data, { panels, look, leave, go, db, say, converse }) → { id: { label, ready, open } }: label e open ricevono l'indice dello spot; look(shot, show) avvicina la camera e apre una schermata; leave(shot, href) si avvicina e cambia pagina; say(id) fa parlare un personaggio, se intanto non succede altro; converse([{ chi, testo }]) fa partire un botta e risposta.
  */
 async function enter({ key, music = key, closed, background, sun, light, build, people, objects, view, heard, chatter }) {
   const places = (view?.places ?? [{}]).map((p) => ({ ...VIEW, ...view, ...p }));
@@ -68,19 +69,34 @@ async function enter({ key, music = key, closed, background, sun, light, build, 
   let speaker = null; // chi parla
   let shot = null; // la cosa che si guarda da vicino
 
+  let script = []; // le battute che mancano, se si ascolta un botta e risposta
   function hush() {
     if (dialog.typing) dialog.finish();
     mode.remove('talking');
     speaker = null;
+    script = [];
   }
-  const phrase = {}; // a che frase è arrivato ognuno
-  function talk(actor) {
-    const { id, lines, name, color, portrait } = actor;
-    phrase[id] = ((phrase[id] ?? -1) + 1) % lines.length;
+  const phrases = new Map(); // a che frase è arrivato ognuno
+  function say(actor, text) {
+    const { name, color, portrait } = actor;
     mode.add('talking');
     speaker = actor;
-    dialog.show({ kind: 'line', text: lines[phrase[id]], who: { name, color, portrait } }, 0, 1);
+    dialog.show({ kind: 'line', text, who: { name, color, portrait } }, 0, 1);
     heard?.(actor);
+  }
+  function talk(actor) {
+    const { id, lines, scripts } = actor;
+    const list = scripts?.length ? scripts : lines;
+    const key = scripts?.length ? scripts : id; // un botta e risposta è di tutti quelli che ci parlano
+    const n = ((phrases.get(key) ?? -1) + 1) % list.length;
+    phrases.set(key, n);
+    if (!scripts?.length) return say(actor, list[n]);
+    converse(list[n]);
+  }
+  const converse = (lines) => { script = [...lines]; nextLine(); };
+  function nextLine() {
+    const { chi, testo } = script.shift();
+    say(actors.find((a) => a.id === chi), testo);
   }
   function look(id, show) {
     hush();
@@ -119,7 +135,7 @@ async function enter({ key, music = key, closed, background, sun, light, build, 
     if (e.persisted) fadeMusic(1);
   });
   const SPOTS = {
-    ...objects(data, { panels, look, leave, go, db, say: (id) => { if (!busy() && !mode.contains('leaving')) talk(actors.find((a) => a.id === id)); } }),
+    ...objects(data, { panels, look, leave, go, db, converse, say: (id) => { if (!busy() && !mode.contains('leaving')) talk(actors.find((a) => a.id === id)); } }),
     ...Object.fromEntries(actors.map((a) => [a.id, { label: a.name, ready: a.lines?.length, place: a.place, open: () => talk(a) }])),
   };
   const visible = ({ ready, place }) => ready && (place ?? here) === here; // c'è, e si vede da qui
@@ -224,7 +240,7 @@ async function enter({ key, music = key, closed, background, sun, light, build, 
     pointer = null;
     $('#tag').classList.remove('on');
   });
-  const advance = () => (dialog.typing ? dialog.finish() : hush());
+  const advance = () => (dialog.typing ? dialog.finish() : script.length ? nextLine() : hush());
   canvas.addEventListener('click', (e) => {
     if (moved) return; // era un trascinamento
     const spot = find(e);
@@ -234,9 +250,11 @@ async function enter({ key, music = key, closed, background, sun, light, build, 
   });
   $('.dialog').addEventListener('click', advance);
   document.addEventListener('keydown', (e) => {
-    if (!speaker || !['Enter', ' ', 'Escape'].includes(e.key) || e.target.closest?.('button, a')) return;
-    advance();
+    if (!speaker || !['Enter', ' ', 'Escape'].includes(e.key)) return;
+    if (e.key !== 'Escape' && !script.length && e.target.closest?.('button, a')) return; // a botta e risposta finito i pulsanti tornano a fare il loro
     e.preventDefault();
+    if (e.key === 'Escape') hush();
+    else advance();
   });
 
   // --- i battibecchi a riposo ---
@@ -327,7 +345,7 @@ async function enter({ key, music = key, closed, background, sun, light, build, 
       a.talking = talking;
       a.update(t, dt, { talking: talking || a.id === chatting, speaking: (talking && dialog.typing) || a.id === chatting, walk: talking ? 0 : walk, act: a.act, yaw: THREE.MathUtils.clamp(Math.atan2(tmp.x, tmp.z), -0.9, 0.9) });
     }
-    update?.(reducedMotion ? 0 : t, camera, actors);
+    update?.(reducedMotion ? 0 : t, camera, actors, here);
     renderer.render(scene, camera);
   }
   const clock = new THREE.Clock();

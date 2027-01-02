@@ -190,7 +190,8 @@ export const chart = (area, px) => canvasTexture(px, Math.round((px * (area.z1 -
   }
   line(PORTICO, 0.8, '#e9ddbd');
 
-  const { luca, crater, montagnola, races, fair, stadium, certosa, motors, station } = SIGHTS;
+  const { luca, crater, montagnola, races, fair, certosa, motors, station } = SIGHTS;
+  const stadium = PLACES.stadio;
   box({ ...station, turn: -0.13 }, () => { // il piazzale della stazione, coi taxi in fila
     g.fillStyle = '#eadfcb';
     g.beginPath();

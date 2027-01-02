@@ -932,5 +932,1181 @@
     ]
    }
   }
+ },
+ "stadio": {
+  "nome": "Lo Stadio",
+  "insegna": "STADIO COMUNALE INVENTATO",
+  "nota": "Formazioni stimate. Qui sono inventati anche i giocatori.",
+  "maglie": {
+   "Inventata": [
+    "#3f9b6a",
+    "#ffffff"
+   ],
+   "Immaginaria": [
+    "#2b3a67",
+    "#e9c46a"
+   ],
+   "Fantasia": [
+    "#d1495b"
+   ]
+  },
+  "menu": [
+   {
+    "nome": "Panino col niente",
+    "prezzo": "3 €",
+    "nota": "Leggero."
+   },
+   {
+    "nome": "Birra media",
+    "prezzo": "4 €",
+    "nota": "Media di sei e mezzo."
+   },
+   {
+    "nome": "Semi di zucca",
+    "prezzo": "1 €",
+    "nota": "Per chi aspetta i voti."
+   }
+  ],
+  "muro": [
+   {
+    "titolo": "CERCASI TERZINO",
+    "testo": "Anche usato. Purché giochi.",
+    "esito": "Nessuna risposta"
+   },
+   {
+    "titolo": "PERSO PALLONE",
+    "testo": "Ultimo avvistamento: sopra la traversa.",
+    "esito": "Ancora in volo"
+   }
+  ],
+  "gente": {
+   "ciabatta": {
+    "nome": "INFRADITO",
+    "ruolo": "Il presidente",
+    "squadra": "Atletico Ciabatta",
+    "color": "#b0451f",
+    "look": {
+     "outfit": "suit",
+     "standing": true,
+     "skin": "#eebf98",
+     "hair": "#2e2420",
+     "shirt": "#e2603a",
+     "cut": "quiff"
+    },
+    "frasi": [
+     "Siamo in ciabatte, ma corriamo."
+    ]
+   },
+   "divano": {
+    "nome": "POLTRONA",
+    "ruolo": "Il presidente",
+    "squadra": "Real Divano",
+    "color": "#5f2d90",
+    "look": {
+     "outfit": "suit",
+     "standing": true,
+     "skin": "#f4c9a4",
+     "hair": "#7a4a26",
+     "shirt": "#7a3fb0",
+     "cut": "short"
+    },
+    "frasi": [
+     "Comodi. Molto comodi."
+    ]
+   },
+   "pennichella": {
+    "nome": "CUSCINO",
+    "ruolo": "Il presidente",
+    "squadra": "Sporting Pennichella",
+    "color": "#2b6c9e",
+    "look": {
+     "outfit": "suit",
+     "standing": true,
+     "skin": "#eebf98",
+     "hair": "#c9a25a",
+     "shirt": "#3f8fc9",
+     "cut": "curly"
+    },
+    "frasi": [
+     "Svegliatemi al novantesimo."
+    ]
+   },
+   "lasagna": {
+    "nome": "BESCIAMELLA",
+    "ruolo": "Il presidente",
+    "squadra": "Dinamo Lasagna",
+    "color": "#a02524",
+    "look": {
+     "outfit": "suit",
+     "standing": true,
+     "skin": "#dba67c",
+     "hair": "#1d1a18",
+     "shirt": "#c3302f",
+     "cut": "short"
+    },
+    "frasi": [
+     "La formazione si fa a strati."
+    ]
+   }
+  },
+  "giornata": 2,
+  "partite": [
+   {
+    "casa": {
+     "squadra": "Atletico Ciabatta",
+     "chi": "Infradito",
+     "colori": [
+      "#e2603a",
+      "#ffffff"
+     ],
+     "modulo": "4-3-3",
+     "undici": [
+      {
+       "nome": "Cemento",
+       "ruolo": "P",
+       "club": "Inventata",
+       "costo": 39,
+       "prob": 95,
+       "media": 6.99,
+       "voti": [
+        6,
+        5.5,
+        5,
+        5,
+        5
+       ],
+       "riserva": "Sottomano",
+       "faccia": "1 long r 1"
+      },
+      {
+       "nome": "Birillo",
+       "ruolo": "D",
+       "club": "Inventata",
+       "costo": 29,
+       "prob": 55,
+       "media": 6.58,
+       "voti": [
+        6,
+        null,
+        5.5,
+        null,
+        5
+       ],
+       "riserva": "Sottomano",
+       "faccia": "4 fade n 2"
+      },
+      {
+       "nome": "Regista",
+       "ruolo": "D",
+       "club": "Inventata",
+       "costo": 83,
+       "prob": 85,
+       "media": 7.16,
+       "voti": [
+        5.5,
+        5.5,
+        6,
+        6,
+        7
+       ],
+       "riserva": null,
+       "faccia": "3 short n 0"
+      },
+      {
+       "nome": "Sosta",
+       "ruolo": "D",
+       "club": "Inventata",
+       "costo": 78,
+       "prob": 85,
+       "media": 6.88,
+       "voti": [
+        6.5,
+        5.5,
+        5.5,
+        5.5,
+        6
+       ],
+       "riserva": "Sottomano",
+       "faccia": "2 curly n 1"
+      },
+      {
+       "nome": "Bombardoni",
+       "ruolo": "D",
+       "club": "Fantasia",
+       "costo": 39,
+       "prob": 95,
+       "media": 7.4,
+       "voti": [
+        6.5,
+        7,
+        6,
+        null,
+        null
+       ],
+       "riserva": null,
+       "faccia": "4 fade n 2"
+      },
+      {
+       "nome": "Fuorigioco",
+       "ruolo": "C",
+       "club": "Immaginaria",
+       "costo": 55,
+       "prob": 55,
+       "media": 6.03,
+       "voti": [
+        6,
+        5.5,
+        5.5,
+        6,
+        6
+       ],
+       "riserva": "Panchinaro",
+       "faccia": "2 curly n 1"
+      },
+      {
+       "nome": "Tacchetti",
+       "ruolo": "C",
+       "club": "Inventata",
+       "costo": 60,
+       "prob": 40,
+       "media": 7.59,
+       "voti": [
+        6.5,
+        6.5,
+        7,
+        6,
+        7
+       ],
+       "riserva": "Sottomano",
+       "faccia": "0 quiff b 0"
+      },
+      {
+       "nome": "Paletti",
+       "ruolo": "C",
+       "club": "Fantasia",
+       "costo": 26,
+       "prob": 95,
+       "media": 6.31,
+       "voti": [
+        5.5,
+        7,
+        7,
+        6,
+        6
+       ],
+       "riserva": "Panchinaro",
+       "faccia": "3 short n 0"
+      },
+      {
+       "nome": "Ribattuta",
+       "ruolo": "A",
+       "club": "Immaginaria",
+       "costo": 76,
+       "prob": 85,
+       "media": 6.8,
+       "voti": [
+        5.5,
+        6,
+        5,
+        null,
+        5
+       ],
+       "riserva": null,
+       "faccia": "4 fade n 2"
+      },
+      {
+       "nome": "Zolla",
+       "ruolo": "A",
+       "club": "Immaginaria",
+       "costo": 75,
+       "prob": 55,
+       "media": 7.3,
+       "voti": [
+        5,
+        6,
+        5.5,
+        6,
+        6
+       ],
+       "riserva": "Panchinaro",
+       "faccia": "1 short c 0"
+      },
+      {
+       "nome": "Traversa",
+       "ruolo": "A",
+       "club": "Immaginaria",
+       "costo": 90,
+       "prob": 95,
+       "media": 7.37,
+       "voti": [
+        6,
+        7,
+        7,
+        6,
+        5
+       ],
+       "riserva": "Sottomano",
+       "faccia": "1 long r 1"
+      }
+     ],
+     "panchina": [
+      {
+       "nome": "Panchinaro",
+       "ruolo": "D",
+       "prob": 35
+      },
+      {
+       "nome": "Sottomano",
+       "ruolo": "A",
+       "prob": 20
+      }
+     ],
+     "fermi": [
+      "Lungodegente"
+     ],
+     "cori": [
+      "Ciabatta, ciabatta",
+      "ciabatta, ciabatta",
+      "ne ho persa una"
+     ]
+    },
+    "trasferta": {
+     "squadra": "Real Divano",
+     "chi": "Poltrona",
+     "colori": [
+      "#7a3fb0",
+      "#ffd45c"
+     ],
+     "modulo": "4-3-3",
+     "undici": [
+      {
+       "nome": "Rimpallo",
+       "ruolo": "P",
+       "club": "Immaginaria",
+       "costo": 20,
+       "prob": 40,
+       "media": 6.3,
+       "voti": [
+        null,
+        6.5,
+        7,
+        null,
+        5
+       ],
+       "riserva": "Sottomano",
+       "faccia": "4 fade n 2"
+      },
+      {
+       "nome": "Cucchiaio",
+       "ruolo": "D",
+       "club": "Immaginaria",
+       "costo": 38,
+       "prob": 90,
+       "media": 5.95,
+       "voti": [
+        6.5,
+        5.5,
+        6,
+        6.5,
+        5
+       ],
+       "riserva": "Sottomano",
+       "faccia": "1 short c 0"
+      },
+      {
+       "nome": "Sombrero",
+       "ruolo": "D",
+       "club": "Immaginaria",
+       "costo": 22,
+       "prob": 85,
+       "media": 7.12,
+       "voti": [
+        6,
+        6,
+        6.5,
+        5,
+        6
+       ],
+       "riserva": "Panchinaro",
+       "faccia": "5 braids n 0"
+      },
+      {
+       "nome": "Melina",
+       "ruolo": "D",
+       "club": "Inventata",
+       "costo": 15,
+       "prob": 95,
+       "media": 5.54,
+       "voti": [
+        7,
+        5.5,
+        6.5,
+        7,
+        5.5
+       ],
+       "riserva": null,
+       "faccia": "1 short c 0"
+      },
+      {
+       "nome": "Catenaccio",
+       "ruolo": "D",
+       "club": "Fantasia",
+       "costo": 63,
+       "prob": 55,
+       "media": 5.95,
+       "voti": [
+        5,
+        5,
+        null,
+        6.5,
+        6
+       ],
+       "riserva": "Sottomano",
+       "faccia": "4 fade n 2"
+      },
+      {
+       "nome": "Diagonale",
+       "ruolo": "C",
+       "club": "Immaginaria",
+       "costo": 26,
+       "prob": 90,
+       "media": 6.37,
+       "voti": [
+        6,
+        5,
+        5.5,
+        6,
+        6
+       ],
+       "riserva": "Panchinaro",
+       "faccia": "5 braids n 0"
+      },
+      {
+       "nome": "Spizzata",
+       "ruolo": "C",
+       "club": "Inventata",
+       "costo": 64,
+       "prob": 90,
+       "media": 5.47,
+       "voti": [
+        6,
+        6,
+        5.5,
+        6.5,
+        5.5
+       ],
+       "riserva": "Panchinaro",
+       "faccia": "5 braids n 0"
+      },
+      {
+       "nome": "Veronica",
+       "ruolo": "C",
+       "club": "Immaginaria",
+       "costo": 19,
+       "prob": 85,
+       "media": 5.51,
+       "voti": [
+        6,
+        6.5,
+        5,
+        6.5,
+        6
+       ],
+       "riserva": null,
+       "faccia": "1 short c 0"
+      },
+      {
+       "nome": "Rabona",
+       "ruolo": "A",
+       "club": "Immaginaria",
+       "costo": 50,
+       "prob": 95,
+       "media": 6.35,
+       "voti": [
+        null,
+        6.5,
+        5.5,
+        6,
+        6
+       ],
+       "riserva": null,
+       "faccia": "1 bald n 2"
+      },
+      {
+       "nome": "Bandierina",
+       "ruolo": "A",
+       "club": "Fantasia",
+       "costo": 41,
+       "prob": 70,
+       "media": 6.56,
+       "voti": [
+        7,
+        null,
+        7,
+        null,
+        6
+       ],
+       "riserva": "Sottomano",
+       "faccia": "5 braids n 0"
+      },
+      {
+       "nome": "Parastinchi",
+       "ruolo": "A",
+       "club": "Immaginaria",
+       "costo": 10,
+       "prob": 85,
+       "media": 7.52,
+       "voti": [
+        7,
+        5.5,
+        5,
+        6,
+        6.5
+       ],
+       "riserva": "Panchinaro",
+       "faccia": "1 long r 1"
+      }
+     ],
+     "panchina": [
+      {
+       "nome": "Panchinaro",
+       "ruolo": "D",
+       "prob": 35
+      },
+      {
+       "nome": "Sottomano",
+       "ruolo": "A",
+       "prob": 20
+      }
+     ],
+     "fermi": [
+      "Lungodegente"
+     ],
+     "cori": [
+      "Stasera non usciamo",
+      "stasera non usciamo",
+      "passami il telecomando"
+     ]
+    },
+    "precedenti": [
+     {
+      "giornata": 1,
+      "casa": "Real Divano",
+      "trasferta": "Atletico Ciabatta",
+      "risultato": "3-2"
+     }
+    ],
+    "pronostico": {
+     "segno": "X",
+     "testo": "All'andata è finita per mezzo punto. Stavolta il mezzo punto resta a casa."
+    },
+    "cartoncini": [
+     [
+      "CIA CIA CIABATTA",
+      "casa",
+      "LA DESTRA L'HA PRESA IL CANE"
+     ],
+     [
+      "TUTTI SEDUTI",
+      "trasferta",
+      "QUELLI DAVANTI, GIÙ"
+     ]
+    ],
+    "dialoghi": [
+     [
+      {
+       "chi": "ciabatta",
+       "testo": "Un panino anche per lui. Offre il Divano."
+      },
+      {
+       "chi": "divano",
+       "testo": "Io? Io sono venuto solo a sedermi."
+      },
+      {
+       "chi": "ciabatta",
+       "testo": "Qui non ci sono sedie."
+      },
+      {
+       "chi": "divano",
+       "testo": "Infatti me ne vado."
+      }
+     ]
+    ],
+    "nuvolette": [
+     [
+      {
+       "chi": "divano",
+       "testo": "Quanto manca?"
+      },
+      {
+       "chi": "ciabatta",
+       "testo": "Due giorni."
+      }
+     ]
+    ]
+   },
+   {
+    "casa": {
+     "squadra": "Sporting Pennichella",
+     "chi": "Cuscino",
+     "colori": [
+      "#3f8fc9",
+      "#ffffff"
+     ],
+     "modulo": "4-3-3",
+     "undici": [
+      {
+       "nome": "Fischietto",
+       "ruolo": "P",
+       "club": "Fantasia",
+       "costo": 8,
+       "prob": 90,
+       "media": 6.91,
+       "voti": [
+        6,
+        6.5,
+        6,
+        7,
+        6
+       ],
+       "riserva": "Sottomano",
+       "faccia": "4 fade n 2"
+      },
+      {
+       "nome": "Lavagna",
+       "ruolo": "D",
+       "club": "Inventata",
+       "costo": 28,
+       "prob": 90,
+       "media": 5.43,
+       "voti": [
+        6,
+        5,
+        6,
+        null,
+        null
+       ],
+       "riserva": "Sottomano",
+       "faccia": "4 fade n 2"
+      },
+      {
+       "nome": "Panchetta",
+       "ruolo": "D",
+       "club": "Fantasia",
+       "costo": 7,
+       "prob": 90,
+       "media": 5.76,
+       "voti": [
+        6.5,
+        6,
+        null,
+        6.5,
+        null
+       ],
+       "riserva": "Sottomano",
+       "faccia": "1 bald n 2"
+      },
+      {
+       "nome": "Barriera",
+       "ruolo": "D",
+       "club": "Inventata",
+       "costo": 11,
+       "prob": 95,
+       "media": 6.93,
+       "voti": [
+        5,
+        6,
+        6.5,
+        null,
+        6
+       ],
+       "riserva": null,
+       "faccia": "0 quiff b 0"
+      },
+      {
+       "nome": "Rinvio",
+       "ruolo": "D",
+       "club": "Inventata",
+       "costo": 47,
+       "prob": 95,
+       "media": 7.09,
+       "voti": [
+        6.5,
+        5,
+        6,
+        null,
+        6
+       ],
+       "riserva": "Panchinaro",
+       "faccia": "2 curly n 1"
+      },
+      {
+       "nome": "Pallonetto",
+       "ruolo": "C",
+       "club": "Fantasia",
+       "costo": 59,
+       "prob": 70,
+       "media": 5.85,
+       "voti": [
+        6,
+        6,
+        5.5,
+        null,
+        6
+       ],
+       "riserva": "Sottomano",
+       "faccia": "2 curly n 1"
+      },
+      {
+       "nome": "Tunnel",
+       "ruolo": "C",
+       "club": "Inventata",
+       "costo": 15,
+       "prob": 55,
+       "media": 7.16,
+       "voti": [
+        6,
+        6.5,
+        6,
+        6,
+        null
+       ],
+       "riserva": null,
+       "faccia": "1 bald n 2"
+      },
+      {
+       "nome": "Sforbiciata",
+       "ruolo": "C",
+       "club": "Inventata",
+       "costo": 81,
+       "prob": 90,
+       "media": 6.8,
+       "voti": [
+        null,
+        6,
+        6,
+        5,
+        null
+       ],
+       "riserva": null,
+       "faccia": "0 quiff b 0"
+      },
+      {
+       "nome": "Magazziniere",
+       "ruolo": "A",
+       "club": "Immaginaria",
+       "costo": 21,
+       "prob": 90,
+       "media": 6.95,
+       "voti": [
+        6,
+        6,
+        null,
+        6,
+        6
+       ],
+       "riserva": null,
+       "faccia": "1 short c 0"
+      },
+      {
+       "nome": "Rovesciata",
+       "ruolo": "A",
+       "club": "Fantasia",
+       "costo": 22,
+       "prob": 95,
+       "media": 6.83,
+       "voti": [
+        5,
+        6.5,
+        5,
+        6,
+        null
+       ],
+       "riserva": null,
+       "faccia": "1 bald n 2"
+      },
+      {
+       "nome": "Pressing",
+       "ruolo": "A",
+       "club": "Fantasia",
+       "costo": 10,
+       "prob": 55,
+       "media": 5.94,
+       "voti": [
+        null,
+        6,
+        6,
+        5.5,
+        null
+       ],
+       "riserva": "Panchinaro",
+       "faccia": "1 short c 0"
+      }
+     ],
+     "panchina": [
+      {
+       "nome": "Panchinaro",
+       "ruolo": "D",
+       "prob": 35
+      },
+      {
+       "nome": "Sottomano",
+       "ruolo": "A",
+       "prob": 20
+      }
+     ],
+     "fermi": [
+      "Lungodegente"
+     ],
+     "cori": [
+      "Cinque minuti",
+      "altri cinque minuti",
+      "chi ha spento la sveglia?"
+     ]
+    },
+    "trasferta": {
+     "squadra": "Dinamo Lasagna",
+     "chi": "Besciamella",
+     "colori": [
+      "#c3302f",
+      "#f2dfb0"
+     ],
+     "modulo": "4-3-3",
+     "undici": [
+      {
+       "nome": "Ripartenza",
+       "ruolo": "P",
+       "club": "Fantasia",
+       "costo": 7,
+       "prob": 55,
+       "media": 7.4,
+       "voti": [
+        6.5,
+        6,
+        null,
+        6.5,
+        6
+       ],
+       "riserva": null,
+       "faccia": "1 bald n 2"
+      },
+      {
+       "nome": "Contropiede",
+       "ruolo": "D",
+       "club": "Fantasia",
+       "costo": 80,
+       "prob": 70,
+       "media": 6.26,
+       "voti": [
+        6,
+        null,
+        6.5,
+        6,
+        7
+       ],
+       "riserva": "Sottomano",
+       "faccia": "0 quiff b 0"
+      },
+      {
+       "nome": "Centrocampo",
+       "ruolo": "D",
+       "club": "Immaginaria",
+       "costo": 11,
+       "prob": 55,
+       "media": 5.72,
+       "voti": [
+        null,
+        6.5,
+        5.5,
+        6,
+        6
+       ],
+       "riserva": "Panchinaro",
+       "faccia": "3 short n 0"
+      },
+      {
+       "nome": "Recupero",
+       "ruolo": "D",
+       "club": "Fantasia",
+       "costo": 80,
+       "prob": 95,
+       "media": 5.57,
+       "voti": [
+        7,
+        5.5,
+        6,
+        7,
+        6
+       ],
+       "riserva": "Sottomano",
+       "faccia": "0 quiff b 0"
+      },
+      {
+       "nome": "Moviola",
+       "ruolo": "D",
+       "club": "Immaginaria",
+       "costo": 3,
+       "prob": 55,
+       "media": 5.44,
+       "voti": [
+        null,
+        null,
+        5,
+        null,
+        6
+       ],
+       "riserva": "Panchinaro",
+       "faccia": "0 quiff b 0"
+      },
+      {
+       "nome": "Spogliatoio",
+       "ruolo": "C",
+       "club": "Inventata",
+       "costo": 75,
+       "prob": 70,
+       "media": 6.85,
+       "voti": [
+        5,
+        null,
+        5,
+        5.5,
+        7
+       ],
+       "riserva": "Sottomano",
+       "faccia": "4 fade n 2"
+      },
+      {
+       "nome": "Zonamista",
+       "ruolo": "C",
+       "club": "Fantasia",
+       "costo": 85,
+       "prob": 85,
+       "media": 7.28,
+       "voti": [
+        7,
+        6,
+        6.5,
+        5.5,
+        6
+       ],
+       "riserva": null,
+       "faccia": "4 fade n 2"
+      },
+      {
+       "nome": "Borraccia",
+       "ruolo": "C",
+       "club": "Immaginaria",
+       "costo": 48,
+       "prob": 90,
+       "media": 7.04,
+       "voti": [
+        6.5,
+        7,
+        6.5,
+        6,
+        null
+       ],
+       "riserva": "Sottomano",
+       "faccia": "5 braids n 0"
+      },
+      {
+       "nome": "Cartellino",
+       "ruolo": "A",
+       "club": "Immaginaria",
+       "costo": 37,
+       "prob": 70,
+       "media": 6.31,
+       "voti": [
+        5,
+        6,
+        5.5,
+        6.5,
+        6
+       ],
+       "riserva": null,
+       "faccia": "3 short n 0"
+      },
+      {
+       "nome": "Monetina",
+       "ruolo": "A",
+       "club": "Immaginaria",
+       "costo": 50,
+       "prob": 55,
+       "media": 5.46,
+       "voti": [
+        6.5,
+        5,
+        6,
+        7,
+        6
+       ],
+       "riserva": null,
+       "faccia": "1 long r 1"
+      },
+      {
+       "nome": "Sorteggio",
+       "ruolo": "A",
+       "club": "Inventata",
+       "costo": 34,
+       "prob": 70,
+       "media": 5.89,
+       "voti": [
+        6,
+        6.5,
+        null,
+        5,
+        5.5
+       ],
+       "riserva": "Panchinaro",
+       "faccia": "2 curly n 1"
+      }
+     ],
+     "panchina": [
+      {
+       "nome": "Panchinaro",
+       "ruolo": "D",
+       "prob": 35
+      },
+      {
+       "nome": "Sottomano",
+       "ruolo": "A",
+       "prob": 20
+      }
+     ],
+     "fermi": [
+      "Lungodegente"
+     ],
+     "cori": [
+      "Chi ne vuole ancora?",
+      "chi ne vuole ancora?",
+      "ce n'è un'altra teglia"
+     ]
+    },
+    "precedenti": [
+     {
+      "giornata": 1,
+      "casa": "Dinamo Lasagna",
+      "trasferta": "Sporting Pennichella",
+      "risultato": "0-0"
+     }
+    ],
+    "pronostico": {
+     "segno": "2",
+     "testo": "Dopo uno 0-0 qualcuno deve segnare. Dico la lasagna."
+    },
+    "cartoncini": [
+     [
+      "SSST",
+      "casa"
+     ],
+     [
+      "UN ALTRO STRATO",
+      "trasferta"
+     ]
+    ],
+    "dialoghi": [
+     [
+      {
+       "chi": "lasagna",
+       "testo": "Io ho portato una teglia per la stampa."
+      },
+      {
+       "chi": "pennichella",
+       "testo": "Parla piano, che la mia difesa dorme."
+      },
+      {
+       "chi": "lasagna",
+       "testo": "Ma la partita è domenica!"
+      },
+      {
+       "chi": "pennichella",
+       "testo": "Appunto. Si porta avanti."
+      }
+     ]
+    ],
+    "nuvolette": [
+     [
+      {
+       "chi": "lasagna",
+       "testo": "Chi ha preso l’angolo croccante?"
+      },
+      {
+       "chi": "pennichella",
+       "testo": "Zzz. Come? Presente."
+      }
+     ]
+    ],
+    "domande": [
+     {
+      "domanda": "Mister, all’andata zero a zero. Che cosa cambia?",
+      "risposta": [
+       {
+        "chi": "pennichella",
+        "testo": "Il cuscino. Quello dell’andata era alto."
+       },
+       {
+        "chi": "lasagna",
+        "testo": "Noi aggiungiamo uno strato davanti."
+       }
+      ]
+     },
+     {
+      "domanda": "Chi gioca in attacco?",
+      "risposta": [
+       {
+        "chi": "lasagna",
+        "testo": "Chi finisce il piatto."
+       },
+       {
+        "chi": "pennichella",
+        "testo": "Da noi chi si sveglia."
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "classifica": [
+   {
+    "squadra": "Real Divano",
+    "chi": "Poltrona",
+    "punti": 3,
+    "fantapunti": 76.5,
+    "colori": [
+     "#7a3fb0",
+     "#ffd45c"
+    ]
+   },
+   {
+    "squadra": "Dinamo Lasagna",
+    "chi": "Besciamella",
+    "punti": 1,
+    "fantapunti": 65,
+    "colori": [
+     "#c3302f",
+     "#f2dfb0"
+    ]
+   },
+   {
+    "squadra": "Sporting Pennichella",
+    "chi": "Cuscino",
+    "punti": 1,
+    "fantapunti": 64.5,
+    "colori": [
+     "#3f8fc9",
+     "#ffffff"
+    ]
+   },
+   {
+    "squadra": "Atletico Ciabatta",
+    "chi": "Infradito",
+    "punti": 0,
+    "fantapunti": 71,
+    "colori": [
+     "#e2603a",
+     "#ffffff"
+    ]
+   }
+  ]
  }
 }

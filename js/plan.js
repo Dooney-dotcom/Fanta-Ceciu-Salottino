@@ -27,6 +27,7 @@ export const PLACES = spread({
   casa: { x: -10, z: 1.45, h: 3.15, text: 'La Casa', color: '#3f7fb5' }, // a due passi dallo stadio, verso il fiume
   vetta: { x: 3.9, z: 8.2, h: 4.9, text: 'La Vetta', color: '#e4572e' }, // sotto i Giardini Margherita; le montagne vere sono lontane: qui c'è la funivia
   sede: { x: 7.2, z: 4.4, h: 3, text: 'La Sede', color: '#5a7fb8' },
+  stadio: { x: -7.9, z: 0.3, r: 3.5, h: 3.9, text: 'Lo Stadio', color: '#3aa35c' }, // l'unico più largo degli altri
 });
 
 /** I monumenti: dove stanno, quanto spazio occupano (r, in metri), nome e altezza del cartellino. */
@@ -36,7 +37,6 @@ export const SIGHTS = spread({
   hall: { x: -1.02, z: 1, r: 1.35, h: 2.7, text: "Palazzo d'Accursio" },
   enzo: { x: 1.42, z: 0.95, r: 1.35, h: 2.3, text: 'Palazzo Re Enzo' },
   luca: { x: -8.3, z: 5.6, r: 2.9, h: 3.6, text: 'San Luca' },
-  stadium: { x: -7.9, z: 0.3, r: 3.5, h: 1.5, text: 'Stadio' },
   station: { x: 1.15, z: -4.68, r: 1, h: 1.3, text: 'Stazione' },
   fair: { x: 7.5, z: -5.5, r: 3.2, h: 4.7, text: 'Fiera' },
   hospital: { x: 6.6, z: -0.6, r: 1.6, h: 2.2, text: "Sant'Orsola" },
@@ -126,7 +126,7 @@ export function inSuburbs(x, z) {
 }
 
 // dove c'è già qualcosa: [x, z, raggio]
-const TAKEN = [...Object.values(PLACES).map(({ x, z }) => [x, z, 2.5]), ...Object.values(SIGHTS).map(({ x, z, r }) => [x, z, r])];
+const TAKEN = [...Object.values(PLACES).map(({ x, z, r = 2.5 }) => [x, z, r]), ...Object.values(SIGHTS).map(({ x, z, r }) => [x, z, r])];
 const inPiazza = (x, z, r) => x > PIAZZA.x0 - r && x < PIAZZA.x1 + r && z > PIAZZA.z0 - r && z < PIAZZA.z1 + r;
 /** Qui, con r metri attorno, non c'è niente? */
 export const free = (x, z, r) => !inPiazza(x, z, r) && TAKEN.every(([tx, tz, tr]) => Math.hypot(x - tx, z - tz) > tr + r)

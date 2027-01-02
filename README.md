@@ -21,7 +21,7 @@ node test/chess.test.mjs      # test degli scacchi: non si vince mai
 
 ## La mappa (`mappa.html`)
 
-Il centro del gioco: Bologna in miniatura, nord in alto, con i luoghi da cliccare (salottino, bar, borgo, Gazzetta, sede, cantiere, tana, casa; per la baia c'è l'aeroporto, per la vetta la funivia). Da ognuno si torna con "Mappa".
+Il centro del gioco: Bologna in miniatura, nord in alto, con i luoghi da cliccare (salottino, bar, borgo, Gazzetta, sede, cantiere, tana, casa, stadio; per la baia c'è l'aeroporto, per la vetta la funivia). Da ognuno si torna con "Mappa".
 Bordo campo si raggiunge solo dal salottino, le fogne solo dal bar. Un luogo senza testi in `studio` è chiuso: niente cartello né pulsante. Ci si sposta trascinando e si ingrandisce con rotella, due dita o i pulsanti + e −; da lontano al posto dei nomi dei monumenti ci sono quelli dei quartieri, e le minuzie (gente, lampioni, macchine in sosta) si spengono.
 `js/mappa` (luoghi e dove portano), `js/plan` (la pianta: luoghi in `PLACES`, monumenti in `SIGHTS`, strade, colli, isolati e cosa c'è in ognuno; `SPREAD` è la grandezza della città), `js/chart` (il disegno del terreno), `js/quarters` (case, alberi, ponti, autostrada), `js/traffic` (treni, macchine, passanti), `js/city` (modelli di monumenti e luoghi, cartelli, ombre), `js/room`.
 Per spostare o aggiungere un luogo si cambia `js/plan` e si lancia il test: dice se tocca una strada, il fiume o un altro luogo. Le case si spostano da sole.
@@ -52,7 +52,7 @@ Il menu "Tema" salta a una sezione, "Salottino" torna al salotto.
 
 ## Grafica
 
-`css/style.css` ha colori e componenti comuni (variabili in `:root`); `gazzetta.css`, `sede.css`, `borgo.css`, `baia.css`, `casa.css` e `vetta.css` (sopra `borgo.css`) e `cantiere.css` cambiano solo quello che è diverso. Il carattere è Archivo
+`css/style.css` ha colori e componenti comuni (variabili in `:root`); `gazzetta.css`, `sede.css`, `borgo.css`, `baia.css`, `casa.css`, `vetta.css` e `stadio.css` (sopra `borgo.css`) e `cantiere.css` cambiano solo quello che è diverso. Il carattere è Archivo
 (`asset/fonts`), variabile in peso e larghezza; "Archivo Scena" è lo stesso file, stretto, per le scritte dentro le scene 3D. Le icone stanno in `asset/icons.svg`.
 
 ## Dati di lavagna, coppe e personaggi
@@ -152,6 +152,19 @@ risposte), `js/chessboard` (la scacchiera su cui si gioca), `js/slides` (le slid
 parcella: { ogni_secondo, voci, chiusura }, nomi, topo, dritte, libro: [{ titolo o nome, testo, esito }] (uno a ogni click, tranne il libro),
 scacchi (le frasi, vedi js/chessboard), panorama: [{ chi, squadra, punti, distacco, nota }], chatter,
 gente: { presidente, analista, senior, manager, partner, digiuno, re, impantanato, stakanov, guru, rigoristi, arrocco, pedone, alfiere, regina, stallo } }`.
+
+## Lo stadio (`stadio.html`)
+
+La vigilia della prossima giornata, di notte. Sei luoghi nella stessa scena, dal menu in alto: il piazzale coi portici, il tunnel con i due spogliatoi, la sala stampa
+(le domande le fa chi gioca), il campo, la curva coi cartoncini che si girano e la torre sopra la città. Gli allenatori di ogni sfida hanno il loro angolo e si parlano.
+In campo le probabili formazioni sono miniature da calcio a dito: si sceglie la sfida e scivolano al loro posto; un click apre la figurina. "Tira" è il gioco: si trascina indietro la pedina e si lascia
+(da tastiera frecce e Spazio). Dalla torre si prova a far finire le partite e i fasci di luce, uno per squadra, salgono e scendono con la classifica.
+
+`js/stadio` (chi c'è, cosa si clicca, il tiro), `js/forecourt` (piazzale, tunnel, sala stampa), `js/arena` (campo, gradinate, curva), `js/torre` (la cima, la città, `whatIf`), `js/pedina` (le miniature),
+`js/flick` (la fisica del tiro), `js/room`. I testi stanno in `studio`, alla voce `stadio`:
+`{ nome, insegna, nota, giornata, maglie: { club: [colore, colore] }, menu, muro: [{ titolo, testo, esito }], gente: { id: { nome, ruolo, squadra, color, look, frasi, ritratto } },
+partite: [{ casa, trasferta: { squadra, chi, colori, cori: [testo] (tre righe, a tempo col tamburo), modulo, undici, panchina, fermi }, precedenti, pronostico, cartoncini: [[testo, "casa" | "trasferta", striscione]] (una coreografia alla volta; lo striscione è facoltativo), dialoghi, nuvolette: [[{ chi, testo }]],
+domande: [{ domanda, risposta }] }], classifica }`. L'ordine delle partite decide il luogo: piazzale, tunnel, sala stampa, curva (con due sole, piazzale e sala stampa). Un esempio è in `demo/studio.json`.
 
 ## Il cantiere (`cantiere.html`)
 

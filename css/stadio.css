@@ -1,0 +1,120 @@
+/* Lo stadio usa le schermate del borgo (borgo.css) e la barra delle zone: qui i colori, la scelta della sfida, le figurine, il tiro */
+.stadio { --ink: #141b36; --soft: #535d7c; --paper: #fff; --mist: #eef1f8; --line: #d6dcea; --accent: #ffd45c; --on-accent: #141b36; --tomato: #b3202e; --ring: #2f6cc4; --backdrop: rgba(7, 11, 32, .6); background: #0d1533; }
+.stadio .lounge-nav .main { color: #141b36; background: #ffd45c; }
+.stadio #panel button:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+
+/* le zone: la stessa barra della vetta */
+.places { position: fixed; top: 16px; left: 50%; z-index: 3; translate: -50% 0; display: flex; gap: 2px; padding: 4px; border-radius: 14px; background: var(--paper); box-shadow: var(--shadow); transition: opacity .3s; }
+.places button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; font: inherit; font-weight: 650; color: var(--ink); background: none; cursor: pointer; }
+.places button:not([aria-current="true"]):hover { background: var(--mist); }
+.places [aria-current="true"] { color: #fff; background: var(--ink); }
+
+/* la sfida in scena: in tunnel, campo e curva */
+.fixtures { position: fixed; top: 78px; left: 50%; z-index: 3; translate: -50% 0; display: none; gap: 6px; transition: opacity .3s; }
+:is([data-place="1"], [data-place="3"], [data-place="4"]) .fixtures { display: flex; }
+.fixtures button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 650; white-space: nowrap; color: #fff; background: rgba(20, 27, 54, .82); cursor: pointer; }
+.fixtures button:not([aria-pressed="true"]):hover { background: #27346a; }
+.fixtures [aria-pressed="true"] { color: var(--ink); background: #ffd45c; }
+.fixtures i { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 2px #fff; }
+:is(.flying, .playing, .talking) :is(.places, .fixtures) { opacity: 0; pointer-events: none; }
+.playing :is(.lounge-nav, .toolbar, .bubble) { opacity: 0; pointer-events: none; }
+
+/* le parole del coro */
+#coro { position: fixed; bottom: 108px; left: 50%; z-index: 3; translate: -50% 0; width: max-content; max-width: 90vw; margin: 0; font-size: 20px; font-weight: 750; text-align: center; pointer-events: none; }
+#coro:empty, body:not([data-place="4"]) #coro, :is(.flying, .talking) #coro { display: none; }
+
+/* la figurina */
+.chance { --light: #ff6a55; }
+.chance.yes { --light: #2fae5f; }
+.chance.maybe { --light: #e0a100; }
+.stadio #panel[data-kind="sticker"] { max-width: 600px; }
+.sticker { display: grid; grid-template-columns: 220px 1fr; align-items: center; gap: 24px; }
+.sticker .figure { width: 220px !important; height: 254px !important; border: 5px solid var(--team); border-radius: 14px; background: radial-gradient(circle at 50% 35%, #fff, #cfd9ef); box-shadow: 0 0 0 3px var(--trim), 0 0 0 4px var(--line); }
+.sticker :is(h3, p, dl) { margin: 0; }
+.sticker h3 { font-size: 32px; font-weight: 850; line-height: 1.1; letter-spacing: -.02em; }
+.sticker .panel-month { color: var(--soft); font-size: 15px; }
+.sticker .chance { margin: 12px 0; font-size: 16px; }
+.sticker .chance::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; background: var(--light); }
+.sticker .chance b { font-size: 22px; font-weight: 850; font-variant-numeric: tabular-nums; }
+.sticker dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; font-size: 16px; }
+.sticker dt { color: var(--soft); }
+.sticker dd { margin: 0; font-weight: 650; }
+.votes { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.votes p { margin: 0; color: var(--soft); }
+.votes ol { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.votes li { min-width: 42px; padding: 8px 0; border-radius: 8px; text-align: center; font-weight: 750; font-variant-numeric: tabular-nums; background: var(--mist); }
+.votes .good { background: #c9efd7; }
+.votes .bad { background: #fbd5cf; }
+.votes .out { color: var(--soft); background: none; box-shadow: inset 0 0 0 2px var(--line); }
+.sticker-nav { display: flex; justify-content: space-between; gap: 12px; }
+.stadio :is(.sticker-nav, [data-kind="fixtures"] .panel-match) button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; font: inherit; font-weight: 700; color: var(--ink); background: var(--mist); cursor: pointer; }
+.stadio [data-kind="fixtures"] .panel-match button { display: block; margin: 10px auto 0; background: #ffd45c; }
+
+/* le domande in sala stampa */
+.ask { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.stadio .ask button { width: 100%; min-height: 52px; padding: 12px 16px; border: 0; border-radius: 12px; font: inherit; font-size: 17px; font-weight: 650; text-align: left; color: var(--ink); background: var(--mist); cursor: pointer; }
+.stadio .ask button:hover { background: #ffe49a; }
+
+/* le squadre a confronto */
+.stadio #panel[data-kind="versus"] { max-width: 860px; }
+#panel .versus { width: 100%; border-collapse: collapse; font-size: 17px; font-variant-numeric: tabular-nums; }
+#panel .versus :is(th, td) { width: 33%; padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: center; font-size: inherit; }
+#panel .versus tbody th { color: var(--soft); font-weight: 550; }
+#panel .versus td { font-weight: 800; }
+#panel .versus thead th { font-size: 22px; font-weight: 850; }
+.stadio .panel-outcome { margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--mist); }
+.rosters { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.roster h3 { margin: 0 0 6px; padding-bottom: 8px; border-bottom: 5px solid var(--team); font-size: 22px; font-weight: 850; }
+.roster h3 small { display: block; color: var(--soft); font-size: 15px; font-weight: 550; }
+.roster ul { margin: 0; padding: 0; list-style: none; }
+.roster li { display: grid; grid-template-columns: 22px auto 1fr auto; align-items: baseline; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.roster li i { color: var(--soft); font-style: normal; font-weight: 800; }
+.roster li small { color: var(--soft); font-size: 14px; }
+.roster .chance { padding: 2px 8px; border-radius: 6px; font-weight: 750; font-variant-numeric: tabular-nums; box-shadow: inset 4px 0 var(--light); background: var(--mist); }
+.roster p { margin: 10px 0 0; font-size: 15px; line-height: 1.45; }
+
+/* e se finisse così? */
+.picks { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.picks li { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; font-weight: 700; }
+.picks li > span:first-child { text-align: right; }
+.picks div { display: flex; gap: 4px; }
+.picks button { width: 48px; height: 44px; border: 0; border-radius: 10px; font: inherit; font-weight: 800; color: var(--ink); background: var(--mist); cursor: pointer; }
+.picks button:not([aria-pressed="true"]):hover { background: var(--line); }
+.picks [aria-pressed="true"] { color: #fff; background: var(--ink); }
+.stadio [data-kind="projection"] .up { color: #1c7f43; font-weight: 800; }
+.stadio [data-kind="projection"] .down { color: #b3202e; font-weight: 800; }
+
+/* il tiro a colpo di dito */
+#flick { position: fixed; inset: 0; z-index: 4; display: none; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+#flick:active { cursor: grabbing; }
+.playing #flick { display: block; }
+#flick p { position: absolute; left: 50%; translate: -50% 0; margin: 0; white-space: nowrap; }
+#flick-score { top: 20px; padding: 10px 18px; border-radius: 12px; font-weight: 750; font-variant-numeric: tabular-nums; color: var(--ink); background: #fff; }
+#flick-says { top: 76px; font-size: 21px; font-weight: 800; color: #fff; padding: 8px 14px; border-radius: 12px; background: rgba(20, 27, 54, .82); }
+#flick-says:empty { display: none; }
+#flick div { position: absolute; bottom: 20px; right: 20px; display: flex; gap: 10px; }
+#flick button { min-height: 48px; padding: 0 18px; border: 0; border-radius: 12px; font: inherit; font-weight: 700; white-space: nowrap; color: var(--ink); background: #fff; cursor: pointer; }
+
+@media (min-width: 761px) {
+  #flick p { left: 20px; translate: none; } /* al centro coprirebbe la porta */
+  #flick #flick-says { max-width: 300px; white-space: normal; }
+}
+@media (max-width: 760px) {
+  .places { top: 72px; box-sizing: border-box; width: calc(100% - 16px); }
+  .places button { flex: 1 auto; padding: 0 2px; font-size: 14px; letter-spacing: -.01em; }
+  .fixtures { top: 132px; display: none; grid-template-columns: 1fr 1fr; width: calc(100% - 16px); }
+  :is([data-place="1"], [data-place="3"], [data-place="4"]) .fixtures { display: grid; }
+  .fixtures button { justify-content: center; padding: 0 6px; font-size: 14px; }
+  #flick p { max-width: calc(100% - 24px); white-space: normal; text-align: center; }
+  #flick div { right: 50%; translate: 50% 0; }
+  #flick-score { white-space: nowrap !important; }
+  #flick-says { width: max-content; font-size: 18px; }
+  .rosters { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .stadio .lounge-nav { box-sizing: border-box; width: calc(100% - 16px); }
+  .sticker { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .sticker .figure { width: 170px !important; height: 196px !important; }
+  .sticker dl { text-align: left; }
+  .votes { flex-direction: column; }
+}

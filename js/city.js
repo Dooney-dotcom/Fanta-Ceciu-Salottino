@@ -148,7 +148,7 @@ function monuments(root) {
   for (let i = -2; i <= 2; i++) mesh(luca, G.rbox(0.1, 0.26, 0.04, 0.02), dark, { pos: [i * 0.16, 0.2, 0.6 - i * i * 0.012] });
 
   // lo stadio, con la sua torre
-  const stadium = place('stadium', 0.12);
+  const stadium = at(PLACES.stadio.x, PLACES.stadio.z, 0.12);
   const bowl = [[0.72, 0.04], [0.72, 0.1], [1.05, 0.42], [1.05, 0.52], [1.14, 0.52], [1.14, 0]].map((p) => new THREE.Vector2(...p));
   mesh(stadium, new THREE.LatheGeometry(bowl, 56), vinyl({ color: 0xc86a47, side: THREE.DoubleSide }), { scale: [1.35, 1, 1] });
   for (let i = 0; i < 36; i++) {
@@ -782,11 +782,11 @@ export function buildCity(scene, shown, sun, names = {}) {
     signs.add(sign);
     pins.push({ sign, small: opts.small, district: opts.district, spot, base, h });
   };
-  for (const [id, { x, z, h, text, main }] of Object.entries(PLACES)) {
+  for (const [id, { x, z, h, text, main, r = 2.35 }] of Object.entries(PLACES)) {
     const y = ground(x, z);
-    shots[id] = { pos: v(x, y + 5.6, z + 8.9), look: v(x, y + 1.45, z), half: 2.35 };
+    shots[id] = { pos: v(x, y + 5.6, z + 8.9), look: v(x, y + 1.45, z), half: r };
     if (!shown.includes(id)) continue;
-    const spot = [id, v(x, y + h / 2, z), 2, h / 2];
+    const spot = [id, v(x, y + h / 2, z), r - 0.35, h / 2];
     spots.push(spot);
     pin(names[id] ?? text, x, z, h, { main }, spot);
   }

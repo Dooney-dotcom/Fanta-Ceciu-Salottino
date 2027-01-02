@@ -17,6 +17,7 @@ const PLACES = {
   tana: { label: 'Infilati nel battiscopa', voce: 'tana' },
   casa: { label: 'Entra e togliti le scarpe', voce: 'casa' },
   vetta: { label: 'Prendi la funivia', voce: 'vetta' },
+  stadio: { label: 'Ci vediamo allo stadio', voce: 'stadio' },
   cantiere: { label: 'Visita il Cantiere di Mapello' },
 };
 const isOpen = (studio, id) => !PLACES[id].voce || !!studio[PLACES[id].voce];
@@ -29,11 +30,11 @@ const back = innerWidth < innerHeight ? 1.6 : 1; // in verticale si parte da piÃ
 openRoom({
   music: 'mappa',
   background: 0xcfe6f2, sun: 0xfff0d8, light: 0.86,
-  build: (scene, studio, sun) => buildCity(scene, Object.keys(PLACES).filter((id) => isOpen(studio, id)), sun, { borgo: studio.borgo?.nome, baia: studio.baia?.nome, castello: studio.castello?.nome, tana: studio.tana?.nome, casa: studio.casa?.nome, vetta: studio.vetta?.nome }),
+  build: (scene, studio, sun) => buildCity(scene, Object.keys(PLACES).filter((id) => isOpen(studio, id)), sun, { borgo: studio.borgo?.nome, baia: studio.baia?.nome, castello: studio.castello?.nome, tana: studio.tana?.nome, casa: studio.casa?.nome, vetta: studio.vetta?.nome, stadio: studio.stadio?.nome }),
   view: { pos: new Vector3(0, 43 * back, 0.6 + 39.4 * back), look: new Vector3(0, 0, 0.6), depth: 58.3 * back, drift: 0.9, reach: 54, reachZ: [40, 58], zoom: [0.19 / back, (back > 1 ? 2.4 : 2.15) / back], far: 420, ground },
   people: () => [],
   objects: (studio, { leave }) => {
-    for (const id of ['borgo', 'baia', 'castello', 'tana', 'casa', 'vetta']) if (studio[id]) document.querySelector(`[data-spot="${id}"] span`).textContent = studio[id].nome;
+    for (const id of ['borgo', 'baia', 'castello', 'tana', 'casa', 'vetta', 'stadio']) if (studio[id]) document.querySelector(`[data-spot="${id}"] span`).textContent = studio[id].nome;
     return Object.fromEntries(Object.entries(PLACES).map(([id, { label }]) => [id, { label, ready: isOpen(studio, id), open: () => leave(id, `${id}.html`) }]));
   },
 });

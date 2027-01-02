@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1533">
+  <title>Lo Stadio</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/borgo.css">
+  <link rel="stylesheet" href="css/stadio.css">
+  <link rel="preload" as="font" type="font/woff2" href="asset/fonts/archivo.woff2" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="lounge borgo stadio">
+  <header class="toolbar">
+    <a class="pill" href="mappa.html"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#map"/></svg>Mappa</a>
+    <p id="notice" class="pill" role="status" hidden></p>
+  </header>
+
+  <nav class="places" aria-label="Zone">
+    <button type="button" data-go="0">Piazzale</button>
+    <button type="button" data-go="1">Tunnel</button>
+    <button type="button" data-go="2">Stampa</button>
+    <button type="button" data-go="3">Campo</button>
+    <button type="button" data-go="4">Curva</button>
+    <button type="button" data-go="5">Torre</button>
+  </nav>
+  <div class="fixtures" role="group" aria-label="Scegli la sfida"></div>
+
+  <canvas id="stage" aria-label="Lo stadio di notte: il piazzale coi portici, il tunnel, la sala stampa, il campo con le miniature delle due squadre, la curva e la torre"></canvas>
+  <span id="tag" class="tag" aria-hidden="true"></span>
+
+  <section class="dialog" aria-live="polite">
+    <img class="portrait" alt="" hidden>
+    <div class="dialog-name"></div>
+    <p class="dialog-text"></p>
+    <span class="dialog-arrow" aria-hidden="true"></span>
+    <span class="dialog-counter" hidden></span>
+  </section>
+
+  <p id="coro" class="pill" role="status"></p>
+  <p id="bubble" class="bubble" aria-hidden="true"></p>
+
+  <!-- le stesse cose che si cliccano in scena; room.js aggiunge le altre e i personaggi, per la tastiera -->
+  <nav class="lounge-nav" aria-label="Lo stadio">
+    <button type="button" data-spot="manifesto" hidden class="main"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#news"/></svg>Le sfide</button>
+    <button type="button" data-spot="menu" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#sandwich"/></svg>Panini</button>
+    <button type="button" data-spot="muro" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#tag"/></svg>Annunci</button>
+    <button type="button" data-spot="ingresso" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#gate"/></svg>Entra</button>
+    <button type="button" data-spot="lavagna" hidden class="main"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#score"/></svg>Confronto</button>
+    <button type="button" data-spot="casa" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#shirt"/></svg>Casa</button>
+    <button type="button" data-spot="trasferta" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#shirt"/></svg>Ospiti</button>
+    <button type="button" data-spot="stampa" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#mic"/></svg>Sala stampa</button>
+    <button type="button" data-spot="uscita" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#gate"/></svg>In campo</button>
+    <button type="button" data-spot="domanda" hidden class="main"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#mic"/></svg>Fai una domanda</button>
+    <button type="button" data-spot="campo" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#gate"/></svg>In campo</button>
+    <button type="button" data-spot="tiro" hidden class="main"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#ball"/></svg>Tira</button>
+    <button type="button" data-spot="pedina" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#shirt"/></svg>Giocatori</button>
+    <button type="button" data-spot="tabellone" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#score"/></svg>Confronto</button>
+    <button type="button" data-spot="cartoncini" hidden class="main"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#cards"/></svg>Coreografia</button>
+    <button type="button" data-spot="tamburo" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#drum"/></svg>Coro</button>
+    <button type="button" data-spot="fumogeni" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#flare"/></svg>Fumogeni</button>
+    <button type="button" data-spot="cannocchiale" hidden class="main"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#score"/></svg>E se finisse così?</button>
+    <button type="button" data-spot="pronostici" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#globe"/></svg>Pronostici</button>
+    <button type="button" data-spot="fari" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#flag"/></svg>Cambia sfida</button>
+  </nav>
+
+  <!-- il tiro a colpo di dito: copre la scena finché si gioca -->
+  <div id="flick">
+    <p id="flick-score"></p>
+    <p id="flick-says" role="status"></p>
+    <div><button type="button" id="flick-again">Ricomincia</button><button type="button" id="flick-stop">Torna in campo</button></div>
+  </div>
+
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="panel-box">
+      <header class="panel-head"><h2 id="panel-title"></h2><button type="button" class="panel-close" aria-label="Chiudi"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#close"/></svg></button></header>
+      <div class="panel-body"></div>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/stadio.js"></script>
+</body>
+</html>

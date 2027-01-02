@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { PLACES, SIGHTS, ROADS, RIVER, RIVER_HALF, CITY, BLOCKS, EMILIA, away, crossings, ground, inside, rows } from '../js/plan.js';
 
-const spots = [...Object.entries(PLACES).map(([id, p]) => [id, p, 2.35]), ...Object.entries(SIGHTS).map(([id, p]) => [id, p, p.r])];
+const spots = [...Object.entries(PLACES).map(([id, p]) => [id, p, p.r ?? 2.35]), ...Object.entries(SIGHTS).map(([id, p]) => [id, p, p.r])];
 const problems = [];
 spots.forEach(([id, a, r], i) => {
   for (const [other, b, s] of spots.slice(i + 1)) {

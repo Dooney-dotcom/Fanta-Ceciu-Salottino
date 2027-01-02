@@ -51,7 +51,7 @@
 /* le zone: una barra in alto, nell'ordine in cui stanno davvero */
 .places { position: fixed; top: 16px; left: 50%; z-index: 3; translate: -50% 0; display: flex; gap: 2px; padding: 4px; border-radius: 14px; background: var(--paper); box-shadow: var(--shadow); transition: opacity .3s; }
 .places button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; font: inherit; font-weight: 650; color: var(--ink); background: none; cursor: pointer; }
-.places button:hover { background: var(--mist); }
+.places button:not([aria-current="true"]):hover { background: var(--mist); }
 .places [aria-current="true"] { color: #fff; background: var(--ink); }
 .flying .places { opacity: 0; pointer-events: none; }
 @media (max-width: 760px) {
