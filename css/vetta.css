@@ -1,0 +1,61 @@
+/* La vetta usa le schermate del borgo (borgo.css): qui colori, sci, slide, parcella e scacchiera */
+.vetta { --ink: #26303d; --soft: #5d6875; --paper: #fff; --mist: #eef2f6; --line: #d5dce4; --accent: #e4572e; --on-accent: #fff; --tomato: #c23f1c; --ring: #c23f1c; --backdrop: rgba(22, 38, 62, .5); background: #2f7fd6; }
+.vetta .lounge-nav .main { background: #c8441d; } /* il testo bianco ci si deve leggere */
+
+/* gli sci: pronti, da rifare, in deposito */
+.vetta .tray li::before { width: 34px; height: 12px; border: 0; border-radius: 3px 12px 12px 3px; background: linear-gradient(var(--accent) 0 40%, #fff 40% 60%, var(--accent) 60%); }
+.vetta .tray.empty li::before { border: 2px dashed var(--accent); background: none; }
+.vetta .tray.oven li::before { background: linear-gradient(#b6c0cb 0 40%, #fff 40% 60%, #b6c0cb 60%); }
+
+/* una scheda sola: la proposta, la dritta, il verbale */
+.vetta :is([data-kind="names"], [data-kind="tip"], [data-kind="mouse"]) .panel-card p { font-size: 18px; }
+.vetta [data-kind="names"] .panel-card h3 { display: inline-block; padding: 6px 14px; border: 2px dashed var(--accent); border-radius: 8px; font-size: 28px; text-transform: uppercase; }
+.vetta [data-kind="tip"] .panel-outcome { background: #e3e8fa; }
+
+/* le slide */
+.vetta #panel[data-kind="deck"] { max-width: 920px; }
+.slide { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+.deck-bar, .chess-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.deck-bar span { color: var(--soft); font-weight: 650; font-variant-numeric: tabular-nums; }
+.vetta :is(.deck-bar, .chess-bar) button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; font: inherit; font-weight: 700; color: #fff; background: #c8441d; cursor: pointer; }
+.vetta .chess-bar button { color: var(--ink); background: var(--mist); }
+
+/* la parcella */
+#panel .bill { width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; }
+#panel .bill :is(th, td) { padding: 10px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 550; }
+#panel .bill td { padding-left: 12px; text-align: right; font-size: inherit; white-space: nowrap; }
+#panel .bill tfoot :is(th, td) { border: 0; font-size: 24px; font-weight: 850; }
+
+/* gli scacchi */
+.vetta #panel[data-kind="chess"] { max-width: 520px; }
+.chess-says { display: flex; align-items: center; gap: 12px; min-height: 76px; }
+.chess-says img { flex: none; width: 64px; height: 68px; object-fit: cover; object-position: top; }
+.chess-says p { margin: 0; font-size: 17px; font-weight: 550; line-height: 1.35; }
+.chess-board { container-type: inline-size; display: grid; grid-template-columns: repeat(8, 1fr); width: min(100%, 62vh); margin: 0 auto; border: 4px solid #4a3226; border-radius: 8px; overflow: hidden; }
+.chess-board button { position: relative; aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-radius: 0; background: #f2f7fc; cursor: pointer; font: 10.5cqi/1 "Apple Symbols", "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif; }
+.chess-board .dark { background: #86a8c9; }
+.chess-board [data-side="b"] { color: #201b26; }
+.chess-board [data-side="w"] { color: #fffaf0; -webkit-text-stroke: .35cqi #3a2b22; paint-order: stroke fill; }
+.chess-board .last { background: #f5d77a; }
+.chess-board .dark.last { background: #dfb94e; }
+.chess-board .from { background: #f2a07f; }
+.chess-board .check { background: #ef6a50; }
+.chess-board .target::after { content: ""; position: absolute; inset: 36%; border-radius: 50%; background: rgba(38, 48, 61, .5); }
+.chess-board .target[data-side="b"]::after { inset: 5%; border: .9cqi solid rgba(38, 48, 61, .5); background: none; }
+.chess-board .gone::before { content: "✕"; position: absolute; inset: 0; display: grid; place-items: center; color: #c8441d; animation: gone 1.6s ease-out both; }
+.chess-board button:focus-visible { outline: 3px solid var(--ring); outline-offset: -3px; z-index: 1; }
+.chess-score { margin: 0; font-size: 17px; }
+.chess-score b { font-weight: 850; font-variant-numeric: tabular-nums; }
+@keyframes gone { from { scale: 1.6; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .chess-board .gone::before { animation: none; } }
+/* le zone: una barra in alto, nell'ordine in cui stanno davvero */
+.places { position: fixed; top: 16px; left: 50%; z-index: 3; translate: -50% 0; display: flex; gap: 2px; padding: 4px; border-radius: 14px; background: var(--paper); box-shadow: var(--shadow); transition: opacity .3s; }
+.places button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; font: inherit; font-weight: 650; color: var(--ink); background: none; cursor: pointer; }
+.places button:hover { background: var(--mist); }
+.places [aria-current="true"] { color: #fff; background: var(--ink); }
+.flying .places { opacity: 0; pointer-events: none; }
+@media (max-width: 760px) {
+  .places { top: 72px; box-sizing: border-box; width: calc(100% - 16px); }
+  .places button { flex: 1; padding: 0 4px; font-size: 14px; }
+}
+@media (max-width: 600px) { .vetta .lounge-nav { box-sizing: border-box; width: calc(100% - 16px); } } /* i nomi dei pulsanti ci stanno interi */

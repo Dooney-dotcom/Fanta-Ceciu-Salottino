@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { signedClient } from './auth.js';
 import { makeCharacter } from './characters.js';
+import { createBanter } from './banter.js';
 import { createDialog } from './dialog.js';
 import { loadStudio } from './episodes.js';
 import { playMusic } from './music.js';
@@ -21,12 +22,14 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
  * key = la voce di "studio" con i testi; closed = cosa dire se manca. Senza key si riceve tutto "studio", o {} se non si carica.
  * music = il motivetto di js/tunes, se non si chiama come key.
  * build(scene, data, sun) → { spots, shots, update(t) }: spots e shots come in hq.js, update(t, camera, actors) (facoltativo) muove la scenografia, e volendo i personaggi.
- * places (facoltativo, in view) = più inquadrature nella stessa scena, ognuna { pos, look, reach, depth... }: si parte dalla prima. route = { pos: [...], look: [...] }: i punti da cui passa la camera andando dalla prima alla seconda (al ritorno li rifà all'indietro). from = { pos, look }: da dove arriva quando si apre la pagina. Oggetti e personaggi con place si vedono e si cliccano solo da lì; go(indice) ci porta.
+ * places (facoltativo, in view) = più inquadrature nella stessa scena, ognuna { pos, look, reach, depth... }: si parte dalla prima. route = { pos: [...], look: [...] }: i punti da cui passa la camera per arrivarci da un luogo che viene prima (al ritorno li rifà all'indietro); in view vale per tutti, senza si va dritti. I pulsanti [data-go] portano a un luogo. from = { pos, look }: da dove arriva quando si apre la pagina. Oggetti e personaggi con place si vedono e si cliccano solo da lì; go(indice) ci porta.
  * people(data) → [{ id, name, color, lines, portrait, x, y, z, turn, patrol, look }]: y = altezza da terra, turn = dove guarda quando non parla, make = chi lo costruisce, se non è un omino (il lupo)
- * view (facoltativo) = inquadratura larga: fov, pos, look, drift (metri di cui la camera segue il mouse), reach (fin dove si può trascinare di lato, se non ci sta tutto), depth (distanza da quello che si trascina, se non è pos.z), reachZ (lo stesso, in profondità), zoom ([da, a]: di quanto si può avvicinare e allontanare, con rotella, due dita o pulsanti [data-zoom]), far (fin dove si vede), ground ((x, z) → altezza del terreno: spostandosi la camera ci sale sopra)
+ * tall (in people, facoltativo) = quanto è alto, se non è una persona (i gatti). heard(actor) (facoltativo) = qualcuno ha detto una frase.
+ * chatter(data) (facoltativo) → [[{ chi, testo }]]: i battibecchi che fanno da soli, nel fumetto #bubble.
+ * view (facoltativo) = inquadratura larga: fov, pos, look, drift (metri di cui la camera segue il mouse), reach (fin dove si può trascinare di lato, se non ci sta tutto), depth (distanza da quello che si trascina, se non è pos.z), reachZ (lo stesso, in profondità; [verso il fondo, verso chi guarda] se non è uguale), zoom ([da, a]: di quanto si può avvicinare e allontanare, con rotella, due dita o pulsanti [data-zoom]), far (fin dove si vede), ground ((x, z) → altezza del terreno: spostandosi la camera ci sale sopra)
  * objects(data, { panels, look, leave, go, db, say }) → { id: { label, ready, open } }: label e open ricevono l'indice dello spot; look(shot, show) avvicina la camera e apre una schermata; leave(shot, href) si avvicina e cambia pagina; say(id) fa parlare un personaggio, se intanto non succede altro.
  */
-async function enter({ key, music = key, closed, background, sun, light, build, people, objects, view }) {
+async function enter({ key, music = key, closed, background, sun, light, build, people, objects, view, heard, chatter }) {
   const places = (view?.places ?? [{}]).map((p) => ({ ...VIEW, ...view, ...p }));
   let here = 0;
   let wide = places[here];
@@ -77,6 +80,7 @@ async function enter({ key, music = key, closed, background, sun, light, build, 
     mode.add('talking');
     speaker = actor;
     dialog.show({ kind: 'line', text: lines[phrase[id]], who: { name, color, portrait } }, 0, 1);
+    heard?.(actor);
   }
   function look(id, show) {
     hush();
@@ -100,13 +104,13 @@ async function enter({ key, music = key, closed, background, sun, light, build, 
   function go(i) {
     if (i === here || flight) return;
     hush();
-    const back = i < here;
-    const route = back ? { pos: [...wide.route.pos].reverse(), look: [...wide.route.look].reverse() } : wide.route;
+    const way = places[Math.max(i, here)].route; // senza route ci si va dritti
+    const route = way && i < here ? { pos: [...way.pos].reverse(), look: [...way.look].reverse() } : way;
     here = i;
     wide = places[i];
     Object.assign(pan, { x: 0, z: 0 });
     zoom = 1;
-    fly(wide, route);
+    fly(wide, route, route ? 5.5 : 2.6);
     showButtons();
   }
   addEventListener('pageshow', (e) => { // si può tornare con "indietro" e ritrovare la pagina com'era
@@ -127,12 +131,15 @@ async function enter({ key, music = key, closed, background, sun, light, build, 
   }
   function showButtons() {
     for (const spot of Object.values(SPOTS)) spot.button.hidden = !visible(spot);
+    for (const b of document.querySelectorAll('[data-go]')) b.ariaCurrent = Number(b.dataset.go) === here;
   }
   showButtons();
+  for (const b of document.querySelectorAll('[data-go]')) b.addEventListener('click', () => go(Number(b.dataset.go)));
 
+  const tallness = (a) => a.tall ?? 2.6;
   let pointer = null; // dov'è il mouse, da -1 a 1: tutti lo seguono con lo sguardo
   function find(e) {
-    const bodies = actors.map((a) => [a.id, a.group.position.clone().add(new THREE.Vector3(0, 1.3, 0)), 0.7, 1.3]);
+    const bodies = actors.map((a) => [a.id, a.group.position.clone().add(new THREE.Vector3(0, tallness(a) / 2, 0)), a.tall ? a.tall * 0.6 : 0.7, tallness(a) / 2]);
     const spot = pickSpot(canvas, [...bodies, ...spots].filter(([id]) => visible(SPOTS[id])), camera, e.clientX, e.clientY);
     const found = flight ? null : spot;
     const tag = $('#tag');
@@ -155,9 +162,11 @@ async function enter({ key, music = key, closed, background, sun, light, build, 
   const span = () => slope() * depth() * zoom; // mezza larghezza inquadrata
   function clampPan() {
     const x = Math.max(0, wide.reach - span());
-    const z = Math.max(0, wide.reachZ - span() / camera.aspect / tilt);
+    const [north, south] = [wide.reachZ].flat();
+    const seen = span() / camera.aspect / tilt;
+    const [from, to] = [seen - north, (south ?? north) - seen];
     pan.x = THREE.MathUtils.clamp(pan.x, -x, x);
-    pan.z = THREE.MathUtils.clamp(pan.z, -z, z);
+    pan.z = from < to ? THREE.MathUtils.clamp(pan.z, from, to) : (from + to) / 2; // se ci sta tutto, si sta in mezzo
   }
   /** Sposta la vista di (dx, dy) pixel. */
   function slide(dx, dy) {
@@ -230,6 +239,19 @@ async function enter({ key, music = key, closed, background, sun, light, build, 
     e.preventDefault();
   });
 
+  // --- i battibecchi a riposo ---
+  let chatting = null; // chi parla nel fumetto
+  const headOf = (id) => {
+    const a = actors.find((b) => b.id === id);
+    tmp.copy(a.group.position).add({ x: 0, y: a.tall ?? 2.3, z: 0 }).project(camera);
+    return { x: ((tmp.x + 1) / 2) * canvas.clientWidth, y: ((1 - tmp.y) / 2) * canvas.clientHeight };
+  };
+  if (chatter) createBanter($('#bubble'), { headOf, setChatter(id) { chatting = id; } }, () => !busy() && !document.hidden, { first: 4000, pause: 7000, can: ([{ chi }]) => {
+    const a = actors.find((b) => b.id === chi);
+    const { x } = headOf(chi);
+    return (a.place ?? here) === here && x > 40 && x < canvas.clientWidth - 40;
+  } }).lines = chatter(data);
+
   // --- camera e movimento ---
   function resize() {
     renderer.setPixelRatio(Math.min(devicePixelRatio, MAX_DPR));
@@ -267,9 +289,10 @@ async function enter({ key, music = key, closed, background, sun, light, build, 
       }
     } else if (speaker) {
       const p = speaker.group.position;
+      const size = speaker.tall ? 0.55 : 1; // a un gatto ci si avvicina di più
       const x = p.x + (speaker.portrait ? Math.min(1.7, slope() * 9.5 * near * 0.5) : 0); // il ritratto sta a destra: chi parla va a sinistra
-      eyeGoal.set(x + (wide.look.x - x) * 0.15, p.y + 0.75 + 2.25 * near, p.z + 9.5 * near);
-      aimGoal.set(x, p.y + 0.75, p.z); // in basso c'è il box
+      eyeGoal.set(x + (wide.look.x - x) * 0.15, p.y + (0.75 + 2.25 * near) * size, p.z + 9.5 * near * size);
+      aimGoal.set(x, p.y + 0.75 * size - (speaker.tall ? 0.15 : 0), p.z); // in basso c'è il box
     } else if (shot) {
       aimGoal.copy(shot.look);
       const far = Math.max(near, shot.half / slope() / shot.pos.distanceTo(shot.look)); // se non ci sta tutto, ci si allontana
@@ -301,7 +324,8 @@ async function enter({ key, music = key, closed, background, sun, light, build, 
       a.group.rotation.y += (turn - a.group.rotation.y) * (1 - Math.exp(-dt * 5));
       a.group.worldToLocal(tmp.set(gaze, 0, 6));
       const talking = a === speaker;
-      a.update(t, dt, { talking, speaking: talking && dialog.typing, walk: talking ? 0 : walk, act: a.act, yaw: THREE.MathUtils.clamp(Math.atan2(tmp.x, tmp.z), -0.9, 0.9) });
+      a.talking = talking;
+      a.update(t, dt, { talking: talking || a.id === chatting, speaking: (talking && dialog.typing) || a.id === chatting, walk: talking ? 0 : walk, act: a.act, yaw: THREE.MathUtils.clamp(Math.atan2(tmp.x, tmp.z), -0.9, 0.9) });
     }
     update?.(reducedMotion ? 0 : t, camera, actors);
     renderer.render(scene, camera);

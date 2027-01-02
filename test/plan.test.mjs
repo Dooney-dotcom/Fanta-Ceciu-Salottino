@@ -22,6 +22,7 @@ for (const { poly, x, z, n } of BLOCKS) {
   assert.ok(inside(poly, x, z), `isolato ${n}: il centro è fuori`);
 }
 assert.equal(rows([[0, 0], [4.1, 0], [4.1, 3], [0, 3]], 1, 1, 0, 0).length, 8); // quattro per due: 0.12 di margine davanti
+assert.ok(PLACES.vetta.z > SIGHTS.park.z && CITY.z1 - PLACES.vetta.z > 12); // la vetta sta sotto i giardini, lontana dal bordo
 assert.equal(crossings(EMILIA, RIVER).length, 1);
 assert.ok(ground(PLACES.sede.x, PLACES.sede.z) > 1.5 && ground(PLACES.bar.x, PLACES.bar.z) < 0.1);
 console.log('ok', BLOCKS.length, 'isolati', Object.entries(BLOCKS.reduce((c, b) => ({ ...c, [b.kind]: (c[b.kind] ?? 0) + 1 }), {})).map((e) => e.join(' ')).join(', '));

@@ -199,9 +199,9 @@ export const chart = (area, px) => canvasTexture(px, Math.round((px * (area.z1 -
     for (let i = 0; i < 9; i++) { g.fillStyle = '#f7f3e8'; g.fillRect(-2 + i * 0.46, 0.75, 0.04, 0.36); }
   });
   const { castello, baia, cantiere } = PLACES; // la Via degli Dei: da San Luca al castello, e poi giù verso la Toscana
-  line([[luca.x + 1.5, luca.z + 1.2], [luca.x + 6, luca.z + 3.6], [castello.x - 3.2, castello.z + 1.2], [castello.x, castello.z + 2.9], [castello.x + 2.4, castello.z + 7], [castello.x + 1, castello.z + 14], [castello.x + 3, castello.z + 40]], 0.24, '#a8653a', [0.4, 0.32]);
+  line([[luca.x + 1.5, luca.z + 1.2], [luca.x + 6, luca.z + 3.6], [castello.x - 3.2, castello.z + 1.2], [castello.x, castello.z + 2.9], [castello.x + 2.4, castello.z + 7], [castello.x + 1, castello.z + 14], [castello.x + 3, castello.z + 58]], 0.24, '#a8653a', [0.4, 0.32]);
   // i vialetti dei colli
-  for (const path of [[[1.2, 20.4], [2.2, 23], [2.6, 25.6]], [[27, 16.6], [29.5, 14.8], [32, 11]], [[-32, 21.2], [-37, 17], [-39, 11.2]]]) line(path, 0.3, '#efe3c0');
+  for (const path of [[[1.2, 20.4], [2.2, 23], [2.6, 25.6]], [[27, 16.6], [29.5, 14.8], [32, 11]], [[-32, 21.2], [-37, 17], [-39, 11.2]], [[16.4, 26], [17.3, 29], [16.4, 32.5]]]) line(path, 0.3, '#efe3c0');
 
   // i luoghi del gioco stanno su uno spiazzo del loro colore
   for (const { x, z, color } of Object.values(PLACES)) {

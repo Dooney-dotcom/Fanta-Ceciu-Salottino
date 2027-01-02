@@ -343,6 +343,33 @@ const casa = {
   },
 };
 
+// --- la vetta: valzer di montagna in sol, con cetra, fisarmonica, campanacci e uno jodel che salta ---
+const vetta = {
+  bpm: 148,
+  beats: 32 * 3,
+  gain: 0.95,
+  play({ note, hiss }) {
+    'G G D7 D7 D7 D7 G G G G C C D7 D7 G G C C G G D7 D7 G G7 C C G Em A7 D7 G G'.split(' ').forEach((name, i) => {
+      const at = i * 3;
+      note('triangle', root(name, 36) + (i % 2 ? 7 : 0), at, 0.9, 0.3, { cutoff: 800 }); // um
+      for (const b of [1, 2]) voicing(name, 55).forEach((midi) => { // pa pa
+        note('sawtooth', midi, at + b, 0.38, 0.02, { cutoff: 1700, attack: 0.02, hold: 0.5, pan: -0.3 });
+        note('triangle', midi, at + b, 0.3, 0.035, { cutoff: 2600, pan: -0.3 });
+      });
+      for (const b of [1, 2]) hiss(at + b, 0.1, 0.014, 5200, { pan: 0.3 });
+      if (i % 4 === 3) for (const k of [0, 1.3, 1.9]) note('square', 79 + Math.floor(rnd(i + k) * 5), at + k, 0.25, 0.012, { cutoff: 3800, pan: 0.6, echo: 0.3 }); // le mucche, laggiù
+    });
+    phrase(`B4:1 D5:1 G5:1 | B5:2 G5:1 | A5:1 F#5:1 D5:1 | C5:3 | A4:1 D5:1 F#5:1 | A5:2 F#5:1 | G5:1 B5:1 A5:1 | G5:2 -:1
+      | B4:1 D5:1 G5:1 | B5:2 D6:1 | C6:1 G5:1 E5:1 | C5:3 | D5:1 F#5:1 A5:1 | C6:2 A5:1 | B5:1 A5:1 F#5:1 | G5:2 -:1
+      | E5:.5 C6:1.5 G5:1 | E5:.5 C6:1.5 G5:1 | D5:.5 B5:1.5 G5:1 | D5:.5 B5:1.5 G5:1 | F#5:.5 C6:1.5 A5:1 | F#5:1 A5:1 C6:1 | B5:3 | -:1 G5:1 F5:1
+      | E5:.5 C6:1.5 G5:1 | E5:1 G5:1 C6:1 | D6:2 B5:1 | G5:3 | C#5:1 E5:1 A5:1 | F#5:1 A5:1 C6:1 | B5:1 D6:1 F#5:1 | G5:2 -:1`, (at, midi, len) => {
+      note('triangle', midi, at, len + 0.4, 0.1, { cutoff: 4200, pan: 0.15, echo: 0.22 });
+      note('sine', midi + 12, at, 0.5, 0.025, { pan: 0.15, echo: 0.22 }); // il pizzico della cetra
+      if (at >= 48) note('sine', midi, at, len, 0.05, { attack: 0.05, hold: 0.7, echo: 0.35 }); // lo jodel
+    }, { meter: 3 });
+  },
+};
+
 // --- il salottino: bossa da salotto televisivo, piano elettrico e flauto ---
 const salottino = {
   bpm: 108,
@@ -367,4 +394,4 @@ const salottino = {
   },
 };
 
-export const TUNES = { bar, fogne, mappa, borgo, baia, castello, tana, casa, gazzetta, sede, cantiere, archivio, salottino };
+export const TUNES = { bar, fogne, mappa, borgo, baia, castello, tana, casa, vetta, gazzetta, sede, cantiere, archivio, salottino };

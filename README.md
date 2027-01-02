@@ -16,11 +16,12 @@ python3 -m http.server 8000   # poi apri http://localhost:8000/
 node test/parser.test.mjs     # test del parser
 node test/tunes.test.mjs      # test dei motivetti
 node test/plan.test.mjs       # test della mappa: niente si sovrappone
+node test/chess.test.mjs      # test degli scacchi: non si vince mai
 ```
 
 ## La mappa (`mappa.html`)
 
-Il centro del gioco: Bologna in miniatura, nord in alto, con i luoghi da cliccare (salottino, bar, borgo, Gazzetta, sede, cantiere, tana, casa; per la baia c'è l'aeroporto). Da ognuno si torna con "Mappa".
+Il centro del gioco: Bologna in miniatura, nord in alto, con i luoghi da cliccare (salottino, bar, borgo, Gazzetta, sede, cantiere, tana, casa; per la baia c'è l'aeroporto, per la vetta la funivia). Da ognuno si torna con "Mappa".
 Bordo campo si raggiunge solo dal salottino, le fogne solo dal bar. Un luogo senza testi in `studio` è chiuso: niente cartello né pulsante. Ci si sposta trascinando e si ingrandisce con rotella, due dita o i pulsanti + e −; da lontano al posto dei nomi dei monumenti ci sono quelli dei quartieri, e le minuzie (gente, lampioni, macchine in sosta) si spengono.
 `js/mappa` (luoghi e dove portano), `js/plan` (la pianta: luoghi in `PLACES`, monumenti in `SIGHTS`, strade, colli, isolati e cosa c'è in ognuno; `SPREAD` è la grandezza della città), `js/chart` (il disegno del terreno), `js/quarters` (case, alberi, ponti, autostrada), `js/traffic` (treni, macchine, passanti), `js/city` (modelli di monumenti e luoghi, cartelli, ombre), `js/room`.
 Per spostare o aggiungere un luogo si cambia `js/plan` e si lancia il test: dice se tocca una strada, il fiume o un altro luogo. Le case si spostano da sole.
@@ -51,7 +52,7 @@ Il menu "Tema" salta a una sezione, "Salottino" torna al salotto.
 
 ## Grafica
 
-`css/style.css` ha colori e componenti comuni (variabili in `:root`); `gazzetta.css`, `sede.css`, `borgo.css`, `baia.css` e `casa.css` (sopra `borgo.css`) e `cantiere.css` cambiano solo quello che è diverso. Il carattere è Archivo
+`css/style.css` ha colori e componenti comuni (variabili in `:root`); `gazzetta.css`, `sede.css`, `borgo.css`, `baia.css`, `casa.css` e `vetta.css` (sopra `borgo.css`) e `cantiere.css` cambiano solo quello che è diverso. Il carattere è Archivo
 (`asset/fonts`), variabile in peso e larghezza; "Archivo Scena" è lo stesso file, stretto, per le scritte dentro le scene 3D. Le icone stanno in `asset/icons.svg`.
 
 ## Dati di lavagna, coppe e personaggi
@@ -135,6 +136,22 @@ portavoce è il lupo che dorme sul tappeto. "Silenzio" avvicina la camera alla f
 `casa`: `{ nome, insegna, zerbino, chiamata, tv, vetrina, bilancio, comunicati, risultati (come nel borgo),
 dispensa, asta: [{ titolo, testo, esito }], coinquilino: [{ titolo, testo }] (una risposta ogni volta che si bussa),
 silenzio: [{ titolo, testo }] (massimo 7: i tempi sono in css/casa.css), gente: { padrone, lupo, bomber, portieri, panchinaro, veterano, autogol } }`.
+
+## La vetta (`vetta.html`)
+
+La sede di una squadra che non ha ancora scelto il nome: un rifugio in montagna dove quello che manca è un cubo a scacchi con scritto
+cosa dovrebbe esserci ("Consegna la fase 2" lo fa arrivare). Cinque luoghi nella stessa scena, dal menu in alto: i consulenti al PC
+sulla terrazza, il rifugio, la scacchiera gigante, la pista e, in funivia, la cima sopra le nuvole, con le altre squadre in classifica
+come vette più basse. Ogni click finisce in parcella. I gatti girano per conto loro.
+
+A scacchi si gioca davvero, ma il presidente non perde mai: se si mette male un pezzo dell'avversario sparisce, e ha sempre una scusa.
+
+`js/vetta` (chi c'è e cosa si clicca), `js/alps` (scenografia a valle), `js/summit` (montagne, cielo, cabina e cima), `js/cat` (i gatti), `js/chess` (regole e
+risposte), `js/chessboard` (la scacchiera su cui si gioca), `js/slides` (le slide), `js/room`. I testi stanno in `studio`, alla voce `vetta`:
+`{ squadra, nome, insegna, tv, vetrina, bilancio, comunicati, risultati (come nel borgo), slide: [{ tipo, titolo, fonte, ... }] (i tipi sono in js/slides),
+parcella: { ogni_secondo, voci, chiusura }, nomi, topo, dritte, libro: [{ titolo o nome, testo, esito }] (uno a ogni click, tranne il libro),
+scacchi (le frasi, vedi js/chessboard), panorama: [{ chi, squadra, punti, distacco, nota }], chatter,
+gente: { presidente, analista, senior, manager, partner, digiuno, re, impantanato, stakanov, guru, rigoristi, arrocco, pedone, alfiere, regina, stallo } }`.
 
 ## Il cantiere (`cantiere.html`)
 

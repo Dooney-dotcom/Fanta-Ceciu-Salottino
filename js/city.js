@@ -426,6 +426,8 @@ function signpost(text, { main, small, district }) {
       g.fillText(text, w / 2, 100, w - 40);
       return;
     }
+    const long = g.measureText(text).width;
+    if (long > w - 110) g.font = heading(Math.floor((92 * (w - 110)) / long)); // i nomi lunghi si stringono
     const wide = g.measureText(text).width + 84;
     const x = (w - wide) / 2;
     g.fillStyle = main ? '#ffc933' : '#ffffff';
@@ -463,7 +465,7 @@ function airliner(parent) {
   return g;
 }
 
-/** I luoghi del gioco. Ritorna quello che si muove: { ball, jib }. */
+/** I luoghi del gioco. Ritorna quello che si muove: { ball, jib, gondola }. */
 function places(still, moving) {
   const at = (id, parent = still) => {
     const { x, z } = PLACES[id];
@@ -636,6 +638,29 @@ function places(still, moving) {
   }
   mesh(den, limb([[0.72, 0.1, 0.3], [0.95, 0.1, 0.36], [1, 0.12, 0.6]], [0.06, 0.09, 0.02], { sides: 10 }), wolf);
 
+  // la vetta: due cime innevate, il rifugio in basso e la funivia rossa che sale
+  const alp = at('vetta');
+  const rock = vinyl({ color: 0x8b93a3, flatShading: true });
+  const snow = vinyl({ color: 0xfbfcff, flatShading: true });
+  for (const [x, z, r, h, turn] of [[0.35, -0.45, 0.95, 2.3, 0.3], [-0.55, -0.6, 0.7, 1.45, 1.1], [1, -0.1, 0.45, 0.85, 0.7]]) {
+    mesh(alp, new THREE.ConeGeometry(r, h, 7), rock, { pos: [x, h / 2 - 0.1, z], rot: [0, turn, 0] });
+    mesh(alp, new THREE.ConeGeometry(r * 0.5, h * 0.47, 7), snow, { pos: [x, h * 0.775 - 0.08, z], rot: [0, turn, 0] });
+  }
+  mesh(alp, G.cyl(1.05, 1.1, 0.3, 40), snow, { pos: [0, -0.02, 0] });
+  mesh(alp, G.rbox(0.62, 0.5, 0.42, 0.02), std(0x8a5b3c, 0.85), { pos: [-0.55, 0.36, 0.5] });
+  for (const s of [-1, 1]) mesh(alp, G.rbox(0.44, 0.06, 0.5, 0.02), snow, { pos: [-0.55 + s * 0.17, 0.7, 0.48], rot: [0, 0, -s * 0.6] });
+  for (const x of [-0.72, -0.38]) mesh(alp, G.rbox(0.13, 0.13, 0.02, 0.005), flat(0xffc96a), { pos: [x, 0.38, 0.715], shadow: false });
+  for (const [x, z, h] of [[-1, 0.2, 0.5], [-0.05, 0.75, 0.42], [0.2, 0.55, 0.55], [1, 0.5, 0.45]]) for (const k of [0, 1]) mesh(alp, new THREE.ConeGeometry(0.16 - k * 0.05, h * 0.62, 9), soft(0x2f6b4c), { pos: [x, h * (0.45 + k * 0.38), z] });
+  const [low, high] = [v(-0.18, 0.62, 0.5), v(0.36, 2.35, -0.38)]; // il cavo, dal rifugio alla cima
+  mesh(alp, limb([low.toArray(), high.toArray()], [0.011, 0.011], { sides: 5, rings: 2 }), ink, { shadow: false });
+  mesh(alp, G.cyl(0.02, 0.035, 0.62, 8), ink, { pos: [-0.18, 0.33, 0.5] });
+  const gondola = new THREE.Group();
+  mesh(gondola, G.rbox(0.24, 0.2, 0.17, 0.04), soft(0xe4572e), { pos: [0, -0.24, 0] });
+  mesh(gondola, G.rbox(0.25, 0.075, 0.13, 0.01), flat(0xfff0c4), { pos: [0, -0.21, 0], shadow: false });
+  mesh(gondola, G.cyl(0.01, 0.01, 0.16, 6), ink, { pos: [0, -0.07, 0] });
+  gondola.userData = { low, high };
+  at('vetta', moving).add(gondola);
+
   // l'aeroporto per la baia: pista, terminal, torre di controllo, un aereo pronto
   const port = at('baia');
   const tar = std(0x565b63, 0.95);
@@ -663,7 +688,7 @@ function places(still, moving) {
     mesh(hq, G.cyl(0.012, 0.012, 0.85, 8), white, { pos: [s * 0.95, 0.5, 0.3] });
     mesh(hq, G.rbox(0.28, 0.18, 0.015, 0.005), std(s < 0 ? 0xcf341a : 0x1d3a8c, 0.8), { pos: [s * 0.95 + 0.15, 0.83, 0.3] });
   }
-  return { ball, jib };
+  return { ball, jib, gondola };
 }
 
 // chi si aggira per la città, in formato gigante: [aspetto, x, z, passeggio in metri]
@@ -742,7 +767,7 @@ export function buildCity(scene, shown, sun, names = {}) {
   works(buildings, fine);
   monuments(still);
   crater(still);
-  const { ball, jib } = places(still, moving);
+  const { ball, jib, gondola } = places(still, moving);
   mergeStatic(still, { deep: true });
 
   const signs = new THREE.Group();
@@ -838,6 +863,7 @@ export function buildCity(scene, shown, sun, names = {}) {
     signs.visible = !document.body.classList.contains('leaving'); // avvicinandosi, quelli degli altri luoghi coprirebbero tutto
     for (const move of movers) move(t);
     ball.rotation.y = t * 0.6;
+    gondola.position.lerpVectors(gondola.userData.low, gondola.userData.high, 0.5 - 0.42 * Math.cos(t * 0.35));
     if (jet) {
       const a = t * 0.1 + 2.4;
       jet.position.set(Math.cos(a) * 30, 8.5 + Math.sin(a * 2) * 0.8, -14 + Math.sin(a) * 17);

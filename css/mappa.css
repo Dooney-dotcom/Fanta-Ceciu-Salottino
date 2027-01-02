@@ -8,4 +8,4 @@
 .zoom button:focus-visible { outline-offset: -3px; }
 .leaving .zoom { visibility: hidden; }
 @media (max-width: 1100px) { .zoom { right: 8px; bottom: 98px; } .map-nav button { min-width: 0; padding-inline: 8px; } }
-@media (max-width: 600px) { .zoom { bottom: 158px; } } /* il menu dei luoghi va su due righe */
+@media (max-width: 600px) { .zoom { bottom: 216px; } .map-nav { grid-template-columns: repeat(4, 1fr); } .map-nav button { padding-inline: 2px; font-stretch: 80%; } } /* il menu dei luoghi va su tre righe */

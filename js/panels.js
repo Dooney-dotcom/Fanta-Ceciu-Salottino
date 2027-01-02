@@ -1,7 +1,7 @@
 import { renderGraphic, fitGraphic } from './board.js';
 import { episodeLabel } from './episodes.js';
 
-const el = (tag, props = {}, ...children) => {
+export const el = (tag, props = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...children);
   return node;
@@ -328,5 +328,5 @@ export function createPanels(root) {
   }
 
   addEventListener('resize', () => { if (root.open && root.dataset.kind === 'elevens') fitGraphic(body.querySelector('.board')); });
-  return { episodes, elevens, table, results, squads, rules, honours, editions, awards, menu, tab, trades, oracle, cards, palace, pastries, wifi, season, close: () => root.close(), get isOpen() { return root.open; } };
+  return { show: open, episodes, elevens, table, results, squads, rules, honours, editions, awards, menu, tab, trades, oracle, cards, palace, pastries, wifi, season, close: () => root.close(), get isOpen() { return root.open; } };
 }

@@ -308,15 +308,15 @@ export function trees(far, fine, gardens) {
   }
   for (const road of [...OUTER, EMILIA]) for (const side of [-0.55, 0.55]) for (const { x, z } of along(road, 1.15, { side })) if (!inSuburbs(x, z) && free(x, z, 0.1) && Math.abs(x) < 85 && z > -75) add(x, z, 0.17, 2.6); // pioppi lungo le strade di campagna
   for (const side of [-2.3, 2.3]) for (const { x, z } of along(RIVER, 0.8, { side })) if (free(x, z, 0.2) && noise(x + z) < 0.75) add(x, z, 0.22 + noise(x * 3) * 0.14);
-  const tries = PHONE ? 5500 : 11000;
+  const tries = PHONE ? 6200 : 12400;
   for (let i = 0; i < tries; i++) { // boschi sui colli, qualche albero in pianura
-    const [x, z] = [mix(-88, 88, noise(i + 40)), mix(-78, 62, noise(i + 20000))];
+    const [x, z] = [mix(-88, 88, noise(i + 40)), mix(-78, 78, noise(i + 20000))];
     const high = ground(x, z);
     const wild = high > 0.5 ? 0.72 : 0.09;
     if (noise(i + 5) < wild && !inSuburbs(x, z) && free(x, z, 0.2)) add(x, z, 0.2 + noise(i + 8) * 0.16, noise(i + 6) > 0.84 ? 2.5 : 1);
   }
-  for (let i = 0; i < tries * 0.8; i++) { // più fitti a macchie, con le radure in mezzo
-    const [x, z] = [mix(-78, 78, noise(i + 60000)), mix(17, 62, noise(i + 90000))];
+  for (let i = 0; i < tries * 0.95; i++) { // più fitti a macchie, con le radure in mezzo
+    const [x, z] = [mix(-78, 78, noise(i + 60000)), mix(17, 78, noise(i + 90000))];
     if (Math.sin(x * 0.33 + Math.sin(z * 0.2) * 2) * Math.sin(z * 0.41 + 1) > 0.05 && ground(x, z) > 0.5 && free(x, z, 0.3)) add(x, z, 0.22 + noise(i + 8) * 0.18, noise(i + 6) > 0.9 ? 2.3 : 1.05);
   }
   for (let v = 0; v < 26; v++) { // vigne sui colli

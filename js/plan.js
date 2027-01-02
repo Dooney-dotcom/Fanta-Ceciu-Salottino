@@ -11,8 +11,8 @@ export const mix = (a, b, k) => a + (b - a) * k;
 const wide = (points) => points.map(([x, z]) => [x * SPREAD, z * SPREAD]);
 const spread = (all) => Object.fromEntries(Object.entries(all).map(([id, p]) => [id, { ...p, x: p.x * SPREAD, z: p.z * SPREAD }]));
 
-export const CITY = { x0: -52, x1: 52, z0: -40, z1: 36 }; // la parte disegnata fitta
-export const LAND = { x0: -112, x1: 112, z0: -100, z1: 68 }; // il terreno disegnato; più in là è solo prato
+export const CITY = { x0: -52, x1: 52, z0: -40, z1: 52 }; // la parte disegnata fitta
+export const LAND = { x0: -112, x1: 112, z0: -100, z1: 84 }; // il terreno disegnato; più in là è solo prato
 
 /** I luoghi del gioco: dove stanno (unità della carta), quanto sono alti (il cartello sta sopra), cosa c'è scritto. */
 export const PLACES = spread({
@@ -25,6 +25,7 @@ export const PLACES = spread({
   castello: { x: -4.9, z: 6.2, h: 3.65, text: 'Il Castello', color: '#7a1f3a' }, // accanto a San Luca: da lì parte la Via degli Dei
   tana: { x: 5.4, z: -3.4, h: 3.6, text: 'La Tana', color: '#f0c04a' }, // una casa col buco nel battiscopa: la città è là dentro
   casa: { x: -10, z: 1.45, h: 3.15, text: 'La Casa', color: '#3f7fb5' }, // a due passi dallo stadio, verso il fiume
+  vetta: { x: 3.9, z: 8.2, h: 4.9, text: 'La Vetta', color: '#e4572e' }, // sotto i Giardini Margherita; le montagne vere sono lontane: qui c'è la funivia
   sede: { x: 7.2, z: 4.4, h: 3, text: 'La Sede', color: '#5a7fb8' },
 });
 
@@ -71,14 +72,14 @@ export const RAIL = wide([[-30, -8.6], [-9, -5.9], [0, -5.2], [6, -4.4], [30, 0.
 export const EMILIA = wide([[-30, -8.2], [-8.6, -2.2], [-4.9, -1.3], [0, 0.1], [5.3, 0.6], [12, 3], [30, 9]]);
 export const PORTICO = wide([[-3.8, 3.4], [-6.1, 3], [-6.9, 3.6], [-6.3, 4.1], [-7.4, 4.3], [-7.95, 4.98]]);
 export const HIGHWAY = wide([[-30, -10], [-12, -7.05], [-5, -6.95], [2, -7.35], [8, -7.05], [11.6, -5.2], [13, -1.5], [16, 1.6], [30, 4.6]]);
-export const RIVER = wide([[-14.4, 16], [-12.9, 9], [-11.8, 3], [-12, -2], [-10.8, -8], [-11.8, -24]]);
+export const RIVER = wide([[-15.3, 20], [-14.4, 16], [-12.9, 9], [-11.8, 3], [-12, -2], [-10.8, -8], [-11.8, -24]]);
 export const RIVER_HALF = 1.7;
 export const CANALS = [[[-11.8, 2.9], [-9.4, 2.15], [-6.4, 1.5], [-5.1, 0.15]], [[-1.9, -4.7], [-2.9, -7], [-3.6, -12], [-3, -24]]].map(wide); // in centro vanno sottoterra
 
 /** Strade dove passano le macchine, dalla porta in fuori. */
 export const OUTER = [
-  [[0.2, -4.4], [0.35, -9], [-1, -24]], [[2.7, -4], [4.4, -6.4], [7, -10], [12, -24]], [[4.6, -2], [12, -5.4], [30, -9.5]], [[4.6, 2.9], [5.7, 6], [6.4, 16]],
-  [[-1, 4.5], [-0.9, 7], [0, 16]], [[-3.8, 3.4], [-6, 2.4], [-12, 2.6], [-30, 5]], [[-3.3, -3.3], [-5, -9], [-8, -24]], [[-30, -12], [-9, -9.6], [6, -9], [30, -6.6]],
+  [[0.2, -4.4], [0.35, -9], [-1, -24]], [[2.7, -4], [4.4, -6.4], [7, -10], [12, -24]], [[4.6, -2], [12, -5.4], [30, -9.5]], [[4.6, 2.9], [5.7, 6], [6.4, 16], [6.7, 20]],
+  [[-1, 4.5], [-0.9, 7], [0, 16], [0.5, 20]], [[-3.8, 3.4], [-6, 2.4], [-12, 2.6], [-30, 5]], [[-3.3, -3.3], [-5, -9], [-8, -24]], [[-30, -12], [-9, -9.6], [6, -9], [30, -6.6]],
 ].map(wide);
 /** Le vie del centro, dalla piazza alle porte; quella a nord parte dietro la basilica, quella a ovest dietro il palazzo del comune. */
 export const SPOKES = [0, 1, 2, 4, 5, 6, 7, 8, 10].map((i) => [{ 0: [CENTRE[0], -4], 8: [-6.3, 4.3] }[i] ?? CENTRE, GATES[i]]);
@@ -91,8 +92,8 @@ export const ROADS = [
 
 // [x, z, altezza, larghezza, pianoro in cima]: x, z e larghezza in unità della carta
 const HILLS = [
-  [-8.3, 5.6, 4.6, 1.9, 2.6], [7.2, 4.4, 1.7, 1.05, 2.8], [-4.9, 6.2, 1.5, 1.2, 3], [0.55, 6.4, 1.5, 0.9, 2.2],
-  [-2.6, 8.6, 3, 1.7, 0], [3.2, 9.4, 3.4, 2, 0], [8.3, 8, 4, 2, 0], [12.4, 6.6, 3.6, 2.2, 0], [-7.4, 9.4, 4.6, 2, 0], [-15.6, 7.6, 5.2, 2.6, 0], [-20, 9.5, 7, 3, 0], [18, 10, 7, 3.4, 0], [-13, 13, 8, 3, 0], [-3, 13.6, 7, 3, 0], [6, 14, 8, 3.2, 0],
+  [-8.3, 5.6, 4.6, 1.9, 2.6], [7.2, 4.4, 1.7, 1.05, 2.8], [-4.9, 6.2, 1.5, 1.2, 3], [0.55, 6.4, 1.5, 0.9, 2.2], [3.9, 8.2, 1.2, 0.9, 2.8],
+  [-2.6, 8.6, 3, 1.7, 0], [1.4, 11, 3.4, 2, 0], [8.3, 8, 4, 2, 0], [12.4, 6.6, 3.6, 2.2, 0], [-7.4, 9.4, 4.6, 2, 0], [-15.6, 7.6, 5.2, 2.6, 0], [-20, 9.5, 7, 3, 0], [18, 10, 7, 3.4, 0], [-13, 13, 8, 3, 0], [-3, 13.6, 7, 3, 0], [6, 14, 8, 3.2, 0],
 ].map(([x, z, h, r, flat]) => [x * SPREAD, z * SPREAD, h, r * SPREAD, flat]);
 /** Altezza del terreno. */
 export const ground = (x, z) => HILLS.reduce((y, [hx, hz, h, r, flat]) => y + h * Math.exp(-(Math.max(0, Math.hypot(x - hx, z - hz) - flat) ** 2) / (r * r)), 0);

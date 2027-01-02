@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f7fd6">
+  <title>La Vetta</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/borgo.css">
+  <link rel="stylesheet" href="css/vetta.css">
+  <link rel="preload" as="font" type="font/woff2" href="asset/fonts/archivo.woff2" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="lounge borgo vetta">
+  <header class="toolbar">
+    <a class="pill" href="mappa.html"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#map"/></svg>Mappa</a>
+    <p id="notice" class="pill" role="status" hidden></p>
+  </header>
+
+  <nav class="places" aria-label="Zone">
+    <button type="button" data-go="1">Consulenti</button>
+    <button type="button" data-go="0">Rifugio</button>
+    <button type="button" data-go="2">Scacchi</button>
+    <button type="button" data-go="3">Pista</button>
+    <button type="button" data-go="4">Vetta</button>
+  </nav>
+
+  <canvas id="stage" aria-label="La montagna: il rifugio, la terrazza coi consulenti al computer, la scacchiera gigante nella neve, la funivia per la vetta"></canvas>
+  <span id="tag" class="tag" aria-hidden="true"></span>
+
+  <section class="dialog" aria-live="polite">
+    <img class="portrait" alt="" hidden>
+    <div class="dialog-name"></div>
+    <p class="dialog-text"></p>
+    <span class="dialog-arrow" aria-hidden="true"></span>
+    <span class="dialog-counter" hidden></span>
+  </section>
+
+  <!-- le stesse cose che si cliccano in scena; room.js aggiunge i personaggi, per la tastiera -->
+  <p id="bubble" class="bubble" aria-hidden="true"></p>
+
+  <!-- le stesse cose che si cliccano in scena; room.js aggiunge le altre e i personaggi, per la tastiera -->
+  <nav class="lounge-nav" aria-label="La vetta">
+    <button type="button" data-spot="nome" hidden class="main"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#tag"/></svg>Dai un nome</button>
+    <button type="button" data-spot="bacheca" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#news"/></svg>Bacheca</button>
+    <button type="button" data-spot="sci" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#ski"/></svg>Sci</button>
+    <button type="button" data-spot="consegna" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#plus"/></svg>Fase 2</button>
+    <button type="button" data-spot="slides" hidden class="main"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#slides"/></svg>Slide</button>
+    <button type="button" data-spot="parcella" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#meter"/></svg>Parcella</button>
+    <button type="button" data-spot="scacchi" hidden class="main"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#pawn"/></svg>Gioca a scacchi</button>
+    <button type="button" data-spot="porta" hidden class="main"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#snow"/></svg>Palla di neve</button>
+    <button type="button" data-spot="stagione" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#score"/></svg>Stagione</button>
+    <button type="button" data-spot="funivia" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#cable"/></svg>Sali in vetta</button>
+    <button type="button" data-spot="dritta" hidden class="main"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#globe"/></svg>Dritta</button>
+    <button type="button" data-spot="cannocchiale" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#peaks"/></svg>Panorama</button>
+    <button type="button" data-spot="libro" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#book"/></svg>Libro</button>
+    <button type="button" data-spot="corno" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#horn"/></svg>Corno</button>
+    <button type="button" data-spot="giu" hidden><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#cable"/></svg>Scendi</button>
+  </nav>
+
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="panel-box">
+      <header class="panel-head"><h2 id="panel-title"></h2><button type="button" class="panel-close" aria-label="Chiudi"><svg class="icon" aria-hidden="true"><use href="asset/icons.svg#close"/></svg></button></header>
+      <div class="panel-body"></div>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/vetta.js"></script>
+</body>
+</html>
